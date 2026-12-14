@@ -5,30 +5,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Schnittpult</title>
 <style>
-:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--ink:#182033;--acc:#3d4ed8;--line:#c9d0de}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141925;--card:#1f2636;--ink:#e8ecf5;--acc:#6675e8;--line:#38425a}}
-body{margin:0 auto;max-width:720px;padding:16px;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-section{background:var(--card);border-radius:10px;padding:16px;margin:16px 0}
-h2{margin:0 0 8px;font-size:1.15rem}
-input,textarea,select,button{font:inherit;box-sizing:border-box;width:100%;margin:4px 0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
-input[type=checkbox]{width:auto}
-button{background:var(--acc);color:#fff;border:0;cursor:pointer}
-button:disabled{opacity:.5}
-video,canvas,progress{width:100%}
-#status{position:sticky;top:0;background:var(--ink);color:var(--bg);padding:8px;border-radius:6px}
+:root{color-scheme:light;--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--acc:#d40000;--line:#e2e8f0;--field:#f8fafc}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--mut:#94a3b8;--acc:#d40000;--line:#334155;--field:#0f172a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:130px}
+body{margin:0 auto;max-width:680px;padding:12px 14px 48px;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1{margin:8px 0;font-size:1.75rem;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:1.2rem}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+nav{display:flex;gap:8px;overflow-x:auto;padding-top:8px}
+nav a{white-space:nowrap;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.9rem}
+#status{padding:10px 14px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 1px 3px #0f172a14}
+p,li{color:var(--mut)}
+label{display:block;margin-top:10px;font-size:.9rem;font-weight:600}
+label:has([type=checkbox]){display:inline-flex;gap:10px;align-items:center}
+input,textarea,select{display:block;width:100%;margin:6px 0;padding:11px 12px;font:inherit;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+input[type=checkbox]{display:inline;width:20px;height:20px;accent-color:var(--acc)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+input[type=color]{height:46px;padding:4px}
+button,a[download]{display:block;width:100%;margin:12px 0 4px;padding:13px;font:600 1rem system-ui;text-align:center;text-decoration:none;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+a[download][hidden]{display:none}
+li button{width:auto;margin:4px 0;padding:6px 12px;font-size:.85rem}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+video,canvas,progress{width:100%;border-radius:12px}
+progress{height:10px;accent-color:var(--acc)}
+#theme{width:auto;float:right;margin:8px 0;padding:8px 14px;font-size:.9rem}
 </style>
 </head>
 <body>
+<button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<div id="status" role="status">Verbinde zuerst deinen Kanal.</div>
+<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><nav><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#text">Text-Video</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
 
-<section>
+<section id="kanal">
 <h2>Kanal verbinden</h2>
 <input id="cid" placeholder="Google OAuth Client-ID">
 <button id="login">Mit YouTube verbinden</button>
 </section>
 
-<section>
+<section id="persona">
+<h2>Personas</h2>
+<select id="pick" aria-label="Persona wählen"></select>
+<label>Name<input id="pname"></label>
+<label>Figur und Stil (für Flow)<textarea id="pprompt" rows="4"></textarea></label>
+<button type="button" id="pcopy">Prompt kopieren</button>
+<label>Titelvorlage<input id="ptitle" maxlength="100"></label>
+<label>Beschreibung<textarea id="pdesc" rows="3"></textarea></label>
+<label>Format<select id="pfmt"><option value="9:16">9:16 (Shorts)</option><option value="16:9">16:9 (Video)</option></select></label>
+<label><input type="checkbox" id="pai"> Realistisch wirkende KI-Inhalte</label><br>
+<label><input type="checkbox" id="pkids"> Speziell für Kinder</label>
+<button type="button" id="papply">Persona anwenden</button>
+<button type="button" id="psave">Speichern</button>
+<button type="button" id="pdel">Persona löschen</button>
+</section>
+
+<section id="text">
 <h2>Video aus Text erstellen</h2>
 <p>Leerzeile = neue Szene. Erste Zeile = Überschrift.</p>
 <textarea id="script" rows="12">5 kostenlose KI-Tools
@@ -59,7 +92,19 @@ Schreib es in die Kommentare</textarea>
 <a id="save" download hidden>Video speichern</a>
 </section>
 
-<section>
+<section id="verbinden">
+<h2>Clips verbinden</h2>
+<input type="file" id="clips" accept="video/*" multiple>
+<ol id="list"></ol>
+<label>Format<select id="jfmt"><option value="16:9">16:9 (Video)</option><option value="9:16">9:16 (Shorts)</option></select></label>
+<button id="join">Clips zu einem Video verbinden</button>
+<video id="src" playsinline style="width:1px;height:1px;opacity:0"></video>
+<canvas id="jc" width="1920" height="1080"></canvas>
+<video id="joined" controls playsinline hidden></video>
+<a id="jsave" hidden>Video speichern</a>
+</section>
+
+<section id="schnitt">
 <h2>Schneiden</h2>
 <input type="file" id="file" accept="video/*">
 <video id="video" controls playsinline></video>
@@ -82,7 +127,7 @@ Schreib es in die Kommentare</textarea>
 <button id="cut">Video exportieren</button>
 </section>
 
-<section>
+<section id="hoch">
 <h2>Hochladen</h2>
 <input id="title" placeholder="Titel" maxlength="100">
 <textarea id="desc" placeholder="Beschreibung" rows="3"></textarea>
@@ -93,7 +138,7 @@ Schreib es in die Kommentare</textarea>
 <progress id="prog" value="0" max="1"></progress>
 </section>
 
-<section>
+<section id="zahlen">
 <h2>Statistiken (28 Tage)</h2>
 <button id="stats">Statistiken laden</button>
 <p id="sum"></p>
@@ -219,6 +264,96 @@ $('make').onclick=async()=>{
   ctx.close();$('make').disabled=false;
 };
 
+let clips=[], jctx, jdest;
+function showClips(){
+  $('list').replaceChildren(...clips.map((f,i)=>{
+    const li=document.createElement('li'), b=document.createElement('button');
+    li.textContent=f.name;b.textContent='Nach oben';b.disabled=!i;
+    b.onclick=()=>{[clips[i-1],clips[i]]=[clips[i],clips[i-1]];showClips()};
+    li.append(b);return li;
+  }));
+}
+$('clips').onchange=e=>{clips=[...e.target.files];showClips()};
+
+$('join').onclick=async()=>{
+  if(!clips.length) return say('Wähle zuerst deine Clips aus.');
+  const el=$('src'), c=$('jc').getContext('2d');
+  if(!jctx){
+    jctx=new AudioContext();jdest=jctx.createMediaStreamDestination();
+    const n=jctx.createMediaElementSource(el);n.connect(jdest);n.connect(jctx.destination);
+  }
+  const resumed=jctx.resume(), order=[...clips];
+  el.src=URL.createObjectURL(order[0]);
+  el.play().catch(()=>{});el.pause();
+  $('join').disabled=true;
+  try{
+    await resumed;
+    const stream=$('jc').captureStream(30);
+    jdest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm',videoBitsPerSecond:10000000}),parts=[];
+    rec.ondataavailable=e=>parts.push(e.data);
+    const done=new Promise(r=>rec.onstop=r);
+    for(let i=0;i<order.length;i++){
+      say(`Verbinde Clip ${i+1} von ${order.length}. Display anlassen.`);
+      await new Promise((ok,no)=>{
+        el.onloadeddata=ok;el.onerror=()=>no(Error('Clip nicht lesbar: '+order[i].name));
+        el.src=URL.createObjectURL(order[i]);el.load();
+      });
+      await el.play();
+      if(rec.state==='inactive') rec.start(); else rec.resume();
+      await new Promise(r=>{(function step(){
+        const k=Math.min($('jc').width/el.videoWidth,$('jc').height/el.videoHeight), w=el.videoWidth*k, h=el.videoHeight*k;
+        c.fillStyle='#000';c.fillRect(0,0,$('jc').width,$('jc').height);
+        c.drawImage(el,($('jc').width-w)/2,($('jc').height-h)/2,w,h);
+        if(el.ended) return r();
+        requestAnimationFrame(step);
+      })()});
+      rec.pause();
+    }
+    rec.stop();await done;
+    blob=new Blob(parts,{type:rec.mimeType});out=null;
+    const url=URL.createObjectURL(blob);
+    $('joined').src=$('jsave').href=url;$('joined').hidden=$('jsave').hidden=false;
+    $('jsave').download='verbunden.'+(rec.mimeType.includes('mp4')?'mp4':'webm');
+    say('Clips verbunden. Prüfe das Video und lade es dann hoch.');
+  }catch(e){say('Verbinden fehlgeschlagen: '+e.message)}
+  $('join').disabled=false;
+};
+
+const base={name:'Bruno (Katze)',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',fmt:'9:16',ai:true,kids:false};
+let personas=[base];
+try{const x=JSON.parse(localStorage.getItem('personas'));if(x&&x.length)personas=x}catch(e){}
+const fields=['name','prompt','title','desc','fmt','ai','kids'];
+const form=()=>Object.fromEntries(fields.map(k=>{const el=$('p'+k);return[k,el.type==='checkbox'?el.checked:el.value.trim()]}));
+function show(i){
+  $('pick').replaceChildren(...personas.map((x,n)=>new Option(x.name,n)),new Option('+ Neue Persona',personas.length));
+  $('pick').value=i;
+  const x=personas[i]||{fmt:'9:16',ai:true};
+  fields.forEach(k=>{const el=$('p'+k);if(el.type==='checkbox')el.checked=!!x[k];else el.value=x[k]||''});
+}
+function store(){try{localStorage.setItem('personas',JSON.stringify(personas));return true}catch(e){return false}}
+$('pick').onchange=()=>show(+$('pick').value);
+$('psave').onclick=()=>{
+  const x=form(), i=+$('pick').value;
+  if(!x.name) return say('Gib der Persona einen Namen.');
+  personas[i]=x;show(i);say(store()?'Persona gespeichert.':'Speichern geht in diesem Browser nicht.');
+};
+$('pdel').onclick=()=>{
+  const i=+$('pick').value;
+  if(i>=personas.length||personas.length<2) return say('Eine Persona muss bleiben.');
+  personas.splice(i,1);store();show(0);say('Persona gelöscht.');
+};
+$('pcopy').onclick=()=>navigator.clipboard.writeText($('pprompt').value).then(()=>say('Prompt kopiert.'),()=>say('Kopieren nicht möglich.'));
+$('papply').onclick=()=>{
+  const x=form();
+  $('title').value=x.title;$('desc').value=x.desc;$('ai').checked=x.ai;$('kids').checked=x.kids;
+  $('fmt').value=$('jfmt').value=x.fmt;setJoinSize();out=null;
+  say('Persona angewendet: '+x.name);
+};
+function setJoinSize(){const t=$('jfmt').value==='9:16';$('jc').width=t?1080:1920;$('jc').height=t?1920:1080}
+$('jfmt').onchange=setJoinSize;
+show(0);
+
 $('upload').onclick=async()=>{
   if(!token||!blob||!$('title').value.trim()) return say('Verbinde den Kanal, wähle ein Video und gib einen Titel ein.');
   $('upload').disabled=true;say('Lade hoch.');
@@ -249,11 +384,20 @@ $('stats').onclick=async()=>{
     const rows=d.rows||[], total=i=>rows.reduce((s,x)=>s+x[i],0);
     $('sum').textContent=rows.length?`Aufrufe: ${total(1)}, Wiedergabeminuten: ${total(2)}, neue Abos: ${total(3)}`:'Noch keine Daten. Lade dein erstes Video hoch.';
     const c=$('chart').getContext('2d'),max=Math.max(1,...rows.map(x=>x[1]));
-    c.clearRect(0,0,680,200);c.fillStyle='#6675e8';
+    c.clearRect(0,0,680,200);c.fillStyle='#d40000';
     rows.forEach((x,i)=>{const h=x[1]/max*190;c.fillRect(i*680/rows.length,200-h,680/rows.length-3,h)});
     say('Statistiken geladen.');
   }catch(e){say('Statistiken nicht geladen: '+e.message)}
 };
+</script>
+<script>
+(()=>{
+  const root=document.documentElement, b=document.getElementById('theme');
+  const set=t=>{root.dataset.theme=t;b.textContent=t==='dark'?'☀️ Hell':'🌙 Dunkel'};
+  let t;try{t=localStorage.getItem('theme')}catch(e){}
+  set(t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+  b.onclick=()=>{const n=root.dataset.theme==='dark'?'light':'dark';set(n);try{localStorage.setItem('theme',n)}catch(e){}};
+})();
 </script>
 </body>
 </html>
