@@ -37,7 +37,7 @@ progress{height:10px;accent-color:var(--acc)}
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><nav><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#text">Text-Video</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
+<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><nav><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">KI-Video</a><a href="#text">Textfolien</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
 
 <section id="kanal">
 <h2>Kanal verbinden</h2>
@@ -61,8 +61,19 @@ progress{height:10px;accent-color:var(--acc)}
 <button type="button" id="pdel">Persona löschen</button>
 </section>
 
+<section id="ki">
+<h2>KI-Video erzeugen</h2>
+<label>Worker-Adresse<input id="wurl" type="url" placeholder="https://….workers.dev"></label>
+<label>App-Passwort<input id="wpw" type="password"></label>
+<label>Szene<textarea id="scene" rows="3" placeholder="Bruno stößt langsam eine Tasse vom Tisch"></textarea></label>
+<label>Länge<select id="dur"><option value="5">5 Sekunden</option><option value="8">8 Sekunden</option><option value="10">10 Sekunden</option></select></label>
+<button type="button" id="gen">KI-Clip erzeugen (kostet Geld)</button>
+<video id="gres" controls playsinline hidden></video>
+<a id="gsave" download="ki-clip.mp4" hidden>Clip speichern</a>
+</section>
+
 <section id="text">
-<h2>Video aus Text erstellen</h2>
+<h2>Textfolien (ohne KI)</h2>
 <p>Leerzeile = neue Szene. Erste Zeile = Überschrift.</p>
 <textarea id="script" rows="12">5 kostenlose KI-Tools
 die dir Zeit sparen
@@ -353,6 +364,36 @@ $('papply').onclick=()=>{
 function setJoinSize(){const t=$('jfmt').value==='9:16';$('jc').width=t?1080:1920;$('jc').height=t?1920:1080}
 $('jfmt').onchange=setJoinSize;
 show(0);
+
+const keep=(k,v)=>{try{v===undefined?0:v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return ''}};
+$('wurl').value=keep('wurl');$('wpw').value=keep('wpw');
+if(keep('job')) $('gen').textContent='Letzten KI-Clip abholen';
+$('gen').onclick=async()=>{
+  const url=$('wurl').value.trim(), headers={'X-Password':$('wpw').value,'Content-Type':'application/json'};
+  let job=keep('job');
+  if(!url||!$('wpw').value||(!job&&!$('scene').value.trim())) return say('Worker-Adresse, Passwort und Szene ausfüllen.');
+  keep('wurl',url);keep('wpw',$('wpw').value);$('gen').disabled=true;
+  try{
+    if(!job){
+      const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({prompt:$('pprompt').value+' Scene: '+$('scene').value,format:$('pfmt').value,seconds:$('dur').value})});
+      const d=await r.json();if(!r.ok) throw Error(d.error);
+      job=d.id;keep('job',job);
+    }
+    for(let n=0;n<120;n++){
+      say('KI erzeugt den Clip. Das dauert einige Minuten.');
+      const r=await fetch(url+'?id='+encodeURIComponent(job),{headers});
+      if(r.status===202){await new Promise(ok=>setTimeout(ok,5000));continue}
+      if(!r.ok){const d=await r.json();if(r.status===502)keep('job',null);throw Error(d.error)}
+      const file=new File([await r.blob()],'ki-clip-'+(clips.length+1)+'.mp4',{type:'video/mp4'});
+      keep('job',null);clips.push(file);showClips();blob=file;out=null;
+      $('gres').src=$('gsave').href=URL.createObjectURL(file);$('gres').hidden=$('gsave').hidden=false;
+      $('jfmt').value=$('pfmt').value;setJoinSize();$('ai').checked=true;
+      say('Clip fertig und unter „Clips verbinden“ eingefügt.');break;
+    }
+  }catch(e){say('Fehler: '+e.message)}
+  $('gen').disabled=false;
+  $('gen').textContent=keep('job')?'Letzten KI-Clip abholen':'KI-Clip erzeugen (kostet Geld)';
+};
 
 $('upload').onclick=async()=>{
   if(!token||!blob||!$('title').value.trim()) return say('Verbinde den Kanal, wähle ein Video und gib einen Titel ein.');
