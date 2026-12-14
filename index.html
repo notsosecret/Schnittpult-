@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schnittpult</title>
+<style>
+:root{color-scheme:light;--bg:#eef1f6;--card:#fff;--ink:#182033;--acc:#3d4ed8;--line:#c9d0de}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141925;--card:#1f2636;--ink:#e8ecf5;--acc:#6675e8;--line:#38425a}}
+body{margin:0 auto;max-width:720px;padding:16px;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+section{background:var(--card);border-radius:10px;padding:16px;margin:16px 0}
+h2{margin:0 0 8px;font-size:1.15rem}
+input,textarea,select,button{font:inherit;box-sizing:border-box;width:100%;margin:4px 0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input[type=checkbox]{width:auto}
+button{background:var(--acc);color:#fff;border:0;cursor:pointer}
+button:disabled{opacity:.5}
+video,canvas,progress{width:100%}
+#status{position:sticky;top:0;background:var(--ink);color:var(--bg);padding:8px;border-radius:6px}
+</style>
+</head>
+<body>
+<h1>Schnittpult</h1>
+<div id="status" role="status">Verbinde zuerst deinen Kanal.</div>
+
+<section>
+<h2>Kanal verbinden</h2>
+<input id="cid" placeholder="Google OAuth Client-ID">
+<button id="login">Mit YouTube verbinden</button>
+</section>
+
+<section>
+<h2>Video aus Text erstellen</h2>
+<p>Leerzeile = neue Szene. Erste Zeile = Überschrift.</p>
+<textarea id="script" rows="12">5 kostenlose KI-Tools
+die dir Zeit sparen
+
+1. Claude
+Entwürfe für E-Mails und Texte
+
+2. DeepL
+Texte schnell übersetzen
+
+3. Canva
+Grafiken aus Vorlagen
+
+4. NotebookLM
+Fragen an deine eigenen Dokumente
+
+5. Otter
+Gespräche mitschreiben lassen
+
+Welches testest du zuerst?
+Schreib es in die Kommentare</textarea>
+<label>Sprachaufnahme (optional)<input type="file" id="voice" accept="audio/*"></label>
+<label>Sekunden pro Szene ohne Aufnahme<input type="number" id="secs" value="8" min="2"></label>
+<button id="make">Video erstellen</button>
+<canvas id="mk" width="1920" height="1080"></canvas>
+<video id="result" controls playsinline hidden></video>
+<a id="save" download hidden>Video speichern</a>
+</section>
+
+<section>
+<h2>Schneiden</h2>
+<input type="file" id="file" accept="video/*">
+<video id="video" controls playsinline></video>
+<label>Start (Sekunden)<input type="number" id="start" value="0" min="0" step="0.1"></label>
+<label>Ende (Sekunden)<input type="number" id="end" min="0" step="0.1"></label>
+<canvas id="view" aria-label="Vorschau" style="max-height:60vh;object-fit:contain"></canvas>
+<label>Format<select id="fmt"><option value="16:9">16:9 (Video)</option><option value="9:16">9:16 (Shorts)</option><option value="1:1">1:1 (Quadrat)</option></select></label>
+<label>Bild einpassen<select id="fit"><option value="cover">Füllen (beschneiden)</option><option value="contain">Ganz zeigen (mit Rand)</option></select></label>
+<label>Auflösung<select id="res"><option value="720">720p</option><option value="1080">1080p</option></select></label>
+<label>Qualität<select id="rate"><option value="5000000">Normal</option><option value="10000000">Hoch</option></select></label>
+<label>Helligkeit<input type="range" id="bri" min="50" max="150" value="100"></label>
+<label>Kontrast<input type="range" id="con" min="50" max="150" value="100"></label>
+<label>Sättigung<input type="range" id="sat" min="0" max="200" value="100"></label>
+<label>Text im Video<input id="txt" placeholder="z. B. eine Überschrift"></label>
+<label>Textposition<select id="pos"><option value="0.12">Oben</option><option value="0.5">Mitte</option><option value="0.85" selected>Unten</option></select></label>
+<label>Textgröße<input type="range" id="size" min="3" max="12" value="6"></label>
+<label>Textfarbe<input type="color" id="col" value="#ffffff"></label>
+<label>Tempo<select id="speed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label>
+<label>Lautstärke<input type="range" id="vol" min="0" max="2" step="0.1" value="1"></label>
+<button id="cut">Video exportieren</button>
+</section>
+
+<section>
+<h2>Hochladen</h2>
+<input id="title" placeholder="Titel" maxlength="100">
+<textarea id="desc" placeholder="Beschreibung" rows="3"></textarea>
+<select id="privacy"><option value="private">Privat</option><option value="unlisted">Nicht gelistet</option><option value="public">Öffentlich</option></select>
+<label><input type="checkbox" id="ai"> Enthält realistisch wirkende KI-Inhalte</label><br>
+<label><input type="checkbox" id="kids"> Speziell für Kinder</label>
+<button id="upload">Video hochladen</button>
+<progress id="prog" value="0" max="1"></progress>
+</section>
+
+<section>
+<h2>Statistiken (28 Tage)</h2>
+<button id="stats">Statistiken laden</button>
+<p id="sum"></p>
+<canvas id="chart" width="680" height="200" aria-label="Aufrufe pro Tag"></canvas>
+</section>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const $=id=>document.getElementById(id), say=t=>$('status').textContent=t;
+let token, blob;
+try{$('cid').value=localStorage.getItem('cid')||''}catch(e){}
+
+$('login').onclick=()=>{
+  const id=$('cid').value.trim();
+  if(!id||!window.google) return say('Client-ID fehlt oder Google-Skript noch nicht geladen.');
+  try{localStorage.setItem('cid',id)}catch(e){}
+  google.accounts.oauth2.initTokenClient({
+    client_id:id,
+    scope:['youtube.upload','youtube.readonly','yt-analytics.readonly'].map(s=>'https://www.googleapis.com/auth/'+s).join(' '),
+    callback:r=>{token=r.access_token;say(token?'Kanal verbunden.':'Anmeldung fehlgeschlagen.')}
+  }).requestAccessToken();
+};
+
+const v=$('video'), cv=$('view'), g=cv.getContext('2d');
+let out, actx, gain, dest, busy=false;
+$('file').onchange=e=>{blob=e.target.files[0];out=null;if(blob)v.src=URL.createObjectURL(blob)};
+v.onloadedmetadata=()=>{$('start').value=0;$('end').value=v.duration.toFixed(1)};
+v.parentElement.addEventListener('input',e=>{if(e.target.id!=='file')out=null});
+
+function draw(){
+  const [x,y]=$('fmt').value.split(':').map(Number), short=+$('res').value;
+  const W=Math.round(short*Math.max(1,x/y)), H=Math.round(short*Math.max(1,y/x));
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  g.filter='none';g.fillStyle='#000';g.fillRect(0,0,W,H);
+  if(v.videoWidth){
+    const k=Math[$('fit').value==='cover'?'max':'min'](W/v.videoWidth,H/v.videoHeight);
+    const w=v.videoWidth*k,h=v.videoHeight*k;
+    g.filter=`brightness(${$('bri').value}%) contrast(${$('con').value}%) saturate(${$('sat').value}%)`;
+    g.drawImage(v,(W-w)/2,(H-h)/2,w,h);g.filter='none';
+  }
+  const size=short*$('size').value/100;
+  g.font=`bold ${size}px system-ui`;g.textAlign='center';g.textBaseline='middle';
+  g.lineWidth=size/6;g.strokeStyle='#000';g.lineJoin='round';g.fillStyle=$('col').value;
+  g.strokeText($('txt').value,W/2,H*$('pos').value,W*.92);
+  g.fillText($('txt').value,W/2,H*$('pos').value,W*.92);
+  requestAnimationFrame(draw);
+}
+draw();
+
+$('cut').onclick=async()=>{
+  const a=+$('start').value,b=+$('end').value;
+  if(!v.src||!(b>a)||busy) return say('Wähle ein Video und ein Ende nach dem Start.');
+  busy=true;$('cut').disabled=true;say('Exportiere. Tab sichtbar lassen.');
+  try{
+    if(!actx){
+      actx=new AudioContext();gain=actx.createGain();dest=actx.createMediaStreamDestination();
+      actx.createMediaElementSource(v).connect(gain);
+      gain.connect(dest);gain.connect(actx.destination);
+    }
+    await actx.resume();gain.gain.value=+$('vol').value;
+    v.pause();
+    await new Promise(r=>{v.onseeked=r;v.currentTime=a});
+    v.playbackRate=+$('speed').value;
+    const stream=cv.captureStream(30);
+    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm',videoBitsPerSecond:+$('rate').value}),parts=[];
+    rec.ondataavailable=e=>parts.push(e.data);
+    const done=new Promise(r=>rec.onstop=r);
+    await v.play();rec.start();
+    await new Promise(r=>{const t=setInterval(()=>{if(v.currentTime>=b||v.ended){clearInterval(t);r()}},30)});
+    rec.stop();v.pause();await done;
+    out=new Blob(parts,{type:rec.mimeType});
+    say('Export fertig. Er wird beim Hochladen verwendet.');
+  }catch(e){say('Export fehlgeschlagen: '+e.message)}
+  v.playbackRate=1;busy=false;$('cut').disabled=false;
+};
+
+function slide(text,n,total){
+  const c=$('mk').getContext('2d'), [head,...rest]=text.split('\n');
+  c.fillStyle='#172048';c.fillRect(0,0,1920,1080);
+  c.fillStyle='#ffd166';c.fillRect(160,1000,1600*(n+1)/total,12);
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#fff';c.font='bold 110px system-ui';c.fillText(head,960,430,1700);
+  c.font='64px system-ui';rest.forEach((l,i)=>c.fillText(l,960,600+i*90,1700));
+}
+const scenes=()=>$('script').value.trim().split(/\n\s*\n/);
+slide(scenes()[0],0,scenes().length);
+
+$('make').onclick=async()=>{
+  const list=scenes(), ctx=new AudioContext();
+  if(!$('script').value.trim()) return say('Gib zuerst einen Text ein.');
+  $('make').disabled=true;say('Erstelle Video. Display anlassen.');
+  try{
+    await ctx.resume();
+    const stream=$('mk').captureStream(30), f=$('voice').files[0];
+    let audio, total=list.length*Math.max(2,+$('secs').value);
+    if(f){
+      audio=ctx.createBufferSource();audio.buffer=await ctx.decodeAudioData(await f.arrayBuffer());
+      total=audio.buffer.duration;
+      const d=ctx.createMediaStreamDestination();audio.connect(d);
+      d.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    }
+    const chars=list.reduce((a,t)=>a+t.length,0);let sum=0;
+    const ends=list.map(t=>(sum+=f?total*t.length/chars:total/list.length));
+    const rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm',videoBitsPerSecond:10000000}),parts=[];
+    rec.ondataavailable=e=>parts.push(e.data);
+    const done=new Promise(r=>rec.onstop=r);
+    slide(list[0],0,list.length);rec.start();if(audio)audio.start();
+    const t0=performance.now();
+    await new Promise(r=>{(function step(){
+      const t=(performance.now()-t0)/1000;
+      if(t>=total) return r();
+      const n=ends.findIndex(e=>t<e), k=n<0?list.length-1:n;
+      slide(list[k],k,list.length);requestAnimationFrame(step);
+    })()});
+    rec.stop();await done;
+    blob=new Blob(parts,{type:rec.mimeType});out=null;
+    const url=URL.createObjectURL(blob);
+    $('result').src=$('save').href=url;$('result').hidden=$('save').hidden=false;
+    $('save').download='video.'+(rec.mimeType.includes('mp4')?'mp4':'webm');
+    say('Video erstellt. Prüfe es und lade es dann hoch.');
+  }catch(e){say('Erstellen fehlgeschlagen: '+e.message)}
+  ctx.close();$('make').disabled=false;
+};
+
+$('upload').onclick=async()=>{
+  if(!token||!blob||!$('title').value.trim()) return say('Verbinde den Kanal, wähle ein Video und gib einen Titel ein.');
+  $('upload').disabled=true;say('Lade hoch.');
+  try{
+    const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{
+      method:'POST',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({snippet:{title:$('title').value,description:$('desc').value},
+        status:{privacyStatus:$('privacy').value,containsSyntheticMedia:$('ai').checked,selfDeclaredMadeForKids:$('kids').checked}})
+    });
+    if(!r.ok) throw Error((await r.json()).error.message);
+    const x=new XMLHttpRequest();
+    x.open('PUT',r.headers.get('Location'));
+    x.upload.onprogress=e=>$('prog').value=e.loaded/e.total;
+    x.onload=()=>{say(x.status<300?'Video hochgeladen.':'Upload fehlgeschlagen ('+x.status+').');$('upload').disabled=false};
+    x.onerror=()=>{say('Verbindung beim Upload abgebrochen. Versuche es erneut.');$('upload').disabled=false};
+    x.send(out||blob);
+  }catch(e){say('Upload fehlgeschlagen: '+e.message);$('upload').disabled=false}
+};
+
+$('stats').onclick=async()=>{
+  if(!token) return say('Verbinde zuerst deinen Kanal.');
+  const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+  try{
+    const r=await fetch(`https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=${day(28)}&endDate=${day(1)}&dimensions=day&sort=day&metrics=views,estimatedMinutesWatched,subscribersGained`,{headers:{Authorization:'Bearer '+token}});
+    const d=await r.json();
+    if(!r.ok) throw Error(d.error.message);
+    const rows=d.rows||[], total=i=>rows.reduce((s,x)=>s+x[i],0);
+    $('sum').textContent=rows.length?`Aufrufe: ${total(1)}, Wiedergabeminuten: ${total(2)}, neue Abos: ${total(3)}`:'Noch keine Daten. Lade dein erstes Video hoch.';
+    const c=$('chart').getContext('2d'),max=Math.max(1,...rows.map(x=>x[1]));
+    c.clearRect(0,0,680,200);c.fillStyle='#6675e8';
+    rows.forEach((x,i)=>{const h=x[1]/max*190;c.fillRect(i*680/rows.length,200-h,680/rows.length-3,h)});
+    say('Statistiken geladen.');
+  }catch(e){say('Statistiken nicht geladen: '+e.message)}
+};
+</script>
+</body>
+</html>
