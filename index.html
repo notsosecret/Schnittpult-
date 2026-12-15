@@ -2,7 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d40000">
 <title>Schnittpult</title>
 <style>
 :root{color-scheme:light;--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--acc:#d40000;--line:#e2e8f0;--field:#f8fafc}
@@ -79,31 +80,48 @@ button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;backgro
 .meter i{display:block;height:100%;width:0;border-radius:99px;background:#d40000;transition:width .4s}:root[data-theme=dark] .meter i{background:#ff4d4d}
 .meter.warn i{background:#d97706}.meter.full i{background:#b91c1c}
 .linkbtn{display:block;margin:12px 0 4px;padding:12px;text-align:center;font-weight:600;color:var(--ink);text-decoration:none;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}
+/* NAV */
+[hidden]{display:none!important}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header nav{display:none}
+#tabs{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));display:flex;justify-content:space-around;gap:2px;padding:6px;border-radius:28px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+#tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:20px;font-size:.7rem;font-weight:600;color:var(--mut);text-decoration:none;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#tabs a span{font-size:1.35rem;line-height:1.2}
+#tabs a[aria-current=page]{color:#d40000;background:var(--glass-in)}
+:root[data-theme=dark] #tabs a[aria-current=page]{color:#ff6b6b}
+.seg{display:flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:18px;background:var(--glass);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);break-inside:avoid}
+.seg a{flex:1;text-align:center;padding:10px;border-radius:14px;font-weight:600;color:var(--mut);text-decoration:none}
+.seg a[aria-selected=true]{background:linear-gradient(180deg,#f02020,#c40000);color:#fff;box-shadow:0 4px 14px rgba(212,0,0,.3)}
+.linkbtn[hidden]{display:none}
+.vtitle{margin:6px 4px 12px;font-size:1.5rem;letter-spacing:-.02em}
+html{scroll-padding-top:90px}
+@media(min-width:720px){main{column-width:auto;columns:1;max-width:720px;margin:0 auto}#sv,#vv,#pm{max-width:1000px;margin:0 auto}}
 </style>
 </head>
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.6 · Stand 15.12.2026 02:23 (MEZ)</p>
-<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#personas">⚙︎ Personas</a><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">Generator</a><a href="#text">Textfolien</a><a href="#hoch">Hochladen</a><a href="#videos">🎞️ Meine Videos</a><a href="#statistik">📊 Statistik</a></nav></header>
+<p id="ver">Version 2.7 · Stand 15.12.2026 02:26 (MEZ)</p>
+<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
 <main>
-<section id="kanal">
+<section id="sec-kanal">
 <h2>Kanal verbinden</h2>
 <input id="cid" placeholder="Google OAuth Client-ID">
 <button id="login">Mit YouTube verbinden</button>
 </section>
 
-<section id="persona">
+<section id="sec-persona">
 <h2>Persona</h2>
 <select id="pick" aria-label="Persona wählen"></select>
 <p id="pinfo"></p>
 <button type="button" id="papply">Persona anwenden</button>
 <button type="button" id="pcopy">Figur-Prompt kopieren</button>
-<a class="linkbtn" href="#personas">Personas verwalten</a>
+<a class="linkbtn" href="#personas">🎭 Personas verwalten</a>
 </section>
 
-<section id="ki">
+<div class="seg" role="tablist" aria-label="Art des Videos"><a href="#ki" data-seg="ki" role="tab">✨ KI-Generator</a><a href="#text" data-seg="text" role="tab">🔤 Textfolien</a></div>
+<section id="sec-ki">
 <h2>Video-Generator</h2>
 <label>Worker-Adresse<input id="wurl" type="url" placeholder="https://….workers.dev"></label>
 <label>App-Passwort<input id="wpw" type="password"></label>
@@ -114,12 +132,13 @@ button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;backgro
 <button type="button" id="gen">Fertiges Video erzeugen (kostet Geld)</button>
 <video id="gres" controls playsinline hidden></video>
 <a id="gsave" download="video.mp4" hidden>Video speichern</a>
+<a class="linkbtn" id="gnext" href="#hochladen" hidden>Weiter zum Hochladen</a>
 <button type="button" id="finish" hidden>Video fertigstellen</button>
 <video id="src" playsinline style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 <canvas id="jc" width="1920" height="1080" hidden></canvas>
 </section>
 
-<section id="text">
+<section id="sec-text">
 <h2>Textfolien (ohne KI)</h2>
 <p>Leerzeile = neue Szene. Erste Zeile = Überschrift.</p>
 <textarea id="script" rows="12">5 kostenlose KI-Tools
@@ -148,12 +167,14 @@ Schreib es in die Kommentare</textarea>
 <canvas id="mk" width="1920" height="1080"></canvas>
 <video id="result" controls playsinline hidden></video>
 <a id="save" download hidden>Video speichern</a>
+<a class="linkbtn" id="tnext" href="#hochladen" hidden>Weiter zum Hochladen</a>
 </section>
 
 
 
-<section id="hoch">
+<section id="sec-hoch">
 <h2>Hochladen</h2>
+<p id="upinfo" class="mut"></p>
 <input id="title" placeholder="Titel" maxlength="100">
 <textarea id="desc" placeholder="Beschreibung" rows="3"></textarea>
 <select id="privacy"><option value="private">Privat</option><option value="unlisted">Nicht gelistet</option><option value="public">Öffentlich</option></select>
@@ -163,22 +184,10 @@ Schreib es in die Kommentare</textarea>
 <progress id="prog" value="0" max="1"></progress>
 </section>
 
-<section id="zahlen">
-<h2>Videos & Statistik</h2>
-<p>Deine gespeicherten Videos, Kanalzahlen und der Vergleich deiner Personas.</p>
-<div class="store" data-store>
-<div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
-<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i></div>
-<p class="mut" data-store-note></p>
-</div>
-<a class="linkbtn" href="#videos">🎞️ Meine Videos</a>
-<a class="linkbtn" href="#statistik">📊 Statistik öffnen</a>
-</section>
 </main>
 
 <div id="sv" hidden>
-<h2 style="margin:6px 4px 12px">Statistik</h2>
-<a class="linkbtn" href="#ki">← Zurück zur App</a>
+<h2 class="vtitle">📊 Statistik</h2>
 <section>
 <div class="row"><label>Zeitraum<select id="s_range"><option value="7">7 Tage</option><option value="28" selected>28 Tage</option><option value="90">90 Tage</option><option value="365">365 Tage</option></select></label>
 <label>Diagramm<select id="s_metric"><option value="1">Aufrufe</option><option value="2">Wiedergabeminuten</option><option value="3">Neue Abos</option><option value="4">Likes</option></select></label></div>
@@ -214,8 +223,7 @@ Schreib es in die Kommentare</textarea>
 </section>
 </div>
 <div id="vv" hidden>
-<h2 style="margin:6px 4px 12px">Meine Videos</h2>
-<a class="linkbtn" href="#ki">← Zurück zur App</a>
+<h2 class="vtitle">🎞️ Meine Videos</h2>
 <section>
 <div class="store" data-store>
 <div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
@@ -237,9 +245,16 @@ Schreib es in die Kommentare</textarea>
 <button type="button" class="ghost" id="v_clear" style="margin-top:14px">Alle Videos und den Verlauf löschen</button>
 </section>
 </div>
+
+<nav id="tabs" aria-label="Hauptnavigation">
+<a href="#ki" data-tab="erstellen"><span aria-hidden="true">🎬</span>Erstellen</a>
+<a href="#hochladen" data-tab="hochladen"><span aria-hidden="true">⬆️</span>Hochladen</a>
+<a href="#videos" data-tab="videos"><span aria-hidden="true">🎞️</span>Videos</a>
+<a href="#statistik" data-tab="statistik"><span aria-hidden="true">📊</span>Statistik</a>
+<a href="#personas" data-tab="personas"><span aria-hidden="true">🎭</span>Personas</a>
+</nav>
 <div id="pm" hidden>
-<h2 style="margin:6px 4px 12px">Personas verwalten</h2>
-<a class="linkbtn" href="#persona">← Zurück zur App</a>
+<h2 class="vtitle">🎭 Personas</h2>
 <div class="grid" id="m_list"></div>
 <button type="button" id="m_add">+ Neue Persona</button>
 <section id="m_edit">
@@ -435,7 +450,7 @@ $('make').onclick=async()=>{
     rec.stop();await done;
     blob=new Blob(parts,{type:rec.mimeType});out=null;
     const url=URL.createObjectURL(blob);
-    $('result').src=$('save').href=url;$('result').hidden=$('save').hidden=false;
+    $('result').src=$('save').href=url;$('result').hidden=$('save').hidden=$('tnext').hidden=false;
     $('save').download='video.'+(rec.mimeType.includes('mp4')?'mp4':'webm');
     {const x=cur();addHist({kind:'textfolien',persona:x.name,emoji:x.emoji,scenes:[list[0].split('\n')[0]],dur:Math.round(total),fmt:'16:9',title:x.title},blob)}
     bar(1);say('Video erstellt. Prüfe es und lade es dann hoch.');
@@ -532,7 +547,7 @@ let parts=null;
 function showResult(b){
   {const j=job()||{},x=cur();addHist({kind:'ki',persona:j.persona||x.name,emoji:j.emoji||x.emoji,scenes:j.scenes||sceneList(),dur:j.dur||+$('dur').value,fmt:j.fmt||x.fmt,title:x.title},b)}
   blob=b;const url=URL.createObjectURL(b);
-  $('gres').src=$('gsave').href=url;$('gres').hidden=$('gsave').hidden=false;$('finish').hidden=true;
+  $('gres').src=$('gsave').href=url;$('gres').hidden=$('gsave').hidden=$('gnext').hidden=false;$('finish').hidden=true;
   $('gsave').download='video.'+(b.type.includes('webm')?'webm':'mp4');
   const x=cur();$('title').value=$('title').value||x.title;$('desc').value=$('desc').value||x.desc;
   if(x.privacy)$('privacy').value=x.privacy;$('kids').checked=!!x.kids;$('ai').checked=true;
@@ -867,6 +882,32 @@ function route(){
   $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderPersonas();fillPick();renderPA();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});say(token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal, dann „Zahlen laden“.')}
 }
 addEventListener('hashchange',route);route();
+})();
+</script>
+<script>
+(()=>{
+const ALIAS={'':'ki','#':'ki','#erstellen':'ki','#persona':'ki','#ki':'ki','#text':'text','#hochladen':'hochladen','#hoch':'hochladen','#kanal':'hochladen','#videos':'videos','#statistik':'statistik','#personas':'personas'};
+const TAB={ki:'erstellen',text:'erstellen',hochladen:'hochladen',videos:'videos',statistik:'statistik',personas:'personas'};
+const SECT={ki:['sec-persona','sec-ki'],text:['sec-persona','sec-text'],hochladen:['sec-hoch','sec-kanal']};
+const TITLE={erstellen:'Erstellen',hochladen:'Hochladen',videos:'Meine Videos',statistik:'Statistik',personas:'Personas'};
+let last='';
+function nav(){
+  const v=ALIAS[location.hash]??'ki', tab=TAB[v], inMain=!!SECT[v];
+  document.querySelector('main').hidden=!inMain;
+  $('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';
+  document.querySelectorAll('main > section, main > .seg').forEach(el=>{el.hidden=inMain&&!(el.classList.contains('seg')?v!=='hochladen':SECT[v].includes(el.id))});
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('.seg a').forEach(a=>a.setAttribute('aria-selected',String(a.dataset.seg===v)));
+  if(v==='hochladen'){
+    const n=blob?(blob.name||'Video')+' ('+(blob.size/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB)':'';
+    $('upinfo').textContent=n?'Ausgewählt: '+n+'.'+(token?'':' Verbinde zuerst unten deinen Kanal.'):'Noch kein Video ausgewählt. Erstelle eines oder wähle es unter „Videos“ aus.';
+  }
+  if(v!==last){const top=()=>window.scrollTo(0,0);top();requestAnimationFrame(top);setTimeout(top,60);document.title=TITLE[tab]+' · Schnittpult';
+    if(last&&TAB[last]!==tab){if(tab==='erstellen')say('Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.');if(tab==='hochladen')say(token?'Kanal verbunden. Prüfe Titel und Einstellungen.':'Verbinde zuerst deinen Kanal, dann lade dein Video hoch.')}}
+  last=v;
+}
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+addEventListener('hashchange',nav);nav();
 })();
 </script>
 <script>
