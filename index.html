@@ -135,7 +135,7 @@ section h3.sub{margin:18px 0 8px;font-size:1rem}
 <button id="theme" type="button" hidden></button>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.5 · Stand 15.12.2026 03:27 (MEZ)</p>
+<p id="ver">Version 3.6 · Stand 15.12.2026 03:30 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
 <main>
@@ -927,6 +927,13 @@ $('ideasbtn').onclick=()=>{
 };
 // ---------- Günstige Vorschau: nur gewählte Szenen, je 3 s, ein Teil ----------
 const PV_SEC=3, PV_MAX=5;
+// Vorschau-Titel in der Sprache der Persona, bezogen auf die gewählte(n) Szene(n).
+const PV_WORD={en:'Preview',de:'Vorschau',zh:'预览',es:'Vista previa',fr:'Aperçu',it:'Anteprima',tr:'Önizleme'};
+function pvTitle(lang,scenes){
+  let t=String(scenes[0]||'').replace(/\s+/g,' ').trim();
+  if(t.length>70)t=t.slice(0,69).replace(/\s\S*$/,'')+'…';
+  return (PV_WORD[lang]||PV_WORD.en)+': '+t+(scenes.length>1?` (+${scenes.length-1})`:'');
+}
 let pvPick=new Set();
 const pvEsc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 function pvChosen(){const sc=sceneList();return sc.filter((t,i)=>pvPick.has(t))}
@@ -1015,7 +1022,7 @@ async function runGen(preview){
     if(preview){scenes=pvChosen().slice(0,PV_MAX);dur=scenes.length*PV_SEC;pl=[{seconds:dur,shots:scenes.map(t=>({prompt:t,duration:PV_SEC}))}]}
     else{scenes=sceneList();dur=+$('dur').value;pl=plan(scenes,dur)}
     if(!CL.on)await syncCloud(true);
-    await addHist({kind:'ki',status:'generating',parts:pl.length,jobs:[],persona:x.name,emoji:x.emoji,lang:x.lang||'de',scenes,dur,fmt:x.fmt,title:preview?'Vorschau: '+(x.title||''):x.title,preview:!!preview});
+    await addHist({kind:'ki',status:'generating',parts:pl.length,jobs:[],persona:x.name,emoji:x.emoji,lang:x.lang||'de',scenes,dur,fmt:x.fmt,title:preview?pvTitle(x.lang,scenes):x.title,preview:!!preview});
     id=histId;
     if(!preview)say(`Starte ${pl.length} Teil(e). Du kannst die App jetzt schließen: Das Video landet unter „Videos“.`);
     const jobs=[];
