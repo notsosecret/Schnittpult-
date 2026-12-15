@@ -150,6 +150,16 @@ section h3.sub{margin:18px 0 8px;font-size:1rem}
 .vc img{flex:none;width:72px;height:54px;object-fit:cover;border-radius:10px;background:#0003}
 .vc .bd{min-width:0;flex:1}.vc a{color:var(--ink);font-weight:600;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vc .st{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums}.vc .st b{color:var(--ink);font-weight:600}.vc .st .on,.vc .st .on b{color:#d40000}:root[data-theme=dark] .vc .st .on,:root[data-theme=dark] .vc .st .on b{color:#ff6b6b}
+/* Übersicht */
+#dv .tile{cursor:pointer}#dv .tile:focus-visible{outline:3px solid #d40000;outline-offset:2px}
+.dth{flex:none;width:72px;height:54px;border-radius:10px;background:var(--glass-in);border:1px solid var(--glass-line);display:flex;align-items:center;justify-content:center;font-size:1.6rem;object-fit:cover;overflow:hidden}
+img.dth,video.dth{background:#0003;border:0;pointer-events:none}
+#dv .vc .dt{display:block;font-weight:600;overflow-wrap:anywhere}#dv .vc a.dlink{display:inline;color:#d40000}:root[data-theme=dark] #dv .vc a.dlink{color:#ff6b6b}
+#dv .vc .vbtns{margin-top:6px}
+.dk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 10px}.dk div{padding:10px 12px;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}.dk b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--ink)}.dk span{font-size:.8rem;color:var(--mut)}
+.dconn{list-style:none;margin:0;padding:0}.dconn li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:9px 0;border-bottom:1px solid var(--glass-line)}.dconn li:last-child{border:0}.dconn .mut{font-size:.88rem}.dconn a{margin-left:auto;color:#d40000;font-weight:600}:root[data-theme=dark] .dconn a{color:#ff6b6b}
+.dcost tr.tot td{font-weight:700;border:0;padding-top:10px}
+#d_playwrap{position:relative;margin-top:10px}#d_playwrap video{width:100%;max-height:70vh;border-radius:14px;background:#000}#d_close{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;padding:4px 10px}
 /* NAV 3.10 */
 header{top:env(safe-area-inset-top,0px)}
 #tabs{transform:translate(-50%,0);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -169,7 +179,7 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.31 · Stand 15.12.2026 12:27 (MEZ)</p>
+<p id="ver">Version 3.32 · Stand 15.12.2026 12:32 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status"></div><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
@@ -287,6 +297,38 @@ Schreib es in die Kommentare</textarea>
 
 </main>
 
+<div id="dv" hidden>
+<h2 class="vtitle">🏠 Übersicht</h2>
+<section>
+<h2>Neues Video erstellen</h2>
+<label>Persona<select id="d_pick"></select></label>
+<button type="button" id="d_new">🎬 Neues Video erstellen</button>
+</section>
+<div class="tiles" id="d_tiles"></div>
+<p class="hint" id="d_work" hidden></p>
+<section>
+<h2>📅 Nächste geplante Uploads</h2>
+<div id="d_plan"></div>
+</section>
+<section>
+<h2>🎞️ Neueste Videos</h2>
+<div id="d_playwrap" hidden><button type="button" id="d_close" class="sec" aria-label="Wiedergabe schließen" title="Wiedergabe schließen">✕</button><video id="d_player" controls playsinline></video></div>
+<div id="d_latest"></div>
+<a class="linkbtn" href="#videos" data-show="">Alle Videos ansehen</a>
+</section>
+<section>
+<h2>📊 YouTube</h2>
+<div id="d_yt"></div>
+</section>
+<section>
+<h2>💰 Ausgaben</h2>
+<div id="d_cost"></div>
+</section>
+<section>
+<h2>🔌 Verbindungen</h2>
+<ul class="dconn" id="d_conn"></ul>
+</section>
+</div>
 <div id="sv" hidden>
 <h2 class="vtitle">📊 Statistik</h2>
 <div class="hint" data-conn-no>Für Zahlen musst du deinen YouTube-Kanal verbinden. Tippe dazu oben auf das YouTube-Symbol.</div>
@@ -338,7 +380,7 @@ Schreib es in die Kommentare</textarea>
 </div>
 <p id="v_info" class="mut"></p>
 <div class="row"><label>Persona<select id="v_filter"><option value="">Alle</option></select></label>
-<label>Anzeigen<select id="v_show"><option value="">Alle Videos</option><option value="saved">Mit gespeicherter Datei</option><option value="up">Hochgeladen</option><option value="notup">Nicht hochgeladen</option><option value="plan">Geplant</option></select></label></div>
+<label>Anzeigen<select id="v_show"><option value="">Alle Videos</option><option value="saved">Mit gespeicherter Datei</option><option value="up">Hochgeladen</option><option value="notup">Nicht hochgeladen</option><option value="ready">Bereit zum Hochladen</option><option value="plan">Geplant</option></select></label></div>
 <div class="btnrow"><button type="button" id="v_sync" class="sec">☁️ Synchronisieren</button>
 <button type="button" id="v_stats" class="sec">🔄 Aufrufe und Likes</button></div>
 </section>
@@ -354,6 +396,7 @@ Schreib es in die Kommentare</textarea>
 </div>
 
 <nav id="tabs" aria-label="Hauptnavigation">
+<a href="#start" data-tab="start"><span aria-hidden="true">🏠</span>Start</a>
 <a href="#ki" data-tab="erstellen"><span aria-hidden="true">🎬</span>Erstellen</a>
 <a href="#hochladen" data-tab="hochladen"><span aria-hidden="true">⬆️</span>Hochladen</a>
 <a href="#videos" data-tab="videos"><span aria-hidden="true">🎞️</span>Videos</a>
@@ -474,6 +517,7 @@ Object.assign(T_EN,{"Kommentare": "Comments", "Shares": "Shares", "Abonnenten ge
 Object.assign(T_EN,{'💰 Kosten für dieses Video':'💰 Cost of this video','Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.':'Estimate at current fal.ai and Anthropic prices. Failed attempts not included. Turn off under ⚙️ Settings.','Abbrechen':'Cancel','Video erstellen':'Create video','Kostenübersicht vor dem Erzeugen zeigen':'Show cost overview before generating'});
 Object.assign(T_EN,{'Bruno stößt langsam eine Tasse vom Tisch\noder ein Thema: Erkläre Zeitdilatation in einem 15-Sekunden-Video':'Bruno slowly pushes a mug off the table\nor a topic: Explain time dilation in a 15 second video'});
 Object.assign(T_EN,{"Claude-Modell": "Claude model", "Sparsam: Haiku 5.5 (Standard)": "Economical: Haiku 5.5 (default)", "Kreativ: Sonnet 5.5 (ca. 20× teurer)": "Creative: Sonnet 5.5 (about 20× more expensive)", "Zähler zurücksetzen": "Reset counter", "Noch keine Anfragen an Claude.": "No requests to Claude yet.", "Gespeicherte Vorschläge geladen, ohne neue Anfrage. Tippe erneut für neue.": "Saved suggestions loaded without a new request. Tap again for new ones.", "Gespeicherter Sprechertext eingefügt, ohne neue Anfrage. Tippe erneut für einen neuen.": "Saved narration inserted without a new request. Tap again for a new one."});
+Object.assign(T_EN,{'Start':'Home','Übersicht':'Overview','🏠 Übersicht':'🏠 Overview','Neues Video erstellen':'Create new video','🎬 Neues Video erstellen':'🎬 Create new video','📅 Nächste geplante Uploads':'📅 Next scheduled uploads','🎞️ Neueste Videos':'🎞️ Latest videos','Alle Videos ansehen':'See all videos','📊 YouTube':'📊 YouTube','💰 Ausgaben':'💰 Spending','🔌 Verbindungen':'🔌 Connections','Bereit zum Hochladen':'Ready to upload'});
 const T_KIND={'KI-Video':'AI video','Textfolien':'Text slides'};
 const T_RULES=[
  [/^Fehler: ([\s\S]*)$/,m=>'Error: '+tr(m[1])],
@@ -730,7 +774,7 @@ async function syncCloud(quiet){
   if(!CL.ready()||CL.busy)return;
   CL.busy=true;
   try{
-    const d=await (await CL.req('/data')).json();
+    const d=await CL.req('/data').then(r=>r.json()).then(x=>(CL.ok=true,x),e=>{CL.ok=false;throw e});
     CL.on=!!d.enabled;CL.err=d.enabled?'':(d.error||'');CL.usage=d.usage||null;
     if(!CL.on)return;
     const local=getHist(), byId=new Map(local.map(r=>[r.id,r])), dead=new Set(d.deleted||[]);
@@ -756,7 +800,7 @@ async function syncCloud(quiet){
     if(!quiet)say('Cloud-Sync abgeschlossen.');
     dispatchEvent(new Event('cloudsynced'));
   }catch(e){CL.err=e.message;if(!quiet)say('Cloud-Sync fehlgeschlagen: '+e.message)}
-  finally{CL.busy=false;renderStorage()}
+  finally{CL.busy=false;renderStorage();dispatchEvent(new Event('cloudchecked'))}
 }
 const QUOTA=10*1024**3;
 function gb(n){return (n/1024**3).toLocaleString(LOC(),{minimumFractionDigits:n<1024**3?2:1,maximumFractionDigits:2})+' GB'}
@@ -1865,7 +1909,7 @@ function renderHist(){
   const all=getHist(), f=$('v_filter').value, sh=$('v_show').value;
   const names=[...new Set(all.map(r=>r.persona||'Ohne Persona'))];
   $('v_filter').replaceChildren(new Option('Alle',''),...names.map(n=>new Option(n,n)));$('v_filter').value=names.includes(f)?f:'';
-  const h=all.filter(r=>(!$('v_filter').value||(r.persona||'Ohne Persona')===$('v_filter').value)&&(!sh||(sh==='saved'&&r.saved)||(sh==='up'&&r.videoId)||(sh==='notup'&&!r.videoId)||(sh==='plan'&&r.publishAt&&new Date(r.publishAt)>new Date())));
+  const h=all.filter(r=>(!$('v_filter').value||(r.persona||'Ohne Persona')===$('v_filter').value)&&(!sh||(sh==='saved'&&r.saved)||(sh==='up'&&r.videoId)||(sh==='notup'&&!r.videoId)||(sh==='ready'&&isReady(r))||(sh==='plan'&&r.publishAt&&new Date(r.publishAt)>new Date())));
   if(!h.length){$('v_list').innerHTML='<p class="mut">'+(all.length?'Keine Videos für diese Auswahl.':'Noch keine Videos. Erzeuge eines im Generator, es wird dann hier gespeichert.')+'</p>';return}
   const share=!!navigator.canShare&&navigator.canShare({files:[new File([''],'t.mp4',{type:'video/mp4'})]});
   $('v_list').innerHTML=h.map(r=>{
@@ -2014,14 +2058,143 @@ S('load').onclick=async()=>{
     }
     vidStats=await videoInfo([...new Set([...Object.keys(perVid),...all])]);
     renderVids();
-    pDays={};renderPersonas();await renderPA();say('Zahlen geladen.');
+    pDays={};renderPersonas();await renderPA();saveDash(tot(cur),n);say('Zahlen geladen.');
   }catch(e){say('Zahlen nicht geladen: '+e.message)}
-  S('load').disabled=false;
+  S('load').disabled=false;dispatchEvent(new Event('dashstats'));
 };
 // Stops playback, frees the video's memory and hides the player card.
 function closePlayer(){const v=$('v_player'),u=v.src;v.pause();v.removeAttribute('src');v.load();if(u.startsWith('blob:'))URL.revokeObjectURL(u);$('v_playwrap').hidden=true}
 $('v_close').onclick=closePlayer;
 $('v_clear').onclick=async()=>{if(confirmClear()){if(CL.on)await CL.req('/all',{method:'DELETE'}).catch(e=>say('Cloud: '+e.message));await idb('readwrite',s=>{s.clear()}).catch(()=>{});setHist([]);closePlayer();renderHist();renderPersonas();say('Alle Videos gelöscht.')}};
+// ---------- Übersicht (Startseite): zeigt nur Daten, die schon da sind. Öffnen löst keine bezahlten oder YouTube-Abfragen aus. ----------
+const DL=(de,en)=>UI==='en'?en:de;
+const ALIAS_START=['','#','#start','#uebersicht'], isStart=()=>ALIAS_START.includes(location.hash);
+function isReady(r){return !r.videoId&&!r.preview&&!!(r.saved||r.cloud)&&!['generating','parts','failed'].includes(r.status)}
+function isPlanned(r){return !!r.publishAt&&new Date(r.publishAt)>new Date()}
+const money=v=>DL(usd(v)+' $','$'+usd(v));
+// Kurze Zusammenfassung der zuletzt geladenen YouTube-Zahlen, damit die Übersicht sie ohne neue Abfrage zeigen kann.
+function saveDash(t,n){
+  const g={};
+  getHist().filter(r=>r.videoId&&vidStats[r.videoId]).forEach(r=>{const k=r.persona||'Ohne Persona',a=g[k]??={emoji:r.emoji||'🎬',n:0,views:0};a.n++;a.views+=vidStats[r.videoId].views});
+  const best=Object.entries(g).sort((a,b)=>b[1].views/b[1].n-a[1].views/a[1].n)[0];
+  const o={at:Date.now(),n,views:t.views||0,likes:t.likes||0,subs:t.subs||0,
+    chan:chan?{title:chan.title,subs:chan.subs,hidden:chan.hidden}:null,
+    best:best&&best[1].views>0?{name:best[0],emoji:best[1].emoji,avg:best[1].views/best[1].n,n:best[1].n}:null};
+  try{localStorage.setItem('dashYT',JSON.stringify(o))}catch(e){}
+}
+function dRel(d){const n=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return n<=0?DL('heute','today'):n===1?DL('morgen','tomorrow'):DL(`in ${n} Tagen`,`in ${n} days`)}
+let dUrls=[];
+function dClose(){const v=$('d_player'),u=v.src;v.pause();v.removeAttribute('src');v.load();if(u.startsWith('blob:'))URL.revokeObjectURL(u);$('d_playwrap').hidden=true}
+$('d_close').onclick=dClose;
+function renderDash(){
+  const all=getHist();
+  // Persona-Auswahl
+  const ps=loadPersonas();
+  $('d_pick').replaceChildren(...ps.map((p,i)=>new Option((p.emoji||'🎬')+' '+p.name,i)));$('d_pick').value=activeIndex(ps.length);
+  // Zahlen
+  const plan=all.filter(isPlanned), up=all.filter(r=>r.videoId).length, ready=all.filter(isReady).length;
+  const T=[['',all.length,DL('Videos gesamt','Total videos')],['up',up,DL('Hochgeladen','Uploaded')],['plan',plan.length,DL('Geplant','Scheduled')],['ready',ready,DL('Noch hochzuladen','Still to upload')]];
+  $('d_tiles').innerHTML=T.map(([k,v,l])=>`<section class="tile" role="link" tabindex="0" data-show="${k}"><b>${fmt(v)}</b><span>${l}</span></section>`).join('');
+  const gen=all.filter(r=>r.status==='generating').length, parts=all.filter(r=>r.status==='parts').length;
+  $('d_work').hidden=!(gen||parts);
+  $('d_work').innerHTML=[gen?DL(`⏳ ${gen} ${gen===1?'Video wird':'Videos werden'} gerade erzeugt.`,`⏳ ${gen} video${gen===1?' is':'s are'} being generated.`):'',
+    parts?DL(`🧩 ${parts} ${parts===1?'Video wartet':'Videos warten'} aufs Fertigstellen.`,`🧩 ${parts} video${parts===1?' is':'s are'} waiting to be finished.`):''].filter(Boolean).join(' ')+` <a href="#videos" data-show="">${DL('Zu den Videos →','Go to videos →')}</a>`;
+  // Nächste geplante Uploads
+  const pl=[...plan].sort((a,b)=>new Date(a.publishAt)-new Date(b.publishAt)).slice(0,3);
+  $('d_plan').innerHTML=pl.length?pl.map(r=>`<div class="vc"><span class="dth" aria-hidden="true">${esc(r.emoji||'🎬')}</span><div class="bd"><a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||r.persona||'Video')}</a><div class="st"><span>📅 <b>${new Date(r.publishAt).toLocaleString(LOC(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b></span><span>${dRel(r.publishAt)}</span>${r.persona?`<span>${esc(r.persona)}</span>`:''}</div></div></div>`).join('')
+    +(plan.length>pl.length?`<a class="linkbtn" href="#videos" data-show="plan">${DL(`Alle ${plan.length} geplanten ansehen`,`See all ${plan.length} scheduled`)}</a>`:'')
+    :`<p class="mut">${DL('Keine geplanten Uploads. Beim Hochladen kannst du „Geplant“ wählen.','No scheduled uploads. Choose “Scheduled” when uploading.')}</p>`;
+  // Neueste Videos
+  const lt=all.filter(r=>r.status!=='failed').slice(0,4);
+  dUrls.forEach(u=>URL.revokeObjectURL(u));dUrls=[];
+  $('d_latest').innerHTML=lt.length?lt.map(r=>{
+    const st=r.videoId&&vidStats[r.videoId], busy=r.status==='generating'||r.status==='parts', has=!!(r.saved||r.cloud)&&!busy;
+    const pill=busy?(r.status==='parts'?'🧩 '+DL('Teile fertig','parts ready'):'⏳ '+DL('wird erzeugt','generating')):r.videoId?(isPlanned(r)?'📅 '+DL('geplant','scheduled'):'✅ '+DL('hochgeladen','uploaded')):r.preview?'👀 '+DL('Vorschau','preview'):DL('nicht hochgeladen','not uploaded');
+    const t=r.title||r.persona||'Video';
+    const acts=has?`<button type="button" data-d="play" data-id="${r.id}">▶ ${DL('Abspielen','Play')}</button>${r.videoId?'':`<button type="button" data-a="use" data-d="use" data-id="${r.id}">${r.preview?DL('Vorschau hochladen','Upload preview'):DL('Zum Hochladen verwenden','Use for upload')}</button>`}`
+      :busy?`<a class="dlink" href="#videos" data-show="">${DL('Status unter „Videos“ →','Status under “Videos” →')}</a>`:`<span class="mut" style="font-size:.85rem">${DL('Datei nicht auf diesem Gerät','File not on this device')}</span>`;
+    return `<div class="vc"><span class="dth" data-th="${r.id}" aria-hidden="true">${esc(r.emoji||'🎬')}</span><div class="bd">${r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(t)}</a>`:`<span class="dt">${esc(t)}</span>`}<div class="st"><span>${new Date(r.created).toLocaleDateString(LOC(),{day:'numeric',month:'short'})}</span>${r.dur?`<span>${r.dur} s</span>`:''}<span>${pill}</span>${st?`<span>👁 <b>${fmt(st.views)}</b></span><span>👍 <b>${fmt(st.likes)}</b></span>`:''}</div><div class="vbtns">${acts}</div></div></div>`;
+  }).join(''):`<p class="mut">${DL('Noch keine Videos. Erstelle oben dein erstes.','No videos yet. Create your first one above.')}</p>`;
+  // Vorschaubilder: gespeichertes Thumbnail, sonst ein Bild aus der Datei auf diesem Gerät, sonst das YouTube-Bild
+  lt.forEach(async r=>{
+    const box=$('d_latest').querySelector(`[data-th="${r.id}"]`);if(!box)return;
+    const put=el=>{if(!box.isConnected)return false;el.className='dth';el.setAttribute('aria-hidden','true');box.replaceWith(el);return true};
+    const url=b=>{const u=URL.createObjectURL(b);dUrls.push(u);return u};
+    const j=await getVideo('thumb-'+r.id).catch(()=>null);
+    if(j instanceof Blob&&box.isConnected){const i=new Image();i.alt='';i.src=url(j);put(i);return}
+    if(r.saved){const b=await getVideo(r.id).catch(()=>null);
+      if(b instanceof Blob&&box.isConnected){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=url(b)+'#t=0.5';put(v);return}}
+    if(r.videoId&&box.isConnected){const i=new Image();i.alt='';i.loading='lazy';i.onerror=()=>{if(i.isConnected)i.replaceWith(box)};i.src=`https://i.ytimg.com/vi/${encodeURIComponent(r.videoId)}/mqdefault.jpg`;put(i)}
+  });
+  // YouTube: nur zuletzt geladene Zahlen, neu laden nur auf Tippen
+  let y=null;try{y=JSON.parse(localStorage.getItem('dashYT'))}catch(e){}
+  const loadBtn=`<div class="btnrow"><button type="button" class="sec" id="d_ytload"${S('load').disabled?' disabled':''}>${S('load').disabled?DL('Lade Zahlen …','Loading numbers …'):'🔄 '+DL('Zahlen laden','Load numbers')}</button><button type="button" class="sec" data-go="#statistik">📊 ${DL('Statistik','Stats')}</button></div>`;
+  if(!y&&!token&&!ytWas())$('d_yt').innerHTML=`<p class="mut">${DL('Verbinde deinen YouTube-Kanal über das YouTube-Symbol oben. Danach siehst du hier Aufrufe, Likes und deine beste Persona.','Connect your YouTube channel with the YouTube icon at the top. Then you will see views, likes and your best persona here.')}</p>`;
+  else if(!y)$('d_yt').innerHTML=`<p class="mut">${DL('Noch keine Zahlen geladen.','No numbers loaded yet.')}</p>`+loadBtn;
+  else{
+    const k=[[fmt(y.views),DL(`Aufrufe (${y.n} Tage)`,`Views (${y.n} days)`)],[fmt(y.likes),DL(`Likes (${y.n} Tage)`,`Likes (${y.n} days)`)],[fmt(y.subs),DL(`Neue Abos (${y.n} Tage)`,`New subscribers (${y.n} days)`)]];
+    if(y.chan&&!y.chan.hidden)k.push([fmt(y.chan.subs),DL('Abonnenten gesamt','Total subscribers')]);
+    $('d_yt').innerHTML=`<div class="dk">${k.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>`
+      +(y.best?`<p>🏆 ${DL('Beste Persona','Best persona')}: <b>${esc(y.best.emoji)} ${esc(y.best.name)}</b> · ${DL(`Ø ${fmt(y.best.avg)} Aufrufe pro Video (${y.best.n} ${y.best.n===1?'Video':'Videos'})`,`Ø ${fmt(y.best.avg)} views per video (${y.best.n} video${y.best.n===1?'':'s'})`)}</p>`:'')
+      +`<p class="mut">${DL('Stand','As of')} ${new Date(y.at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'})}${y.chan?' · 📺 '+esc(y.chan.title):''}</p>`+loadBtn;
+  }
+  // Ausgaben: geschätzt aus dem Verlauf (alle Geräte) und dem Claude-Zähler (dieses Gerät)
+  let kN=0,kS=0,vN=0,vC=0;
+  all.forEach(r=>{
+    if(r.kind==='ki'&&!r.basedOn&&r.status!=='failed'){kN++;kS+=+r.dur||0}
+    if(r.voice&&r.narration){vN++;vC+=String([].concat(r.narration).join(' ')).replace(/\s+/g,' ').trim().length*PRICES.tts}
+  });
+  const kC=kS*KLING_SEC();
+  let u=null;try{u=JSON.parse(localStorage.getItem('claudeUsage'))}catch(e){}
+  const cC=u&&u.n?u.cost||0:0, since=u&&u.n&&u.since?new Date(u.since).toLocaleDateString(LOC()):'';
+  const rows=[[DL(`🎬 KI-Videos: ${kN} · ${fmt(kS)} s`,`🎬 AI videos: ${kN} · ${fmt(kS)} s`),kC]];
+  if(vN)rows.push([DL(`🎙️ Stimmen: ${vN}`,`🎙️ Voices: ${vN}`),vC]);
+  rows.push([DL(`🤖 Claude: ${u&&u.n?u.n:0} Anfragen`,`🤖 Claude: ${u&&u.n?u.n:0} requests`),cC]);
+  $('d_cost').innerHTML=`<div class="tbl dcost"><table>${rows.map(([l,v])=>`<tr><td>${l}</td><td class="n">${money(v)}</td></tr>`).join('')}<tr class="tot"><td>${DL('Gesamt, ca.','Total, about')}</td><td class="n">${money(kC+vC+cC)}</td></tr></table></div>`
+    +`<p class="mut" style="font-size:.8rem">${DL(`Schätzung zu aktuellen Preisen. Videos und Stimmen aus dem Verlauf aller Geräte, gelöschte und fehlgeschlagene nicht eingerechnet. Claude zählt nur dieses Gerät${since?', seit '+since:''}.`,`Estimate at current prices. Videos and voices from the history of all devices, deleted and failed ones not included. Claude counts this device only${since?', since '+since:''}.`)}</p>`;
+  // Verbindungen
+  const row=(ok,name,txt,link)=>`<li><span aria-hidden="true">${ok===true?'✅':ok===false?'⚠️':'⏳'}</span><b>${name}</b><span class="mut">${esc(txt)}</span>${link?`<a href="${link}">${DL('Einrichten','Set up')}</a>`:''}</li>`;
+  const ready2=CL.ready(), err=CL.err?` (${tr(CL.err)})`:'';
+  $('d_conn').innerHTML=[
+    token?row(true,'YouTube',DL('verbunden','connected')):ytWas()?row(false,'YouTube',DL('Anmeldung abgelaufen, tippe oben auf das YouTube-Symbol','Sign-in expired, tap the YouTube icon at the top')):row(false,'YouTube',DL('nicht verbunden','not connected'),$('cid').value.trim()?'':'#einstellungen'),
+    !ready2?row(false,'Worker',DL('nicht eingerichtet','not set up'),'#einstellungen'):CL.ok===true?row(true,'Worker',DL('erreichbar','reachable')):CL.ok===false?row(false,'Worker',DL('nicht erreichbar','not reachable')+err,'#einstellungen'):row(null,'Worker',DL('wird geprüft …','checking …')),
+    CL.on?row(true,DL('Cloud-Sync','Cloud sync'),DL('aktiv','active')+(CL.usage?` · ${gb(CL.usage.bytes)} ${DL('von','of')} 10 GB`:'')):!ready2?row(false,DL('Cloud-Sync','Cloud sync'),DL('aus','off')):CL.ok===undefined?row(null,DL('Cloud-Sync','Cloud sync'),DL('wird geprüft …','checking …')):row(false,DL('Cloud-Sync','Cloud sync'),DL('nicht aktiv','not active')+err,'#einstellungen')
+  ].join('');
+}
+$('d_pick').onchange=()=>{const i=+$('d_pick').value;setActive(i);if(typeof personas!=='undefined'&&typeof show==='function'){personas=loadPersonas();show(Math.min(i,personas.length-1))}};
+$('d_new').onclick=()=>{
+  const i=+$('d_pick').value, p=loadPersonas()[i];setActive(i);
+  if(typeof personas!=='undefined'&&typeof show==='function'){personas=loadPersonas();show(Math.min(i,personas.length-1))}
+  location.hash=p&&p.kind==='textfolien'?'#text':'#ki';
+};
+$('dv').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.tile[data-show]')){e.preventDefault();e.target.click()}});
+$('dv').addEventListener('click',async e=>{
+  const sh=e.target.closest('[data-show]');
+  if(sh){e.preventDefault();$('v_filter').value='';$('v_show').value=sh.dataset.show;location.hash='#videos';return}
+  const go=e.target.closest('[data-go]');if(go){location.hash=go.dataset.go;return}
+  if(e.target.closest('#d_ytload')){
+    if(S('load').disabled||!ytOk(()=>$('d_ytload')?.click()))return;
+    S('load').click();renderDash();return;
+  }
+  const b=e.target.closest('button[data-d]');if(!b)return;
+  const r=getHist().find(x=>x.id===+b.dataset.id);if(!r)return;
+  try{
+    b.disabled=true;
+    const f=await fileOf(r);
+    if(b.dataset.d==='play'){dClose();$('d_player').src=URL.createObjectURL(f);$('d_playwrap').hidden=false;$('d_playwrap').scrollIntoView({behavior:'smooth',block:'center'});$('d_player').play().catch(()=>{})}
+    if(b.dataset.d==='use')useForUpload(r,f);
+  }catch(err){if(err.name!=='AbortError')say('Fehler: '+err.message)}
+  finally{b.disabled=false}
+});
+let dWas=false;
+function dRoute(){
+  const on=isStart();
+  if(on){renderDash();if(dWas===false&&dRoute.done)syncCloud(true)}else dClose();
+  dWas=on;dRoute.done=true;
+}
+addEventListener('hashchange',dRoute);
+['cloudsynced','cloudchecked','histchanged','claudeused','dashstats','storagechanged'].forEach(ev=>addEventListener(ev,()=>{if(isStart())renderDash()}));
+dRoute();
 let armed=0;function confirmClear(){if(Date.now()-armed<4000)return true;armed=Date.now();say('Tippe innerhalb von 4 Sekunden erneut, um wirklich alle Videos zu löschen.');return false}
 function route(){
   const vids=location.hash==='#videos';
@@ -2035,15 +2208,15 @@ addEventListener('hashchange',route);route();
 </script>
 <script>
 (()=>{
-const ALIAS={'#einstellungen':'einstellungen','':'ki','#':'ki','#erstellen':'ki','#persona':'ki','#ki':'ki','#text':'text','#hochladen':'hochladen','#hoch':'hochladen','#kanal':'einstellungen','#videos':'videos','#statistik':'statistik','#personas':'personas'};
-const TAB={einstellungen:'einstellungen',ki:'erstellen',text:'erstellen',hochladen:'hochladen',videos:'videos',statistik:'statistik',personas:'personas'};
+const ALIAS={'#einstellungen':'einstellungen','':'start','#':'start','#start':'start','#uebersicht':'start','#erstellen':'ki','#persona':'ki','#ki':'ki','#text':'text','#hochladen':'hochladen','#hoch':'hochladen','#kanal':'einstellungen','#videos':'videos','#statistik':'statistik','#personas':'personas'};
+const TAB={start:'start',einstellungen:'einstellungen',ki:'erstellen',text:'erstellen',hochladen:'hochladen',videos:'videos',statistik:'statistik',personas:'personas'};
 const SECT={ki:['sec-persona','sec-ki'],text:['sec-persona','sec-text'],hochladen:['sec-fin','sec-hoch']};
-const TITLE={einstellungen:'Einstellungen',erstellen:'Erstellen',hochladen:'Hochladen',videos:'Meine Videos',statistik:'Statistik',personas:'Personas'};
+const TITLE={start:'Übersicht',einstellungen:'Einstellungen',erstellen:'Erstellen',hochladen:'Hochladen',videos:'Meine Videos',statistik:'Statistik',personas:'Personas'};
 let last='';
 function nav(){
-  const v=ALIAS[location.hash]??'ki', tab=TAB[v], inMain=!!SECT[v];
+  const v=ALIAS[location.hash]??'start', tab=TAB[v], inMain=!!SECT[v];
   document.querySelector('main').hidden=!inMain;
-  $('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';$('st').hidden=v!=='einstellungen';
+  $('dv').hidden=v!=='start';$('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';$('st').hidden=v!=='einstellungen';
   if(v==='einstellungen')$('setbtn').setAttribute('aria-current','page');else $('setbtn').removeAttribute('aria-current');
   $('wmiss').hidden=CL.ready();connUI();if(v==='einstellungen')renderStorage();
   document.querySelectorAll('main > section, main > .seg').forEach(el=>{el.hidden=inMain&&!(el.classList.contains('seg')?v!=='hochladen':SECT[v].includes(el.id))});
