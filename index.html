@@ -240,7 +240,7 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.37 · Stand 15.12.2026 13:44</p>
+<p id="ver">Version 3.38 · Stand 15.12.2026 13:48</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
@@ -607,6 +607,7 @@ Object.assign(T_EN,{'Bruno stößt langsam eine Tasse vom Tisch\noder ein Thema:
 Object.assign(T_EN,{"Claude-Modell": "Claude model", "Sparsam: Haiku 5.5 (Standard)": "Economical: Haiku 5.5 (default)", "Kreativ: Sonnet 5.5 (ca. 20× teurer)": "Creative: Sonnet 5.5 (about 20× more expensive)", "Zähler zurücksetzen": "Reset counter", "Noch keine Anfragen an Claude.": "No requests to Claude yet.", "Gespeicherte Vorschläge geladen, ohne neue Anfrage. Tippe erneut für neue.": "Saved suggestions loaded without a new request. Tap again for new ones.", "Gespeicherter Sprechertext eingefügt, ohne neue Anfrage. Tippe erneut für einen neuen.": "Saved narration inserted without a new request. Tap again for a new one."});
 Object.assign(T_EN,{'Der Worker kennt die Guthaben-Abfrage noch nicht. Ist er aktuell?':'The worker does not know the balance query yet. Is it up to date?','FAL_BILLING_KEY darf das Guthaben nicht lesen':'FAL_BILLING_KEY is not allowed to read the balance','Kein fal-Schlüssel mit Abrechnungsrecht (FAL_BILLING_KEY) im Worker':'No fal key with billing permission (FAL_BILLING_KEY) in the worker','fal.ai nicht erreichbar':'fal.ai not reachable','Unbekannter Fehler':'Unknown error'});
 Object.assign(T_EN,{'💳 Guthaben':'💳 Balance','Claude-Guthaben in $':'Claude balance in $','fal.ai-Guthaben in $':'fal.ai balance in $','Claude-Guthaben übernehmen':'Set Claude balance','fal.ai-Guthaben übernehmen':'Set fal.ai balance','Warnen, wenn weniger als ($)':'Warn below ($)','z. B. 20':'e.g. 20','z. B. 50':'e.g. 50'});
+Object.assign(T_EN,{"YouTube-Tageslimit erreicht: Dein Kanal hat in den letzten 24 Stunden so viele Videos hochgeladen, wie YouTube erlaubt. Gezählt werden alle Uploads, auch aus YouTube Studio und der Handy-App. Versuche es in einigen Stunden erneut. Ein per Telefon bestätigter Kanal (youtube.com/verify) bekommt ein höheres Limit.":"YouTube daily limit reached: your channel has uploaded as many videos in the last 24 hours as YouTube allows. All uploads count, including YouTube Studio and the mobile app. Try again in a few hours. A phone-verified channel (youtube.com/verify) gets a higher limit.","YouTube meldet zu viele Anfragen in kurzer Zeit. Warte ein paar Minuten und versuche es erneut.":"YouTube reports too many requests in a short time. Wait a few minutes and try again.","YouTube lehnt den geplanten Termin ab. Wähle einen anderen Zeitpunkt in der Zukunft.":"YouTube rejects the scheduled time. Choose a different time in the future.","YouTube lehnt Titel, Beschreibung oder Tags ab. Der Titel darf höchstens 100 Zeichen haben, die Beschreibung höchstens 5.000, und beide dürfen kein < oder > enthalten.":"YouTube rejects the title, description or tags. The title may have at most 100 characters, the description at most 5,000, and neither may contain < or >."});
 Object.assign(T_EN,{'Start':'Home','Übersicht':'Overview','🏠 Übersicht':'🏠 Overview','Neues Video erstellen':'Create new video','🎬 Neues Video erstellen':'🎬 Create new video','📅 Nächste geplante Uploads':'📅 Next scheduled uploads','🎞️ Neueste Videos':'🎞️ Latest videos','Alle Videos ansehen':'See all videos','📊 YouTube':'📊 YouTube','💰 Ausgaben':'💰 Spending','🔌 Verbindungen':'🔌 Connections','Bereit zum Hochladen':'Ready to upload'});
 const T_KIND={'KI-Video':'AI video','Textfolien':'Text slides'};
 const T_RULES=[
@@ -641,6 +642,7 @@ const T_RULES=[
  [/^Erstellen fehlgeschlagen: ([\s\S]*)$/,m=>'Creating failed: '+tr(m[1])],
  [/^Upload fehlgeschlagen: ([\s\S]*)$/,m=>'Upload failed: '+tr(m[1])],
  [/^Upload fehlgeschlagen \((\d+)\)\.$/,m=>`Upload failed (${m[1]}).`],
+ [/^Das API-Kontingent deines Google-Cloud-Projekts ist für heute aufgebraucht\. Neues Kontingent ab (.*) Uhr \(Mitternacht Pazifikzeit\)\.$/,m=>`Your Google Cloud project's API quota is used up for today. New quota from ${m[1]} (midnight Pacific Time).`],
  [/^Zusammensetzen fehlgeschlagen: ([\s\S]*)$/,m=>'Assembling failed: '+tr(m[1])],
  [/^Cloud-Sync fehlgeschlagen: ([\s\S]*)$/,m=>'Cloud sync failed: '+tr(m[1])],
  [/^Cloud-Sicherung fehlgeschlagen: ([\s\S]*)\. Sie wird beim nächsten Sync wiederholt\.$/,m=>'Cloud backup failed: '+tr(m[1])+'. It will be retried at the next sync.'],
@@ -1871,7 +1873,7 @@ async function setThumb(rid,videoId,jpg,wait){
     const r=await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'image/jpeg'},body:jpg});
     if(r.ok){const x=updRec(rid,{thumbPending:false,thumbSet:true});if(x)cloudRec(x);delVideo('thumb-'+rid).catch(()=>{});dispatchEvent(new Event('histchanged'));say('Thumbnail gesetzt.');return true}
     const e=await r.json().catch(()=>({}));
-    if(r.status===400||r.status===403){say('Thumbnail nicht gesetzt: '+(e.error?.message||r.status));return false}
+    if(r.status===400||r.status===403){say('Thumbnail nicht gesetzt: '+ytErr(r.status,e));return false}
     if(wait)await sleep(10000);
   }
   say('Thumbnail noch nicht gesetzt, YouTube verarbeitet das Video noch. Du kannst es später unter „Videos“ setzen.');return false;
@@ -1882,6 +1884,24 @@ async function afterUpload(videoId){
   try{await putVideo('thumb-'+rid,t.jpg)}catch(e){}
   const x=updRec(rid,{thumbPending:true});if(x)cloudRec(x);
   setThumb(rid,videoId,t.jpg,true);
+}
+
+// YouTube-Fehler in verständliche Hinweise übersetzen (Grund steht in error.errors[0].reason).
+function ptMidnight(){
+  const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hourCycle:'h23'});
+  let t=Math.ceil(Date.now()/36e5)*36e5;
+  for(let i=0;i<26;i++,t+=36e5){const h=+f.formatToParts(t).find(x=>x.type==='hour')?.value;if(h%24===0)return new Date(t)}
+  return null;
+}
+function ytErr(status,body){
+  const e=body?.error||{}, reason=e.errors?.[0]?.reason||'', msg=e.message||'';
+  if(reason==='uploadLimitExceeded')return "YouTube-Tageslimit erreicht: Dein Kanal hat in den letzten 24 Stunden so viele Videos hochgeladen, wie YouTube erlaubt. Gezählt werden alle Uploads, auch aus YouTube Studio und der Handy-App. Versuche es in einigen Stunden erneut. Ein per Telefon bestätigter Kanal (youtube.com/verify) bekommt ein höheres Limit.";
+  if(reason==='quotaExceeded'||reason==='dailyLimitExceeded'){const d=ptMidnight();return 'Das API-Kontingent deines Google-Cloud-Projekts ist für heute aufgebraucht. Neues Kontingent ab '+(d?d.toLocaleString(LOC(),{weekday:'long',hour:'2-digit',minute:'2-digit'}):'Mitternacht')+' Uhr (Mitternacht Pazifikzeit).'}
+  if(reason==='rateLimitExceeded'||reason==='userRateLimitExceeded')return "YouTube meldet zu viele Anfragen in kurzer Zeit. Warte ein paar Minuten und versuche es erneut.";
+  if(status===401||reason==='authError')return connHint();
+  if(reason==='invalidPublishAt')return "YouTube lehnt den geplanten Termin ab. Wähle einen anderen Zeitpunkt in der Zukunft.";
+  if(/^invalid(Title|Description|Tags)$/.test(reason))return "YouTube lehnt Titel, Beschreibung oder Tags ab. Der Titel darf höchstens 100 Zeichen haben, die Beschreibung höchstens 5.000, und beide dürfen kein < oder > enthalten.";
+  return (msg||'Unbekannter Fehler')+' ('+status+(reason?' · '+reason:'')+')';
 }
 
 $('upload').onclick=async()=>{
@@ -1896,7 +1916,7 @@ $('upload').onclick=async()=>{
       body:JSON.stringify({snippet:{title:$('title').value,description:$('desc').value,...(()=>{const r=getHist().find(e=>e.id===histId),pp=loadPersonas().find(q=>q.name===r?.persona)||cur(),l=r?.lang||pp.lang||'de';return{defaultLanguage:l,defaultAudioLanguage:l}})()},
         status})
     });
-    if(!r.ok) throw Error((await r.json()).error.message);
+    if(!r.ok) throw Error(ytErr(r.status,await r.json().catch(()=>null)));
     const x=new XMLHttpRequest();
     x.open('PUT',r.headers.get('Location'));
     const t0=performance.now(), MB=n=>(n/1e6).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -1914,10 +1934,11 @@ $('upload').onclick=async()=>{
     };
     x.onload=()=>{setTimeout(()=>bar(null),1500);if(x.status<300){pset($('prog'),1);$('upstat').textContent=`100 % · ${MB(blob.size)} MB in ${dauer((performance.now()-t0)/1000)} hochgeladen`}else $('upstat').textContent='';let id='';try{id=JSON.parse(x.responseText).id||''}catch(e){}
       if(x.status<300&&id){markUploaded(id,status.publishAt);afterUpload(id)}
-      note(x.status<300?'Video hochgeladen. Es steht jetzt im Verlauf unter „Statistik“.':'Upload fehlgeschlagen ('+x.status+').');$('upload').disabled=false};
+      let eb=null;if(x.status>=300)try{eb=JSON.parse(x.responseText)}catch(e){}
+      note(x.status<300?'Video hochgeladen. Es steht jetzt im Verlauf unter „Statistik“.':'Upload fehlgeschlagen: '+ytErr(x.status,eb));$('upload').disabled=false};
     x.onerror=()=>{note('Verbindung beim Upload abgebrochen. Versuche es erneut.');$('upload').disabled=false};
     x.send(blob);
-  }catch(e){say('Upload fehlgeschlagen: '+e.message);$('upload').disabled=false}
+  }catch(e){note('Upload fehlgeschlagen: '+e.message);$('upload').disabled=false}
 };
 
 </script>
