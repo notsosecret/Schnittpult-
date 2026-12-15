@@ -1,6 +1,6 @@
 # SEO-Texte zum Einfügen
 
-Stand 15.12.2026. Produktname: **Clipwork**. Alle Links zeigen auf die eigene Domain `https://clipwerk.online/`.
+Stand 15.12.2026. Produktname: **Clipwerk**. Alle Links zeigen auf die eigene Domain `https://clipwerk.online/`.
 
 **Wichtig vor dem Einsatz:** Die Landingpage und die Ratgeber sind noch `noindex`, und die Rechtstexte sind Entwürfe. Öffentlich verlinken (YouTube, Verzeichnisse, Product Hunt) erst, wenn Impressum und Datenschutz geprüft und online sind (Launch-Checkliste Punkt 5 und 17). Ein öffentlicher Link auf eine Seite ohne gültiges Impressum ist in Deutschland abmahnfähig.
 
@@ -8,7 +8,7 @@ Stand 15.12.2026. Produktname: **Clipwork**. Alle Links zeigen auf die eigene Do
 
 ## 1. YouTube-Kanalbeschreibung (Abschnitt „Info“)
 
-> Kurze KI-Videos aus einer einzigen Idee. Hier zeige ich, was mit Clipwork entsteht: Shorts mit Skript, Sprecher und Untertiteln, erstellt mit KI.
+> Kurze KI-Videos aus einer einzigen Idee. Hier zeige ich, was mit Clipwerk entsteht: Shorts mit Skript, Sprecher und Untertiteln, erstellt mit KI.
 >
 > 🎬 Selbst ausprobieren: https://clipwerk.online/landing.html
 > 📘 Anleitung: https://clipwerk.online/ratgeber-youtube-shorts-erstellen.html
@@ -22,9 +22,9 @@ Zusätzlich im Kanal unter „Anpassen“ → „Links“ die Landingpage als er
 Unter den eigentlichen Beschreibungstext setzen:
 
 > —
-> Erstellt mit Clipwork, dem KI-Video-Generator für YouTube Shorts: https://clipwerk.online/landing.html
+> Erstellt mit Clipwerk, dem KI-Video-Generator für YouTube Shorts: https://clipwerk.online/landing.html
 
-Tipp: In Clipwork lässt sich dieser Baustein fest in der Beschreibung einer Persona hinterlegen, dann ist er bei jedem Upload dabei. (Falls gewünscht, baut Claude dafür eine Einstellung ein.)
+Tipp: In Clipwerk lässt sich dieser Baustein fest in der Beschreibung einer Persona hinterlegen, dann ist er bei jedem Upload dabei. (Falls gewünscht, baut Claude dafür eine Einstellung ein.)
 
 ## 3. Einträge in KI-Tool-Verzeichnissen
 
@@ -32,7 +32,7 @@ Die großen Verzeichnisse sind englisch. Felder heißen je nach Seite etwas ande
 
 | Feld | Text |
 |---|---|
-| Name | Clipwork |
+| Name | Clipwerk |
 | URL | https://clipwerk.online/ |
 | Tagline (≤ 60 Zeichen) | Turn one idea into a finished YouTube Short with AI |
 | Kurzbeschreibung (≤ 160 Zeichen) | AI video generator for YouTube Shorts: script, AI clips, voice-over and captions from one idea, with the cost shown before you generate. |
@@ -42,11 +42,11 @@ Die großen Verzeichnisse sind englisch. Felder heißen je nach Seite etwas ande
 
 **Lange Beschreibung (englisch):**
 
-> Clipwork turns a single sentence into a finished vertical video for YouTube Shorts. Claude writes the scenes, narration, title and description; the clips are generated with Kling or Grok Imagine; voice-over and burned-in captions are added automatically. You can edit every step before anything is generated, and you always see the cost in credits first, so there are no surprise bills. Personas keep a consistent look and voice across a channel, which makes it ideal for faceless channels and series. Finished videos can be uploaded or scheduled to your own YouTube channel in one tap, and a dashboard shows views and spending.
+> Clipwerk turns a single sentence into a finished vertical video for YouTube Shorts. Claude writes the scenes, narration, title and description; the clips are generated with Kling or Grok Imagine; voice-over and burned-in captions are added automatically. You can edit every step before anything is generated, and you always see the cost in credits first, so there are no surprise bills. Personas keep a consistent look and voice across a channel, which makes it ideal for faceless channels and series. Finished videos can be uploaded or scheduled to your own YouTube channel in one tap, and a dashboard shows views and spending.
 
 **Deutsche Fassung** (für deutschsprachige Verzeichnisse):
 
-> Clipwork macht aus einem Satz ein fertiges Hochkant-Video für YouTube Shorts. Claude schreibt Szenen, Sprechertext, Titel und Beschreibung, die Clips entstehen mit Kling oder Grok Imagine, Sprecher und Untertitel kommen automatisch dazu. Jeden Schritt kannst du vor dem Erzeugen ändern, und die Kosten in Credits siehst du immer vorher. Personas halten Look und Stimme über den ganzen Kanal einheitlich, ideal für Kanäle ohne Gesicht. Fertige Videos lädst du mit einem Tipp hoch oder planst sie.
+> Clipwerk macht aus einem Satz ein fertiges Hochkant-Video für YouTube Shorts. Claude schreibt Szenen, Sprechertext, Titel und Beschreibung, die Clips entstehen mit Kling oder Grok Imagine, Sprecher und Untertitel kommen automatisch dazu. Jeden Schritt kannst du vor dem Erzeugen ändern, und die Kosten in Credits siehst du immer vorher. Personas halten Look und Stimme über den ganzen Kanal einheitlich, ideal für Kanäle ohne Gesicht. Fertige Videos lädst du mit einem Tipp hoch oder planst sie.
 
 **Verzeichnisse (selbst eintragen, Konto nötig):**
 - There's An AI For That: https://theresanaiforthat.com (Formular „Submit“)

@@ -1,4 +1,4 @@
-# Launch-Checkliste: Clipwork mit Abo
+# Launch-Checkliste: Clipwerk mit Abo
 
 Alles, was die Inhaberin oder der Inhaber selbst tun muss. Entwurf vom 15.12.2026, keine Rechts- oder Steuerberatung.
 Legende: **Du** = Inhaber:in, **Claude** = kann ich im Code umsetzen, **Extern** = Anwalt, Steuerberatung oder Rechtstexte-Dienst.
@@ -34,7 +34,7 @@ Legende: **Du** = Inhaber:in, **Claude** = kann ich im Code umsetzen, **Extern**
 
 ### Phase 3: Google und YouTube
 
-14. **Google-Cloud-Projekt** für die App anlegen, **OAuth-Zustimmungsbildschirm** einrichten (extern, App-Name „Clipwork“, Support-E-Mail, Logo, Domain). Du. Ohne Verifizierung dürfen nur eingetragene Testnutzer verbinden, daher beim Start nur auf Einladung.
+14. **Google-Cloud-Projekt** für die App anlegen, **OAuth-Zustimmungsbildschirm** einrichten (extern, App-Name „Clipwerk“, Support-E-Mail, Logo, Domain). Du. Ohne Verifizierung dürfen nur eingetragene Testnutzer verbinden, daher beim Start nur auf Einladung.
 15. **Verifizierung der sensiblen Bereiche** (`youtube.upload`, `youtube.readonly`, `yt-analytics.readonly`) beantragen. Du reichst ein, Claude liefert Texte. Google verlangt:
    - **Startseite** der App auf deiner Domain (öffentlich erreichbar, beschreibt die App, zeigt den Namen).
    - **Datenschutzerklärung-URL** auf derselben Domain, mit YouTube-Abschnitt (liegt als Entwurf in `datenschutz.html` vor, muss vorher fertig und ohne Platzhalter sein), Link zu Googles Datenschutzerklärung und Hinweis zum Widerruf des Zugriffs.
@@ -74,20 +74,20 @@ Legende: **Du** = Inhaber:in, **Claude** = kann ich im Code umsetzen, **Extern**
 
 ## Vorlage: Begründung je Bereich (für Google, englisch)
 
-- **youtube.upload**: "Clipwork lets a user create short videos with AI and, only after the user presses the upload button, publish or schedule them on the user's own YouTube channel. The scope is used for no other purpose."
-- **youtube.readonly**: "Clipwork shows the user their own channel's videos and playlists (titles, view counts, publish dates) in a personal overview so they can pick what to refine or re-publish. Data is shown only to that user and is not shared, sold or used for advertising."
-- **yt-analytics.readonly**: "Clipwork shows the user their own channel analytics (views, watch time, subscribers) in the same overview. The data is shown only to the user."
+- **youtube.upload**: "Clipwerk lets a user create short videos with AI and, only after the user presses the upload button, publish or schedule them on the user's own YouTube channel. The scope is used for no other purpose."
+- **youtube.readonly**: "Clipwerk shows the user their own channel's videos and playlists (titles, view counts, publish dates) in a personal overview so they can pick what to refine or re-publish. Data is shown only to that user and is not shared, sold or used for advertising."
+- **yt-analytics.readonly**: "Clipwerk shows the user their own channel analytics (views, watch time, subscribers) in the same overview. The data is shown only to the user."
 - Data handling: access tokens stay in the user's browser; revoke any time at https://myaccount.google.com/permissions; deletion on request. {Nach der Umsetzung prüfen und anpassen.}
 
 ## Skript für das Demovideo (ca. 3 bis 4 Minuten, Bildschirmaufnahme mit Sprecherstimme auf Englisch)
 
-1. Startseite der App auf deiner Domain zeigen; Name „Clipwork“ und Link zur Datenschutzerklärung zeigen.
+1. Startseite der App auf deiner Domain zeigen; Name „Clipwerk“ und Link zur Datenschutzerklärung zeigen.
 2. „Mit Google anmelden“ klicken. **Die Adressleiste muss die Domain zeigen**, und der Zustimmungsbildschirm mit App-Name, Domain und allen drei angefragten Bereichen muss vollständig sichtbar sein. Sprich dazu: "This is the consent screen. The app asks for these three permissions."
 3. Bereiche bestätigen und zurück in die App wechseln.
 4. Ein kurzes Video erzeugen (Grok Lite, wenige Sekunden) und es in der Liste zeigen.
 5. **youtube.upload**: Titel eintragen, Upload klicken, danach das Video im YouTube-Studio des Kanals zeigen. Dazu sagen, dass nichts ohne Klick hochgeladen wird.
 6. **youtube.readonly und yt-analytics.readonly**: Übersichtsseite öffnen, Kanalname, Videoliste und Statistik zeigen und jeweils sagen, wofür die Daten angezeigt werden.
-7. Zeigen, wie der Zugriff widerrufen wird: Google-Konto, Drittanbieter-Apps, Clipwork entfernen. Zeigen, wie ein Konto in der App gelöscht wird {nach Umsetzung}.
+7. Zeigen, wie der Zugriff widerrufen wird: Google-Konto, Drittanbieter-Apps, Clipwerk entfernen. Zeigen, wie ein Konto in der App gelöscht wird {nach Umsetzung}.
 8. Video bei YouTube „nicht gelistet“ hochladen und den Link in den Antrag einfügen.
 
 ## Hinweise

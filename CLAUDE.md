@@ -1,4 +1,4 @@
-# Clipwork
+# Clipwerk
 
 Single-file web app: everything lives in `app/index.html` (served at https://clipwerk.online/app/). The homepage `index.html` is the English landing page.
 

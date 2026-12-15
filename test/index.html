@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>TESTMODUS · Clipwork</title>
+<title>TESTMODUS · Clipwerk</title>
 <style>
 body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff8e1;color:#222;padding:24px}
 main{max-width:520px;margin:0 auto}h1{font-size:20px}input{width:100%;box-sizing:border-box;padding:10px;font:inherit;margin:6px 0 12px}
@@ -12,7 +12,7 @@ button{padding:10px 16px;font:inherit;cursor:pointer}.err{color:#b00020;font-wei
 </style>
 </head>
 <body>
-<main id="m"><h1>TESTMODUS: Clipwork gegen den Test-Worker</h1><p>Wird geladen …</p></main>
+<main id="m"><h1>TESTMODUS: Clipwerk gegen den Test-Worker</h1><p>Wird geladen …</p></main>
 <script>
 /* Testseite: lädt die echte App (../app/index.html) unverändert, aber
    1. mit eigenem Speicher (alle Schlüssel von localStorage/sessionStorage bekommen das Präfix "TEST:", die Live-App bleibt unberührt),
@@ -33,7 +33,7 @@ function check(u){
   return '';
 }
 function ask(msg){
-  m.innerHTML='<h1>TESTMODUS: Clipwork gegen den Test-Worker</h1><p>Trage die Adresse deines <b>Test-Workers</b> ein (nicht die des Live-Workers). Sie wird nur in diesem Testmodus gespeichert.</p>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<input id="u" type="url" placeholder="https://bruno-worker-test.….workers.dev" autocomplete="off"><button id="go">Testmodus starten</button>';
+  m.innerHTML='<h1>TESTMODUS: Clipwerk gegen den Test-Worker</h1><p>Trage die Adresse deines <b>Test-Workers</b> ein (nicht die des Live-Workers). Sie wird nur in diesem Testmodus gespeichert.</p>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<input id="u" type="url" placeholder="https://bruno-worker-test.….workers.dev" autocomplete="off"><button id="go">Testmodus starten</button>';
   document.getElementById('go').onclick=()=>{const v=clean(document.getElementById('u').value),e=check(v);if(e)return ask(e);real.setItem(NS+'wurl',v);start()};
 }
 // ?worker=https://… als Abkürzung (wird danach aus der Adresszeile entfernt)
@@ -67,7 +67,7 @@ async function start(){
     '<script>document.getElementById("tmr").onclick=()=>{if(!confirm("Alle Testmodus-Daten in diesem Browser löschen?"))return;Object.keys(localStorage).forEach(k=>localStorage.removeItem(k));Object.keys(sessionStorage).forEach(k=>sessionStorage.removeItem(k));location.href=location.pathname};{const t=document.querySelector("title"),f=()=>{if(!document.title.startsWith("TESTMODUS"))document.title="TESTMODUS · "+document.title};f();new MutationObserver(f).observe(t,{childList:true,characterData:true,subtree:true})}<\/script>';
   html=html
     .replace('<head>','<head>\n<meta name="robots" content="noindex, nofollow">\n'+SHIM)
-    .replace(/<title>[^<]*<\/title>/,'<title>TESTMODUS · Clipwork</title>')
+    .replace(/<title>[^<]*<\/title>/,'<title>TESTMODUS · Clipwerk</title>')
     .replace(/\['(impressum|datenschutz|agb|widerruf|kuendigen)\.html'/g,"['../$1.html'")   // Rechtstexte liegen eine Ebene höher
     .replace('<body>','<body>\n'+banner);
   document.open();document.write(html);document.close();
