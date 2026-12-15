@@ -266,7 +266,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.43 · Stand 15.12.2026 14:26</p>
+<p id="ver">Version 3.44 · Stand 15.12.2026 14:34</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -508,9 +508,9 @@ Schreib es in die Kommentare</textarea>
 <div id="gbtn" class="gbtn"></div>
 <p class="mut" id="lg_msg" role="status"></p>
 <details id="lg_own"><summary>Inhaber / Admin</summary>
-<label>Worker-Adresse<input id="lg_url" type="url" placeholder="https://….workers.dev"></label>
 <label>App-Passwort<input id="lg_pw" type="password" autocomplete="current-password"></label>
-<button type="button" id="lg_ok" class="sec">Als Inhaber anmelden</button></details>
+<button type="button" id="lg_ok" class="sec">Anmelden</button>
+<details id="lg_adv"><summary>Erweitert</summary><label>Worker-Adresse<input id="lg_url" type="url" placeholder="https://….workers.dev"></label></details></details>
 <p class="mut legal" id="lg_legal"></p></div></div>
 <nav id="tabs" aria-label="Hauptnavigation">
 <a href="#start" data-tab="start"><span aria-hidden="true">🏠</span>Start</a>
@@ -525,16 +525,19 @@ Schreib es in die Kommentare</textarea>
 <h2 class="vtitle">⚙️ Einstellungen</h2>
 <section id="sec-yt">
 <h2>YouTube</h2>
-<label data-own>Google OAuth Client-ID<input id="cid" placeholder="….apps.googleusercontent.com"></label>
 <p class="mut">Anmelden und abmelden kannst du über das YouTube-Symbol oben (grün = verbunden).</p>
 <p class="mut" id="own_yt" hidden>Dein YouTube-Kanal wird über die Anmeldung dieser App verbunden. Keine Client-ID nötig.</p>
 </section>
 <section id="sec-worker">
 <h2>Video-Generator und Cloud</h2>
-<p class="mut" data-own>Adresse deines Workers und das Passwort, das du dort hinterlegt hast. Beides wird nur in diesem Browser gespeichert.</p>
-<label data-own>Worker-Adresse<input id="wurl" type="url" placeholder="https://….workers.dev"></label>
+<p class="mut" data-own>Gib dein App-Passwort ein. Es wird nur in diesem Browser gespeichert. Worker und YouTube sind schon voreingestellt.</p>
 <label data-own>App-Passwort<input id="wpw" type="password" autocomplete="current-password"></label>
-<button type="button" id="wsave" data-own>Speichern und Cloud prüfen</button>
+<button type="button" id="wsave" data-own>Anmelden und Cloud prüfen</button>
+<details id="adv" data-own><summary>Erweitert</summary>
+<p class="mut">Nur nötig, wenn du einen anderen Worker oder ein eigenes Google-Projekt nutzt. Leer lassen = Standard der App.</p>
+<label>Worker-Adresse<input id="wurl" type="url" placeholder="https://….workers.dev"></label>
+<label>Google OAuth Client-ID<input id="cid" placeholder="….apps.googleusercontent.com"></label>
+</details>
 <div class="store" data-store style="margin-top:14px">
 <div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
 <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i><b aria-hidden="true" data-store-pct></b><b aria-hidden="true" data-store-pct></b></div>
@@ -659,7 +662,7 @@ Object.assign(T_EN,{'🎬 Video-Modell':'🎬 Video model','Video-Modell':'Video
 Object.assign(T_EN,{'💰 Kosten für dieses Video':'💰 Cost of this video','Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.':'Estimate at current fal.ai and Anthropic prices. Failed attempts not included. Turn off under ⚙️ Settings.','Abbrechen':'Cancel','Video erstellen':'Create video','Kostenübersicht vor dem Erzeugen zeigen':'Show cost overview before generating'});
 Object.assign(T_EN,{'Bruno stößt langsam eine Tasse vom Tisch\noder ein Thema: Erkläre Zeitdilatation in einem 15-Sekunden-Video':'Bruno slowly pushes a mug off the table\nor a topic: Explain time dilation in a 15 second video'});
 Object.assign(T_EN,{"Claude-Modell": "Claude model", "Sparsam: Haiku 5.5 (Standard)": "Economical: Haiku 5.5 (default)", "Kreativ: Sonnet 5.5 (ca. 20× teurer)": "Creative: Sonnet 5.5 (about 20× more expensive)", "Zähler zurücksetzen": "Reset counter", "Noch keine Anfragen an Claude.": "No requests to Claude yet.", "Gespeicherte Vorschläge geladen, ohne neue Anfrage. Tippe erneut für neue.": "Saved suggestions loaded without a new request. Tap again for new ones.", "Gespeicherter Sprechertext eingefügt, ohne neue Anfrage. Tippe erneut für einen neuen.": "Saved narration inserted without a new request. Tap again for a new one."});
-Object.assign(T_EN,{'Der Worker kennt die Guthaben-Abfrage noch nicht. Ist er aktuell?':'The worker does not know the balance query yet. Is it up to date?','FAL_BILLING_KEY darf das Guthaben nicht lesen':'FAL_BILLING_KEY is not allowed to read the balance','Kein fal-Schlüssel mit Abrechnungsrecht (FAL_BILLING_KEY) im Worker':'No fal key with billing permission (FAL_BILLING_KEY) in the worker','fal.ai nicht erreichbar':'fal.ai not reachable','Unbekannter Fehler':'Unknown error'});
+Object.assign(T_EN,{'Anmelden und Cloud prüfen':'Sign in and check cloud','Anmelden':'Sign in','Erweitert':'Advanced','Nur nötig, wenn du einen anderen Worker oder ein eigenes Google-Projekt nutzt. Leer lassen = Standard der App.':'Only needed if you use a different worker or your own Google project. Leave empty for the app default.','Gib dein App-Passwort ein. Es wird nur in diesem Browser gespeichert. Worker und YouTube sind schon voreingestellt.':'Enter your app password. It is stored only in this browser. Worker and YouTube are preconfigured.','Bitte gib das App-Passwort ein.':'Please enter the app password.','Der Worker ist nicht eingerichtet. Trage unter „Erweitert“ die Worker-Adresse ein.':'The worker is not set up. Enter the worker address under “Advanced”.','Der Worker ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es später erneut.':'The worker is not reachable. Check your connection and try again later.','Angemeldet. Cloud-Sync ist aktiv.':'Signed in. Cloud sync is active.','Angemeldet, aber der Cloud-Speicher ist im Worker nicht eingerichtet.':'Signed in, but cloud storage is not set up in the worker.','Die Client-ID konnte nicht vom Worker geladen werden. Trage sie unter „Erweitert“ ein.':'The client ID could not be loaded from the worker. Enter it under “Advanced”.','Der Worker ist nicht eingerichtet. Trage unter „Erweitert“ Worker-Adresse oder Client-ID ein.':'The worker is not set up. Enter worker address or client ID under “Advanced”.','Der Worker kennt die Guthaben-Abfrage noch nicht. Ist er aktuell?':'The worker does not know the balance query yet. Is it up to date?','FAL_BILLING_KEY darf das Guthaben nicht lesen':'FAL_BILLING_KEY is not allowed to read the balance','Kein fal-Schlüssel mit Abrechnungsrecht (FAL_BILLING_KEY) im Worker':'No fal key with billing permission (FAL_BILLING_KEY) in the worker','fal.ai nicht erreichbar':'fal.ai not reachable','Unbekannter Fehler':'Unknown error'});
 Object.assign(T_EN,{'💳 Guthaben':'💳 Balance','Claude-Guthaben in $':'Claude balance in $','fal.ai-Guthaben in $':'fal.ai balance in $','Claude-Guthaben übernehmen':'Set Claude balance','fal.ai-Guthaben übernehmen':'Set fal.ai balance','Warnen, wenn weniger als ($)':'Warn below ($)','z. B. 20':'e.g. 20','z. B. 50':'e.g. 50'});
 Object.assign(T_EN,{"YouTube-Tageslimit erreicht: Dein Kanal hat in den letzten 24 Stunden so viele Videos hochgeladen, wie YouTube erlaubt. Gezählt werden alle Uploads, auch aus YouTube Studio und der Handy-App. Versuche es in einigen Stunden erneut. Ein per Telefon bestätigter Kanal (youtube.com/verify) bekommt ein höheres Limit.":"YouTube daily limit reached: your channel has uploaded as many videos in the last 24 hours as YouTube allows. All uploads count, including YouTube Studio and the mobile app. Try again in a few hours. A phone-verified channel (youtube.com/verify) gets a higher limit.","YouTube meldet zu viele Anfragen in kurzer Zeit. Warte ein paar Minuten und versuche es erneut.":"YouTube reports too many requests in a short time. Wait a few minutes and try again.","YouTube lehnt den geplanten Termin ab. Wähle einen anderen Zeitpunkt in der Zukunft.":"YouTube rejects the scheduled time. Choose a different time in the future.","YouTube lehnt Titel, Beschreibung oder Tags ab. Der Titel darf höchstens 100 Zeichen haben, die Beschreibung höchstens 5.000, und beide dürfen kein < oder > enthalten.":"YouTube rejects the title, description or tags. The title may have at most 100 characters, the description at most 5,000, and neither may contain < or >."});
 Object.assign(T_EN,{'Start':'Home','Übersicht':'Overview','🏠 Übersicht':'🏠 Overview','Neues Video erstellen':'Create new video','🎬 Neues Video erstellen':'🎬 Create new video','📅 Nächste geplante Uploads':'📅 Next scheduled uploads','🎞️ Neueste Videos':'🎞️ Latest videos','Alle Videos ansehen':'See all videos','📊 YouTube':'📊 YouTube','💰 Ausgaben':'💰 Spending','🔌 Verbindungen':'🔌 Connections','Bereit zum Hochladen':'Ready to upload'});
@@ -885,6 +888,8 @@ const putVideo=(id,b)=>idb('readwrite',s=>{s.put(b,id)}), getVideo=id=>idb('read
 // ---------- Abo-Modus: Anmeldung per Google, Guthaben in Credits (nur aktiv, wenn der Worker ihn meldet) ----------
 // Öffentliche App-Konfiguration (keine Geheimnisse). Leer = alles wie bisher, nur mit Worker-Adresse und Passwort aus den Einstellungen.
 const APP_CFG={workerUrl:'',ytClientId:''};
+// YouTube-Client-ID (öffentlich): eigene Eingabe unter „Erweitert“, sonst Standard der App, sonst vom Worker (/auth/config).
+function ytId(){let v='';try{v=(localStorage.getItem('cid')||'').trim()}catch(e){}return SUB.normal()?(APP_CFG.ytClientId||(SUB.cfg&&SUB.cfg.googleClientId)||''):(v||APP_CFG.ytClientId||(SUB.cfg&&SUB.cfg.googleClientId)||'')}
 const SUB={
   on:false,cfg:null,me:null,credits:null,
   ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}return null},
@@ -1024,6 +1029,7 @@ function markUploaded(videoId,publishAt){
   Object.assign(r,{videoId,title:$('title').value,privacy:publishAt?'private':$('privacy').value,publishAt:publishAt||null,uploaded:new Date().toISOString()});setHist(h);cloudRec(r);
 }
 try{$('cid').value=localStorage.getItem('cid')||''}catch(e){}
+$('cid').placeholder=ytId()||'….apps.googleusercontent.com';
 
 // YouTube-Anmeldung: Token mit Ablaufzeit in localStorage, damit sie ein Neuladen übersteht.
 // Google-Zugriffstokens gelten ca. 1 Stunde; danach wird beim nächsten Tippen still erneuert (kurzes Popup ohne Rückfrage).
@@ -1045,7 +1051,7 @@ function ytWas(){try{return localStorage.getItem('ytWas')==='1'}catch(e){return 
 // true, wenn ein gültiges Token da ist. Sonst: war schon verbunden → still erneuern und danach cont() ausführen.
 function ytOk(cont){
   checkTok();if(token)return true;
-  if(ytWas()&&(SUB.normal()?APP_CFG.ytClientId:$('cid').value.trim())){if(window.google){say('Anmeldung wird erneuert …');login(cont,true)}else say('Google-Skript noch nicht geladen. Versuche es gleich noch einmal.')}
+  if(ytWas()&&ytId()){if(window.google){say('Anmeldung wird erneuert …');login(cont,true)}else say('Google-Skript noch nicht geladen. Versuche es gleich noch einmal.')}
   else sayConn(false,'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.');
   return false;
 }
@@ -1073,11 +1079,10 @@ function logout(){
   say('Abgemeldet. Tippe auf das YouTube-Symbol, um dich wieder anzumelden.');
 }
 function login(cont,quiet){
-  const id=SUB.normal()?APP_CFG.ytClientId:$('cid').value.trim();
+  const id=ytId();
   if(!id&&SUB.normal())return say('Die YouTube-Verbindung ist in dieser App noch nicht eingerichtet.');
-  if(!id){location.hash='#einstellungen';$('cid').focus();return say('Trage zuerst deine Google OAuth Client-ID ein.')}
+  if(!id){location.hash='#einstellungen';$('adv').open=true;$('cid').focus();return say(CL.base()?'Die Client-ID konnte nicht vom Worker geladen werden. Trage sie unter „Erweitert“ ein.':'Der Worker ist nicht eingerichtet. Trage unter „Erweitert“ Worker-Adresse oder Client-ID ein.')}
   if(!window.google) return say('Google-Skript noch nicht geladen. Versuche es gleich noch einmal.');
-  if(!SUB.normal())try{localStorage.setItem('cid',id)}catch(e){}
   google.accounts.oauth2.initTokenClient({
     client_id:id,
     scope:['youtube.upload','youtube.readonly','yt-analytics.readonly'].map(s=>'https://www.googleapis.com/auth/'+s).join(' '),
@@ -1208,12 +1213,13 @@ renderStorage();setTimeout(()=>syncCloud(true),300);
 
 const keep=(k,v)=>{try{v===undefined?0:v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return ''}};
 $('wurl').value=keep('wurl');$('wpw').value=keep('wpw');
+if(APP_CFG.workerUrl)$('wurl').placeholder=APP_CFG.workerUrl;
 // Prüft die Zugangsdaten für den Worker. Sitzung: nichts zu tippen. Sonst wie bisher: Felder lesen und speichern.
 function wCreds(){
   if(SUB.sess())return CL.ready();
-  const url=$('wurl').value.trim();
+  const url=$('wurl').value.trim()||CL.base();
   if(!url||!$('wpw').value)return false;
-  keep('wurl',url);keep('wpw',$('wpw').value);return true;
+  keep('wurl',$('wurl').value.trim()||null);keep('wpw',$('wpw').value);return true;
 }
 // ---------- 🎲 Random scene ideas: coherent mini-stories per persona style ----------
 const RND={
@@ -1335,9 +1341,9 @@ $('wurl').value=keep('wurl');$('wpw').value=keep('wpw');
 $('wsave').onclick=async()=>{
   keep('wurl',$('wurl').value.trim()||null);keep('wpw',$('wpw').value||null);
   $('wmiss').hidden=CL.ready();
-  if(!CL.ready())return say('Gespeichert. Für KI-Videos und Cloud brauchst du beides.');
+  if(!CL.ready()){if(!CL.base())$('adv').open=true;return say(CL.base()?'Bitte gib das App-Passwort ein.':'Der Worker ist nicht eingerichtet. Trage unter „Erweitert“ die Worker-Adresse ein.')}
   $('wsave').disabled=true;await syncCloud(false);$('wsave').disabled=false;
-  if(CL.on)say('Gespeichert. Cloud-Sync ist aktiv.');
+  if(CL.on)say('Angemeldet. Cloud-Sync ist aktiv.');else if(CL.ok!==false)say('Angemeldet, aber der Cloud-Speicher ist im Worker nicht eingerichtet'+(CL.err?' ('+CL.err+')':'')+'.');
 };
 keep('job',null);keep('jobs',null);$('gen').textContent=GEN_LABEL;updateCost();
 $('dur').onchange=updateCost;
@@ -2502,7 +2508,7 @@ function renderDash(){
   const row=(ok,name,txt,link)=>`<li><span aria-hidden="true">${ok===true?'✅':ok===false?'⚠️':'⏳'}</span><b>${name}</b><span class="mut">${esc(txt)}</span>${link?`<a href="${link}">${DL('Einrichten','Set up')}</a>`:''}</li>`;
   const ready2=CL.ready(), err=CL.err?` (${tr(CL.err)})`:'';
   $('d_conn').innerHTML=[
-    token?row(true,'YouTube',DL('verbunden','connected')):ytWas()?row(false,'YouTube',DL('Anmeldung abgelaufen, tippe oben auf das YouTube-Symbol','Sign-in expired, tap the YouTube icon at the top')):row(false,'YouTube',DL('nicht verbunden','not connected'),$('cid').value.trim()?'':'#einstellungen'),
+    token?row(true,'YouTube',DL('verbunden','connected')):ytWas()?row(false,'YouTube',DL('Anmeldung abgelaufen, tippe oben auf das YouTube-Symbol','Sign-in expired, tap the YouTube icon at the top')):row(false,'YouTube',DL('nicht verbunden','not connected'),ytId()?'':'#einstellungen'),
     !ready2?row(false,'Worker',DL('nicht eingerichtet','not set up'),'#einstellungen'):CL.ok===true?row(true,'Worker',DL('erreichbar','reachable')):CL.ok===false?row(false,'Worker',DL('nicht erreichbar','not reachable')+err,'#einstellungen'):row(null,'Worker',DL('wird geprüft …','checking …')),
     CL.on?row(true,DL('Cloud-Sync','Cloud sync'),DL('aktiv','active')+(CL.usage?` · ${gb(CL.usage.bytes)} ${DL('von','of')} 10 GB`:'')):!ready2?row(false,DL('Cloud-Sync','Cloud sync'),DL('aus','off')):CL.ok===undefined?row(null,DL('Cloud-Sync','Cloud sync'),DL('wird geprüft …','checking …')):row(false,DL('Cloud-Sync','Cloud sync'),DL('nicht aktiv','not active')+err,'#einstellungen')
   ].join('');
@@ -2774,9 +2780,11 @@ function ui(redo){
   if(redo&&location.hash==='#abo')dispatchEvent(new HashChangeEvent('hashchange'));
 }
 async function detect(){
-  if(SUB.sess()){SUB.on=true;return ui(true)}
-  const b=CL.base();if(!b)return;
-  try{const r=await fetch(b+'/auth/config');if(!r.ok)return;const c=await r.json();SUB.cfg=c;SUB.on=!!c.enabled}catch(e){return}
+  const b=CL.base();
+  const cfgP=b?fetch(b+'/auth/config').then(r=>r.ok?r.json():null).then(c=>{if(c){SUB.cfg=c;$('cid').placeholder=ytId()||$('cid').placeholder}return c}).catch(()=>null):Promise.resolve(null);
+  if(SUB.sess()){SUB.on=true;ui(true);return}
+  if(!b)return;
+  const c=await cfgP;if(!c)return;SUB.on=!!c.enabled;
   if(SUB.on)ui(true);
 }
 let gInit=false;
@@ -2812,12 +2820,13 @@ async function onCred(resp){
 $('lg_ok').onclick=async()=>{
   const url=$('lg_url').value.trim().replace(/\/+$/,''), pw=$('lg_pw').value;
   if(url)SUB.ls('wurl',url);
-  if(!CL.base()||!pw)return lgMsg('Worker-Adresse und Passwort ausfüllen.');
+  if(!CL.base()){$('lg_adv').open=true;return lgMsg('Der Worker ist nicht eingerichtet. Trage unter „Erweitert“ die Worker-Adresse ein.')}
+  if(!pw)return lgMsg('Bitte gib das App-Passwort ein.');
   try{
     const r=await fetch(CL.base()+'/data',{headers:{'X-Password':pw}});
     if(r.status===401)return lgMsg('Falsches Passwort.');
     SUB.ls('wpw',pw);SUB.ls('suidLast','owner');location.hash='#start';location.reload();
-  }catch(e){lgMsg('Der Worker ist nicht erreichbar.')}
+  }catch(e){lgMsg('Der Worker ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es später erneut.')}
 };
 addEventListener('subwall',()=>ui(true));
 addEventListener('subexpired',()=>{gInit=false;ui(true);lgMsg('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.')});
