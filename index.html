@@ -67,7 +67,7 @@ video,canvas{border-radius:18px}
 .tile{margin:0;padding:14px}.tile b{display:block;font-size:1.6rem;letter-spacing:-.02em;color:var(--ink)}.tile span{font-size:.85rem;color:var(--mut)}
 .chartwrap{position:relative}#s_chart{width:100%;display:block}
 .tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--glass-line);border-radius:10px;padding:6px 10px;font-size:.85rem;box-shadow:var(--shadow);white-space:nowrap}
-.tbl{overflow-x:auto}.tbl table{width:100%;border-collapse:collapse;font-size:.88rem}.tbl th,.tbl td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--glass-line);vertical-align:top}.tbl th{color:var(--mut);font-weight:600}.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}.tbl table{width:100%;border-collapse:collapse;font-size:.88rem}.tbl th,.tbl td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--glass-line);vertical-align:top}.tbl th{color:var(--mut);font-weight:600}.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hbar{height:8px;border-radius:4px;background:#d40000;margin-top:4px}:root[data-theme=dark] .hbar{background:#ff4d4d}
 .hist{border-bottom:1px solid var(--glass-line);padding:10px 0}.hist:last-child{border:0}.hist h3{margin:0;font-size:1rem}.hist a{color:var(--acc)}
 .pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;border:1px solid var(--glass-line);margin-left:6px;color:var(--mut)}
@@ -80,7 +80,7 @@ button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;backgro
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.2 · Stand 15.12.2026 01:34 (MEZ)</p>
+<p id="ver">Version 2.3 · Stand 15.12.2026 01:42 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#personas">⚙︎ Personas</a><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">Generator</a><a href="#text">Textfolien</a><a href="#hoch">Hochladen</a><a href="#videos">🎞️ Meine Videos</a><a href="#statistik">📊 Statistik</a></nav></header>
 
 <main>
@@ -174,7 +174,7 @@ Schreib es in die Kommentare</textarea>
 <div class="row"><label>Zeitraum<select id="s_range"><option value="7">7 Tage</option><option value="28" selected>28 Tage</option><option value="90">90 Tage</option><option value="365">365 Tage</option></select></label>
 <label>Diagramm<select id="s_metric"><option value="1">Aufrufe</option><option value="2">Wiedergabeminuten</option><option value="3">Neue Abos</option><option value="4">Likes</option></select></label></div>
 <button type="button" id="s_load">Zahlen laden</button>
-<p class="mut">YouTube Analytics liegt meist 1–2 Tage zurück. Aufrufe und Likes im Verlauf sind aktueller.</p>
+<p class="mut">YouTube Analytics liegt meist 1–2 Tage zurück. „Ø %“ ist der durchschnittlich angesehene Anteil eines Videos.</p>
 </section>
 <div class="tiles" id="s_tiles"></div>
 <section>
@@ -185,6 +185,18 @@ Schreib es in die Kommentare</textarea>
 <section>
 <h2>Beste Videos im Zeitraum</h2>
 <div class="tbl" id="s_top"><p class="mut">Noch nicht geladen.</p></div>
+</section>
+<section id="s_pa">
+<h2>Persona-Analyse</h2>
+<label>Persona<select id="s_pick"></select></label>
+<p id="s_pnote" class="mut"></p>
+</section>
+<div class="tiles" id="s_ptiles"></div>
+<section>
+<h2 id="s_pctitle">Aufrufe pro Tag</h2>
+<div class="chartwrap"><canvas id="s_pchart" height="220" role="img" aria-label="Aufrufe pro Tag dieser Persona"></canvas><div id="s_ptip" class="tip" hidden></div></div>
+<h2 style="margin-top:18px">Videos dieser Persona</h2>
+<div class="tbl" id="s_pvids"></div>
 </section>
 <section>
 <h2>Personas im Vergleich</h2>
@@ -248,11 +260,15 @@ const KINDS={ki:'KI-Video',eigene:'KI-Video',textfolien:'Textfolien'};
 const LENS=['10','15','30','45','60'];
 const BASE=[
  {name:'Bruno',emoji:'🐱',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',ideas:'Bruno stößt langsam eine Tasse vom Tisch\nBruno verhandelt mit einem Saugroboter\nBruno als Koch, der die Zutaten aufisst',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',privacy:'private',ai:true,kids:false},
- {name:'Natur',emoji:'🏔️',kind:'ki',fmt:'16:9',dur:'30',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Drohnenflug über ein nebliges Alpental bei Sonnenaufgang\nWellen an einer Felsküste im goldenen Licht\nLangsamer Flug durch einen Herbstwald',title:'Entspannende Natur',desc:'Ruhige Naturaufnahmen. #natur',privacy:'private',ai:true,kids:false},
+ {name:'Natur',emoji:'🏔️',kind:'ki',fmt:'16:9',dur:'30',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Slow drone flight over a misty alpine valley at sunrise, birdsong\nWaves rolling onto a rocky coast in golden evening light\nSlow glide through a colorful autumn forest, leaves falling, soft wind',title:'Entspannende Natur',desc:'Ruhige Naturaufnahmen. #natur',privacy:'private',ai:true,kids:false},
+ {name:'Wissen kompakt',emoji:'💡',kind:'ki',fmt:'16:9',dur:'45',channel:'',prompt:'Documentary-style explainer footage for an educational channel. A calm, friendly narrator explains the topic in simple English. Realistic, detailed visuals and close-ups that show exactly what is being explained, soft background music, no on-screen text.',ideas:'Close-up of a honeybee landing on a flower and collecting nectar; the narrator explains that bees collect nectar, not honey\nInside the beehive, bees pass the nectar from mouth to mouth and fan it with their wings; the narrator explains how water evaporates\nBees seal the full honeycomb cells with wax; the narrator explains that the honey is now ready and keeps for years',title:'Wie Bienen Honig machen – in 45 Sekunden erklärt',desc:'Wissen kompakt: kurze Erklärvideos zu Natur und Alltag. #wissen #bienen',privacy:'private',ai:true,kids:false},
  {name:'KI-Tools',emoji:'🧠',kind:'textfolien',fmt:'16:9',dur:'15',channel:'',prompt:'',ideas:'5 kostenlose KI-Tools\nKI für E-Mails\nBilder mit KI erstellen',title:'5 kostenlose KI-Tools',desc:'Tools, die ich selbst nutze.',privacy:'private',ai:false,kids:false}
 ];
 function loadPersonas(){
-  try{const x=JSON.parse(localStorage.getItem('personas'));if(x&&x.length)return x.map(p=>{const q={...BASE[0],emoji:'🎬',kind:'ki',ideas:'',channel:'',privacy:'private',...p};if(!LENS.includes(String(q.dur)))q.dur='15';if(q.kind==='eigene')q.kind='ki';return q})}catch(e){}
+  try{let x=JSON.parse(localStorage.getItem('personas'));
+    if(x&&x.length&&localStorage.getItem('seed')!=='2'){BASE.filter(b=>b.name!=='Bruno'&&b.name!=='KI-Tools'&&!x.some(p=>p.name===b.name)).forEach(b=>x.push({...b}));localStorage.setItem('personas',JSON.stringify(x));localStorage.setItem('seed','2')}
+    if(x&&x.length)return x.map(p=>{const q={...BASE[0],emoji:'🎬',kind:'ki',ideas:'',channel:'',privacy:'private',...p};if(!LENS.includes(String(q.dur)))q.dur='15';if(q.kind==='eigene')q.kind='ki';return q})}catch(e){}
+  try{localStorage.setItem('seed','2')}catch(e){}
   return BASE.map(p=>({...p}));
 }
 function savePersonas(list){try{localStorage.setItem('personas',JSON.stringify(list));return true}catch(e){return false}}
@@ -566,7 +582,7 @@ addEventListener('hashchange',route);route();
 (()=>{
 const S=id=>$('s_'+id), fmt=n=>Math.round(n).toLocaleString('de-DE'), esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MET=[null,'Aufrufe','Wiedergabeminuten','Neue Abos','Likes'];
-let days=[], vidStats={}, retention={};
+let days=[], vidStats={}, retention={}, life={}, pDays={}, pDaysKey='';
 const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 async function api(url){
   const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});const d=await r.json();
@@ -578,36 +594,38 @@ function tiles(t){
   const list=[['Aufrufe',fmt(t.views)],['Wiedergabezeit',(t.min/60).toLocaleString('de-DE',{maximumFractionDigits:1})+' Std.'],['Ø angesehen',t.pct?t.pct.toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'],['Ø Wiedergabedauer',t.avd?Math.floor(t.avd/60)+':'+String(Math.round(t.avd%60)).padStart(2,'0'):'–'],['Neue Abos',fmt(t.subs)],['Likes',fmt(t.likes)]];
   S('tiles').innerHTML=list.map(([l,v])=>`<section class="tile"><b>${v}</b><span>${l}</span></section>`).join('');
 }
-function drawChart(){
-  const c=S('chart'), m=+S('metric').value, dpr=devicePixelRatio||1, W=c.clientWidth||600, H=220;
+function barChart(c,rows,val,tipText,axis){
+  const dpr=devicePixelRatio||1, W=c.clientWidth||600, H=220;
   c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,W,H);
-  S('ctitle').textContent=MET[m]+' pro Tag';
   const css=getComputedStyle(document.documentElement), mut=css.getPropertyValue('--mut').trim()||'#64748b', acc=document.documentElement.dataset.theme==='dark'?'#ff4d4d':'#d40000';
-  const L=44,B=24,T=8,pw=W-L-6,ph=H-B-T, max=Math.max(1,...days.map(d=>d[m]));
+  const L=44,B=24,T=8,pw=W-L-6,ph=H-B-T, max=Math.max(1,...rows.map(val));
   const step=Math.pow(10,Math.floor(Math.log10(max))), top=Math.ceil(max/step)*step;
   g.font='11px system-ui';g.fillStyle=mut;g.strokeStyle=mut;g.globalAlpha=.25;g.lineWidth=1;
   for(let k=0;k<=2;k++){const y=T+ph-ph*k/2;g.beginPath();g.moveTo(L,y+.5);g.lineTo(W-6,y+.5);g.stroke()}
   g.globalAlpha=1;g.textAlign='right';g.textBaseline='middle';
   for(let k=0;k<=2;k++)g.fillText(fmt(top*k/2),L-6,T+ph-ph*k/2);
-  if(!days.length){g.textAlign='center';g.fillText('Keine Daten im Zeitraum',L+pw/2,T+ph/2);c._bars=[];return}
-  const bw=pw/days.length, gap=Math.min(2,bw*.3);c._bars=[];
+  c._bars=[];c._tipText=tipText;
+  if(!rows.length){g.textAlign='center';g.fillText('Keine Daten im Zeitraum',L+pw/2,T+ph/2);return}
+  const bw=pw/rows.length, gap=Math.min(2,bw*.3);
   g.fillStyle=acc;
-  days.forEach((d,i)=>{const h=d[m]/top*ph,x=L+i*bw+gap/2,w=Math.max(1,bw-gap),y=T+ph-h;
+  rows.forEach((d,i)=>{const h=val(d)/top*ph,x=L+i*bw+gap/2,w=Math.max(1,bw-gap),y=T+ph-h;
     if(h>0){const r=Math.min(4,w/2,h);g.beginPath();g.moveTo(x,T+ph);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,T+ph);g.fill()}
     c._bars.push({x:L+i*bw,w:bw,d});});
-  g.fillStyle=mut;g.textBaseline='top';const lab=d=>new Date(d+'T00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
-  g.textAlign='left';g.fillText(lab(days[0][0]),L,H-B+6);g.textAlign='right';g.fillText(lab(days.at(-1)[0]),W-6,H-B+6);
+  g.fillStyle=mut;g.textBaseline='top';
+  g.textAlign='left';g.fillText(axis(rows[0]),L,H-B+6);g.textAlign='right';g.fillText(axis(rows.at(-1)),W-6,H-B+6);
 }
-function tip(e){
-  const c=S('chart'),r=c.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left,b=(c._bars||[]).find(b=>x>=b.x&&x<b.x+b.w);
-  if(!b){S('tip').hidden=true;return}
-  const m=+S('metric').value;S('tip').hidden=false;
-  S('tip').textContent=new Date(b.d[0]+'T00:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+': '+fmt(b.d[m])+' '+MET[m];
-  S('tip').style.left=Math.min(Math.max(0,x-60),r.width-170)+'px';S('tip').style.top='0px';
+function hookTip(c,t){
+  const f=e=>{const r=c.getBoundingClientRect(),x=(e.touches?e.touches[0].clientX:e.clientX)-r.left,b=(c._bars||[]).find(b=>x>=b.x&&x<b.x+b.w);
+    if(!b){t.hidden=true;return}t.hidden=false;t.textContent=c._tipText(b.d);t.style.left=Math.min(Math.max(0,x-60),r.width-180)+'px';t.style.top='0px'};
+  c.addEventListener('pointermove',f);c.addEventListener('touchstart',f,{passive:true});c.addEventListener('pointerleave',()=>t.hidden=true);
 }
-S('chart').addEventListener('pointermove',tip);S('chart').addEventListener('touchstart',tip,{passive:true});
-S('chart').addEventListener('pointerleave',()=>S('tip').hidden=true);
-S('metric').onchange=drawChart;addEventListener('resize',()=>{if(!$('sv').hidden)drawChart()});
+const dLong=d=>new Date(d+'T00:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}), dShort=d=>new Date(d+'T00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+function drawChart(){
+  const m=+S('metric').value;S('ctitle').textContent=MET[m]+' pro Tag';
+  barChart(S('chart'),days,d=>d[m],d=>dLong(d[0])+': '+fmt(d[m])+' '+MET[m],d=>dShort(d[0]));
+}
+hookTip(S('chart'),S('tip'));hookTip(S('pchart'),S('ptip'));
+S('metric').onchange=drawChart;addEventListener('resize',()=>{if(!$('sv').hidden){drawChart();drawPersonaChart()}});
 function table(head,rows){return `<table><tr>${head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')}</tr>${rows.join('')}</table>`}
 
 async function videoInfo(ids){
@@ -679,9 +697,47 @@ function renderPersonas(){
   const rows=Object.entries(g).sort((a,b)=>b[1].views/b[1].n-a[1].views/a[1].n);
   if(!rows.length){S('pers').innerHTML='<p class="mut">Noch keine hochgeladenen Videos aus dieser App.</p>';return}
   const max=Math.max(1,...rows.map(([,a])=>a.views/a.n));
-  S('pers').innerHTML=table([['Persona'],['Videos','n'],['Ø Aufrufe','n'],['Ø Likes','n'],['Ø angesehen','n']],rows.map(([k,a])=>
+  S('pers').innerHTML=table([['Persona'],['Videos','n'],['Ø Aufrufe','n'],['Ø Likes','n'],['Ø %','n']],rows.map(([k,a])=>
     `<tr><td>${esc(a.emoji||'')} ${esc(k)}<div class="hbar" style="width:${Math.max(2,100*(a.views/a.n)/max)}%"></div></td><td class="n">${a.n}</td><td class="n">${fmt(a.views/a.n)}</td><td class="n">${fmt(a.likes/a.n)}</td><td class="n">${a.pctN?(a.pctSum/a.pctN).toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'}</td></tr>`));
 }
+function paNames(){
+  const n=[...loadPersonas().map(p=>p.name),...getHist().map(r=>r.persona||'Ohne Persona')];return [...new Set(n)];
+}
+function fillPick(){
+  const names=paNames(), keepV=S('pick').value, act=loadPersonas()[activeIndex(loadPersonas().length)]?.name;
+  const em=Object.fromEntries([...getHist().map(r=>[r.persona,r.emoji]),...loadPersonas().map(p=>[p.name,p.emoji])]);
+  S('pick').replaceChildren(...names.map(n=>new Option((em[n]||'🎬')+' '+n,n)));
+  S('pick').value=names.includes(keepV)?keepV:(names.includes(act)?act:names[0]||'');
+}
+function drawPersonaChart(){
+  const rows=pDays[pDaysKey]||[];
+  barChart(S('pchart'),rows,d=>d[1],d=>dLong(d[0])+': '+fmt(d[1])+' Aufrufe',d=>dShort(d[0]));
+}
+async function renderPA(){
+  const name=S('pick').value, h=getHist().filter(r=>(r.persona||'Ohne Persona')===name), up=h.filter(r=>r.videoId);
+  const sum=k=>up.reduce((a,r)=>a+(life[r.videoId]?.[k]||0),0);
+  const views=up.reduce((a,r)=>a+(vidStats[r.videoId]?.views??life[r.videoId]?.views??0),0);
+  const likes=up.reduce((a,r)=>a+(vidStats[r.videoId]?.likes??life[r.videoId]?.likes??0),0);
+  const pcts=up.map(r=>life[r.videoId]?.pct).filter(v=>v!=null);
+  const secs=h.reduce((a,r)=>a+(+r.dur||0),0), have=up.some(r=>vidStats[r.videoId]||life[r.videoId]);
+  const T=[['Erstellt',fmt(h.length)],['Hochgeladen',fmt(up.length)],['Aufrufe gesamt',have?fmt(views):'–'],['Ø Aufrufe pro Video',have&&up.length?fmt(views/up.length):'–'],['Ø angesehen',pcts.length?(pcts.reduce((a,b)=>a+b,0)/pcts.length).toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'],['Wiedergabezeit',have?(sum('min')/60).toLocaleString('de-DE',{maximumFractionDigits:1})+' Std.':'–'],['Likes',have?fmt(likes):'–'],['Neue Abos',have?fmt(sum('subs')):'–']];
+  S('ptiles').innerHTML=T.map(([l,v])=>`<section class="tile"><b>${v}</b><span>${l}</span></section>`).join('');
+  const best=[...up].sort((a,b)=>(vidStats[b.videoId]?.views||0)-(vidStats[a.videoId]?.views||0))[0];
+  S('pnote').textContent=!h.length?'Mit dieser Persona hast du noch keine Videos erstellt.':!up.length?`${h.length} Video(s) erstellt (${secs} s), aber noch keines hochgeladen.`:!token?'Verbinde den Kanal und tippe oben auf „Zahlen laden“ für Aufrufe und Wiedergabezeit.':!have?'Tippe oben auf „Zahlen laden“.':`Insgesamt ${secs} s Video erzeugt.${best&&vidStats[best.videoId]?' Bestes Video: „'+(best.title||vidStats[best.videoId].title)+'“ mit '+fmt(vidStats[best.videoId].views)+' Aufrufen.':''}`;
+  S('pvids').innerHTML=h.length?table([['Video'],['Aufrufe','n'],['Ø %','n'],['Likes','n']],h.map(r=>{
+    const st=vidStats[r.videoId], lf=life[r.videoId];
+    return `<tr><td>${r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||st?.title||'Video')}</a>`:esc(r.title||'Nicht hochgeladen')+' <span class="pill">nicht hochgeladen</span>'}<div class="mut" style="font-size:.8rem">${new Date(r.created).toLocaleDateString('de-DE')}</div></td><td class="n">${st||lf?fmt(st?.views??lf.views):'–'}</td><td class="n">${lf?lf.pct.toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'}</td><td class="n">${st||lf?fmt(st?.likes??lf.likes):'–'}</td></tr>`;
+  })):'<p class="mut">Noch keine Videos.</p>';
+  const n=+S('range').value; S('pctitle').textContent=`Aufrufe pro Tag (${n} Tage)`;
+  pDaysKey=name+'|'+n;
+  if(token&&up.length&&!pDays[pDaysKey]){
+    try{const d=await api(AN+`&startDate=${day(n)}&endDate=${day(1)}&dimensions=day&sort=day&metrics=views&filters=video==${up.slice(0,200).map(r=>r.videoId).join(',')}`);pDays[pDaysKey]=d.rows||[]}
+    catch(e){pDays[pDaysKey]=[]}
+  }
+  drawPersonaChart();
+}
+S('pick').onchange=()=>renderPA();
+S('range').onchange=()=>renderPA();
 S('load').onclick=async()=>{
   if(!token){say('Verbinde zuerst deinen Kanal unter „Kanal“.');return}
   const n=+S('range').value, range=`&startDate=${day(n)}&endDate=${day(1)}`;
@@ -698,12 +754,12 @@ S('load').onclick=async()=>{
     const histIds=getHist().filter(r=>r.videoId).map(r=>r.videoId);
     tr.forEach(r=>retention[r[0]]={pct:r[3]});
     if(histIds.length){
-      const h=await api(AN+`&startDate=2005-01-01&endDate=${day(0)}&dimensions=video&metrics=views,averageViewPercentage&filters=video==${histIds.slice(0,200).join(',')}&maxResults=200&sort=-views`).catch(()=>({rows:[]}));
-      (h.rows||[]).forEach(r=>retention[r[0]]={pct:r[2]});
+      const h=await api(AN+`&startDate=2005-01-01&endDate=${day(0)}&dimensions=video&metrics=views,estimatedMinutesWatched,averageViewPercentage,likes,subscribersGained&filters=video==${histIds.slice(0,200).join(',')}&maxResults=200&sort=-views`).catch(()=>({rows:[]}));
+      (h.rows||[]).forEach(r=>{retention[r[0]]={pct:r[3]};life[r[0]]={views:r[1],min:r[2],pct:r[3],likes:r[4],subs:r[5]}});
     }
     vidStats=await videoInfo([...new Set([...tr.map(r=>r[0]),...histIds])]);
-    S('top').innerHTML=tr.length?table([['Video'],['Aufrufe','n'],['Ø angesehen','n'],['Minuten','n'],['Likes','n']],tr.map(r=>`<tr><td><a href="https://youtu.be/${esc(r[0])}" target="_blank" rel="noopener">${esc(vidStats[r[0]]?.title||r[0])}</a></td><td class="n">${fmt(r[1])}</td><td class="n">${r[3].toLocaleString('de-DE',{maximumFractionDigits:1})} %</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[4])}</td></tr>`)):'<p class="mut">Keine Videos mit Aufrufen im Zeitraum.</p>';
-    renderPersonas();say('Zahlen geladen.');
+    S('top').innerHTML=tr.length?table([['Video'],['Aufrufe','n'],['Ø %','n'],['Minuten','n'],['Likes','n']],tr.map(r=>`<tr><td><a href="https://youtu.be/${esc(r[0])}" target="_blank" rel="noopener">${esc(vidStats[r[0]]?.title||r[0])}</a></td><td class="n">${fmt(r[1])}</td><td class="n">${r[3].toLocaleString('de-DE',{maximumFractionDigits:1})} %</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[4])}</td></tr>`)):'<p class="mut">Keine Videos mit Aufrufen im Zeitraum.</p>';
+    pDays={};renderPersonas();await renderPA();say('Zahlen geladen.');
   }catch(e){say('Zahlen nicht geladen: '+e.message)}
   S('load').disabled=false;
 };
@@ -713,7 +769,7 @@ function route(){
   const vids=location.hash==='#videos';
   $('vv').hidden=!vids;if(vids){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderHist();say('Deine gespeicherten Videos.')}
   const open=location.hash==='#statistik';
-  $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderPersonas();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});say(token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal, dann „Zahlen laden“.')}
+  $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderPersonas();fillPick();renderPA();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});say(token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal, dann „Zahlen laden“.')}
 }
 addEventListener('hashchange',route);route();
 })();
