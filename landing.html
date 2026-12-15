@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171321'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='%23ff8a3d'/%3E%3C/svg%3E">
 <!--
-  Schnittpult Landingpage, Version L1.2 (eigenständig, ändert index.html nicht).
+  Schnittpult Landingpage, Version L1.3 (eigenständig, ändert index.html nicht).
   WICHTIG: Diese Seite ist noindex und darf NICHT aus der Live-App oder der öffentlichen Navigation verlinkt werden.
   Die Rechtstexte im Footer (impressum, datenschutz, agb, widerruf, kuendigen) sind unveröffentlichte Entwürfe mit Platzhaltern.
   Diese Links müssen aus der öffentlichen Navigation draußen bleiben, bis die Texte geprüft sind.
@@ -142,30 +142,12 @@
     "text": "Nichts. Du bekommst 20 Grok-Credits zum Ausprobieren."
    }
   },
-  {
-   "@type": "Question",
-   "name": "Wie lang darf ein YouTube Short sein?",
-   "acceptedAnswer": {
-    "@type": "Answer",
-    "text": "Bis zu drei Minuten, im Hochformat 9:16. Schnittpult erzeugt kurze vertikale Videos, die genau dafür gemacht sind."
-   }
-  },
-  {
-   "@type": "Question",
-   "name": "Welche KI-Modelle nutzt Schnittpult?",
-   "acceptedAnswer": {
-    "@type": "Answer",
-    "text": "Für das Skript Claude, für die Clips wahlweise Kling oder Grok Imagine. Du wählst pro Video, was zu Qualität und Budget passt."
-   }
-  },
-  {
-   "@type": "Question",
-   "name": "Brauche ich Erfahrung im Videoschnitt?",
-   "acceptedAnswer": {
-    "@type": "Answer",
-    "text": "Nein. Schnittpult setzt Clips, Stimme und Untertitel automatisch zusammen. Du prüfst das Ergebnis und lädst es hoch."
-   }
-  }
+  {"@type": "Question", "name": "Brauche ich Erfahrung im Videoschnitt?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Du beschreibst deine Idee, Szenen, Clips und Untertitel entstehen automatisch. Du prüfst das Ergebnis und passt Text, Titel und Beschreibung an, bevor du veröffentlichst."}},
+  {"@type": "Question", "name": "Wie lang kann ein Video werden?", "acceptedAnswer": {"@type": "Answer", "text": "Du wählst eine Länge zwischen 10 und 60 Sekunden. Für YouTube Shorts ist das Hochformat 9:16 gedacht, für normale Videos gibt es das Querformat 16:9."}},
+  {"@type": "Question", "name": "Kann ich vorher sehen, ob das Video gut wird?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Mit der günstigen Vorschau erzeugst du nur ausgewählte Szenen, je 3 Sekunden, als kurzen Clip. So prüfst du Figur und Stil, bevor du das ganze Video bezahlst."}},
+  {"@type": "Question", "name": "Geht es auch ohne KI-Video?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Mit Textfolien machst du ein Video aus deinem eigenen Text, ganz ohne KI-Erzeugung. Auf Wunsch nimmst du deine eigene Stimme dazu auf."}},
+  {"@type": "Question", "name": "Läuft Schnittpult auf dem Handy?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Schnittpult läuft im Browser, auf dem Handy genauso wie am Computer. Du musst nichts installieren."}},
+  {"@type": "Question", "name": "Welche KI-Modelle nutzt Schnittpult?", "acceptedAnswer": {"@type": "Answer", "text": "Für das Skript Claude, für die Clips wahlweise Kling oder Grok Imagine. Du wählst pro Video, was zu Qualität und Budget passt."}}
  ]
 }
 </script>
@@ -482,9 +464,12 @@ footer .logo{color:#fff}
       <details><summary>Muss ich KI-Inhalte kennzeichnen?</summary><p>Ja. YouTube verlangt bei realistisch wirkenden KI-Inhalten eine Kennzeichnung. Die Verantwortung für die Angabe bleibt bei dir als Kanalbetreiber, prüfe dazu die aktuellen Richtlinien von YouTube.</p></details>
       <details><summary>Kann ich jederzeit kündigen?</summary><p>Ja, du kannst jederzeit kündigen. Details stehen in den Vertragsbedingungen, sobald sie final sind.</p></details>
       <details><summary>Wie viel kostet der Einstieg?</summary><p>Nichts. Du bekommst 20 Grok-Credits zum Ausprobieren.</p></details>
-      <details><summary>Wie lang darf ein YouTube Short sein?</summary><p>Bis zu drei Minuten, im Hochformat 9:16. Schnittpult erzeugt kurze vertikale Videos, die genau dafür gemacht sind.</p></details>
+      <details><summary>Brauche ich Erfahrung im Videoschnitt?</summary><p>Nein. Du beschreibst deine Idee, Szenen, Clips und Untertitel entstehen automatisch. Du prüfst das Ergebnis und passt Text, Titel und Beschreibung an, bevor du veröffentlichst.</p></details>
+      <details><summary>Wie lang kann ein Video werden?</summary><p>Du wählst eine Länge zwischen 10 und 60 Sekunden. Für YouTube Shorts ist das Hochformat 9:16 gedacht, für normale Videos gibt es das Querformat 16:9.</p></details>
+      <details><summary>Kann ich vorher sehen, ob das Video gut wird?</summary><p>Ja. Mit der günstigen Vorschau erzeugst du nur ausgewählte Szenen, je 3 Sekunden, als kurzen Clip. So prüfst du Figur und Stil, bevor du das ganze Video bezahlst.</p></details>
+      <details><summary>Geht es auch ohne KI-Video?</summary><p>Ja. Mit Textfolien machst du ein Video aus deinem eigenen Text, ganz ohne KI-Erzeugung. Auf Wunsch nimmst du deine eigene Stimme dazu auf.</p></details>
+      <details><summary>Läuft Schnittpult auf dem Handy?</summary><p>Ja. Schnittpult läuft im Browser, auf dem Handy genauso wie am Computer. Du musst nichts installieren.</p></details>
       <details><summary>Welche KI-Modelle nutzt Schnittpult?</summary><p>Für das Skript Claude, für die Clips wahlweise Kling oder Grok Imagine. Du wählst pro Video, was zu Qualität und Budget passt.</p></details>
-      <details><summary>Brauche ich Erfahrung im Videoschnitt?</summary><p>Nein. Schnittpult setzt Clips, Stimme und Untertitel automatisch zusammen. Du prüfst das Ergebnis und lädst es hoch.</p></details>
     </div>
   </div>
 </section>
