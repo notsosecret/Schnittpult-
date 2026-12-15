@@ -273,7 +273,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Clipwork</h1>
-<p id="ver">Version 3.66 · Stand 15.12.2026 17:56</p>
+<p id="ver">Version 3.67 · Stand 15.12.2026 18:35</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -2625,9 +2625,24 @@ function renderAna(){
 addEventListener('click',e=>{const b=e.target.closest('[data-ana-r]');if(b){ANA.r=+b.dataset.anaR;renderAna()}});
 // ---------- SEO-Dashboard (nur Inhaber): prüft landing.html live, zeigt Suchmaschinen-Besuche, Keywords und Aufgaben ----------
 const SEO={doc:null,html:'',size:0,files:{},at:0,busy:false,err:''};
-const SEO_PAGE='landing.html', SEO_GUIDES=['ratgeber-youtube-shorts-erstellen.html','ratgeber-faceless-youtube-kanal.html','ratgeber-text-zu-video-ki.html','vergleich-ki-shorts-tools.html'], SEO_TEXTS='https://github.com/notsosecret/Schnittpult-/blob/main/docs/seo-texte.md';
+const SEO_PAGE='landing.html', SEO_GUIDES=['ratgeber-youtube-shorts-erstellen.html','ratgeber-faceless-youtube-kanal.html','ratgeber-text-zu-video-ki.html','vergleich-ki-shorts-tools.html'], SEO_GUIDES_EN=['guide-youtube-shorts.html','guide-faceless-youtube-channel.html','guide-text-to-video-ai.html','comparison-ai-shorts-tools.html'], SEO_TEXTS='https://github.com/notsosecret/Schnittpult-/blob/main/docs/seo-texte.md';
 const SEO_ENG=/(^|\.)(google|bing|duckduckgo|ecosia|yahoo|startpage|qwant|brave|yandex|baidu|search\.brave|perplexity|chatgpt|you)\.[a-z.]+$/i;
-const seoOwner=()=>!SUB.normal();
+// Zugriff nur für den Inhaber/Admin, vom Worker bestätigt (GET /me mit Passwort oder Sitzung). Ohne Bestätigung: nichts anzeigen.
+const SEO_AUTH={ok:null,key:'',busy:false};
+const seoAuthKey=()=>CL.ready()?(SUB.tok()||'')+'|'+CL.pw()+'|'+CL.base():'';
+async function seoCheckAuth(){
+  const k=seoAuthKey();
+  if(!k){SEO_AUTH.ok=false;SEO_AUTH.key='';return false}
+  if(SEO_AUTH.key===k&&SEO_AUTH.ok!==null)return SEO_AUTH.ok;
+  if(SEO_AUTH.busy)return null;
+  SEO_AUTH.busy=true;
+  try{const j=await (await CL.req('/me')).json();SEO_AUTH.ok=!!(j&&j.user&&j.user.role==='admin')}catch(e){SEO_AUTH.ok=false}
+  SEO_AUTH.key=k;SEO_AUTH.busy=false;
+  if(location.hash==='#seo')renderSeo();else if(isStart())renderSeoCard();
+  return SEO_AUTH.ok;
+}
+const seoOwner=()=>{if(SEO_AUTH.key!==seoAuthKey()||SEO_AUTH.ok===null){seoCheckAuth();return false}return SEO_AUTH.ok===true};
+window.seoOwner=seoOwner;
 const seoGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const seoSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const SEO_KW0=[
@@ -2649,12 +2664,18 @@ async function seoLoad(force){
   if(SEO.busy||(!force&&Date.now()-SEO.at<6e5&&SEO.doc))return;
   SEO.busy=true;SEO.err='';
   try{
-    const u=new URL(SEO_PAGE,location.href).href, h=await seoHead(u);
+    const u=new URL(SEO_PAGE,location.href).href, t0=performance.now(), h=await seoHead(u);SEO.ms=Math.round(performance.now()-t0);
     if(h==null)throw new Error(DL('landing.html ließ sich nicht laden.','Could not load landing.html.'));
     SEO.html=h;SEO.size=new Blob([h]).size;SEO.doc=new DOMParser().parseFromString(h,'text/html');SEO.url=u;
     const [sm,rb]=await Promise.all([seoHead(new URL('sitemap.xml',location.href).href),seoHead(location.origin+'/robots.txt')]);
-    const gx=await Promise.all(SEO_GUIDES.map(g=>seoHead(new URL(g,location.href).href)));
-    SEO.files={sitemap:sm,robots:rb,guides:SEO_GUIDES.filter((g,i)=>gx[i]!=null)};SEO.at=Date.now();
+    const GA=[...SEO_GUIDES,...SEO_GUIDES_EN], gx=await Promise.all(GA.map(g=>seoHead(new URL(g,location.href).href)));
+    const gdocs={};GA.forEach((g,i)=>{if(gx[i]!=null)gdocs[g]=new DOMParser().parseFromString(gx[i],'text/html')});
+    // Interne Links der Landingpage prüfen (gleiche Herkunft, ohne Anker), höchstens 30
+    const own=[...new Set([...SEO.doc.querySelectorAll('a[href]')].map(a=>{try{const x=new URL(a.getAttribute('href'),u);x.hash='';return x.origin===location.origin?x.href:''}catch(e){return ''}}).filter(x=>x&&x!==u))].slice(0,30);
+    const lk=await Promise.all(own.map(async x=>{const f=x.replace(/[?#].*$/,'').split('/').pop();if(gdocs[f])return [x,true];return [x,(await seoHead(x))!=null]}));
+    const ogu=(SEO.doc.querySelector('meta[property="og:image"]')||{}).content||'';
+    let ogok=null;if(ogu){try{const r=await fetch(new URL(ogu,u).href,{cache:'no-store'});ogok=r.ok&&/^image\//.test(r.headers.get('content-type')||'')}catch(e){ogok=false}}
+    SEO.files={sitemap:sm,robots:rb,guides:SEO_GUIDES.filter(g=>gdocs[g]),gdocs,links:lk,ogok};SEO.at=Date.now();
   }catch(e){SEO.err=e.message;SEO.doc=null}
   SEO.busy=false;
   if(location.hash==='#seo')renderSeo();else if(isStart())renderSeoCard();
@@ -2673,26 +2694,79 @@ function seoAudit(){
   const h1t=h1.map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' | ');
   const ghp=/\.github\.io$/i.test(location.hostname);
   const C=[];
-  const add=(id,w,ok,name,detail,fix)=>C.push({id,w,ok,name,detail,fix});
+  let cat='index';const add=(id,w,ok,name,detail,fix)=>C.push({id,w,ok,name,detail,fix,cat});
   add('index',5,robots.includes('noindex')?0:1,DL('Seite darf in Google erscheinen','Page may appear in Google'),robots?`robots: ${robots}`:DL('kein robots-Tag (indexierbar)','no robots tag (indexable)'),DL('noindex steht bewusst drin, bis die Rechtstexte geprüft sind (Launch-Checkliste Punkt 17). Danach entfernen, sonst findet Google die Seite nie.','noindex is there on purpose until the legal texts are reviewed (launch checklist item 17). Remove it afterwards, or Google will never list the page.'));
+  cat='content';
   add('title',3,title.length>=30&&title.length<=60?1:title.length?.5:0,DL('Seitentitel 30–60 Zeichen','Page title 30–60 characters'),`${title.length} ${DL('Zeichen','characters')}: „${title}“`,DL('Titel kürzen oder verlängern, Hauptkeyword nach vorn.','Shorten or lengthen the title, main keyword first.'));
   add('desc',2,desc.length>=70&&desc.length<=160?1:desc.length?.5:0,DL('Meta-Beschreibung 70–160 Zeichen','Meta description 70–160 characters'),`${desc.length} ${DL('Zeichen','characters')}`,DL('Google schneidet nach ca. 160 Zeichen ab. Kernnutzen und Aufruf zum Handeln an den Anfang.','Google cuts after about 160 characters. Put the core benefit and a call to action first.'));
   add('h1',2,h1.length===1?1:h1.length?.5:0,DL('Genau eine H1-Überschrift','Exactly one H1 heading'),h1.length?`${h1.length}× H1: „${h1t}“`:DL('keine H1','no H1'),DL('Eine klare H1 pro Seite, möglichst mit Hauptkeyword.','One clear H1 per page, ideally with the main keyword.'));
   add('h2',1,h2>=3?1:.5,DL('Gliederung mit H2','Structure with H2'),`${h2}× H2`,DL('Abschnitte mit H2 gliedern, Nebenkeywords einbauen.','Use H2 sections and work in secondary keywords.'));
   add('fk',3,fk?([has(title),has(h1t),has(desc)].filter(Boolean).length/3):0,DL('Hauptkeyword in Titel, H1 und Beschreibung','Main keyword in title, H1 and description'),fk?`„${fk}“: ${DL('Titel','title')} ${has(title)?'✓':'✗'} · H1 ${has(h1t)?'✓':'✗'} · ${DL('Beschreibung','description')} ${has(desc)?'✓':'✗'} · ${DL('im Text','in text')} ${fkl?low(text).split(fkl).length-1:0}×`:DL('kein Keyword mit Priorität „hoch“','no keyword with priority “high”'),DL('Das Keyword mit Priorität „hoch“ (unten) in Titel, H1 und Beschreibung aufnehmen.','Put the top-priority keyword (below) into title, H1 and description.'));
   const can=(d.querySelector('link[rel="canonical"]')||{}).getAttribute?.('href')||'', canGh=/\.github\.io$/i.test((()=>{try{return new URL(can,SEO.url).hostname}catch(e){return ''}})());
+  cat='index';
   add('canon',2,can?(canGh?.5:1):0,DL('Canonical-Link','Canonical link'),can||DL('fehlt','missing'),can?DL('Zeigt noch auf die github.io-Adresse. Nach dem Domainkauf in landing.html die Adresse überall durch die neue ersetzen.','Still points to the github.io address. After buying the domain, replace the address everywhere in landing.html.'):DL('<link rel="canonical"> auf die endgültige Adresse setzen (nach dem Domainkauf).','Set <link rel="canonical"> to the final address (after buying the domain).'));
+  cat='share';
   add('og',1,meta('og:title')&&meta('og:description')&&meta('og:image')?1:meta('og:title')?.5:0,DL('Vorschau beim Teilen (Open Graph)','Share preview (Open Graph)'),`og:title ${meta('og:title')?'✓':'✗'} · og:description ${meta('og:description')?'✓':'✗'} · og:image ${meta('og:image')?'✓':'✗'}`,DL('Ein Vorschaubild (1200×630) als og:image ergänzen, dann sehen geteilte Links besser aus.','Add a 1200×630 preview image as og:image so shared links look better.'));
   add('ld',2,ldTypes.length?1:0,DL('Strukturierte Daten (Schema.org)','Structured data (Schema.org)'),ldTypes.length?ldTypes.join(', '):DL('keine','none'),DL('JSON-LD für SoftwareApplication (Preise) und FAQPage (Häufige Fragen) ergänzen. Das kann Claude einbauen.','Add JSON-LD for SoftwareApplication (prices) and FAQPage. Claude can add this.'));
   add('words',2,words>=600?1:words>=300?.5:0,DL('Genug Text für Google','Enough text for Google'),`${fmt(words)} ${DL('Wörter','words')}`,DL('Mindestens 600 Wörter. Mehr Antworten in den FAQ sind der einfachste Weg.','At least 600 words. More FAQ answers are the easiest way.'));
+  cat='tech';
   add('alt',1,noalt?0:1,DL('Bilder mit Alternativtext','Images with alt text'),imgs.length?`${imgs.length-noalt}/${imgs.length}`:DL('keine Bilder','no images'),DL('Jedem Bild ein beschreibendes alt-Attribut geben.','Give every image a descriptive alt attribute.'));
   add('lang',1,d.documentElement.getAttribute('lang')&&d.querySelector('meta[name="viewport"]')?1:0,DL('Sprache und Handy-Ansicht','Language and mobile view'),`lang="${d.documentElement.getAttribute('lang')||''}" · viewport ${d.querySelector('meta[name="viewport"]')?'✓':'✗'}`,DL('lang-Attribut und viewport-Tag setzen.','Set the lang attribute and viewport tag.'));
   add('size',1,SEO.size<150e3?1:.5,DL('Schlanke Seite','Lightweight page'),`${(SEO.size/1024).toLocaleString(LOC(),{maximumFractionDigits:0})} KB HTML`,DL('Unter 150 KB bleiben, große Bilder komprimieren.','Stay below 150 KB and compress large images.'));
+  cat='index';
   add('sitemap',1,SEO.files.sitemap&&/<urlset/i.test(SEO.files.sitemap)?1:0,'sitemap.xml',SEO.files.sitemap?DL('vorhanden','present'):DL('fehlt','missing'),DL('sitemap.xml mit allen öffentlichen Seiten anlegen und in der Search Console einreichen.','Create sitemap.xml with all public pages and submit it in Search Console.'));
   add('robots',1,SEO.files.robots!=null?1:0,'robots.txt',SEO.files.robots!=null?DL('vorhanden','present'):DL('fehlt auf ','missing at ')+location.origin,ghp?DL('Auf github.io-Projektseiten geht robots.txt nicht, sie muss im Hauptverzeichnis der Domain liegen. Mit eigener Domain lösbar.','robots.txt cannot work on a github.io project site, it must sit at the domain root. Fixed by your own domain.'):DL('robots.txt mit Verweis auf die Sitemap anlegen.','Create robots.txt pointing to the sitemap.'));
   add('domain',2,ghp?0:1,DL('Eigene Domain','Own domain'),location.hostname,DL('Eine eigene Domain wirkt vertrauenswürdiger, bündelt Links und wird für Google-Verifizierung ohnehin gebraucht.','An own domain looks more trustworthy, gathers links and is needed for Google verification anyway.'));
   const gs=(SEO.files.guides||[]).length;
   add('guides',2,gs>=SEO_GUIDES.length?1:gs?.5:0,DL('Ratgeber-Seiten für Info-Keywords','Guide pages for info keywords'),`${gs}/${SEO_GUIDES.length} ${DL('vorhanden','present')}`,DL('Ratgeber zu Info-Keywords holen Besucher, die noch nicht nach Clipwork suchen.','Guides for info keywords bring visitors who are not yet searching for Clipwork.'));
+  // ---------- Weitere Prüfpunkte ----------
+  const F=SEO.files||{}, txtl=low(text), url0=SEO.url||'';
+  cat='index';
+  const canAbs=(()=>{try{return new URL(can,url0)}catch(e){return null}})();
+  add('canself',1,canAbs&&canAbs.pathname.split('/').pop()===SEO_PAGE?1:0,DL('Canonical zeigt auf diese Seite','Canonical points to this page'),canAbs?canAbs.href:DL('kein Canonical','no canonical'),DL('Der Canonical-Link einer Seite muss auf sie selbst zeigen, sonst ignoriert Google sie.','A page’s canonical must point to itself, or Google ignores it.'));
+  const hl=[...d.querySelectorAll('link[rel="alternate"][hreflang]')].map(x=>x.getAttribute('hreflang').toLowerCase());
+  add('hreflang',1,['de','en','x-default'].filter(x=>hl.includes(x)).length/3,DL('Sprachversionen verknüpft (hreflang)','Language versions linked (hreflang)'),hl.length?hl.join(', '):DL('keine','none'),DL('hreflang für de, en und x-default setzen, damit Google die richtige Sprache zeigt.','Set hreflang for de, en and x-default so Google shows the right language.'));
+  const smu=(F.sitemap&&[...F.sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].trim()))||[], need=[SEO_PAGE,...SEO_GUIDES,...SEO_GUIDES_EN.filter(g=>F.gdocs&&F.gdocs[g])], inSm=need.filter(n=>smu.some(x=>x.split('/').pop()===n)).length;
+  const smHost=smu.length&&canAbs?smu.every(x=>{try{return new URL(x).host===canAbs.host}catch(e){return false}}):false;
+  add('smfull',1,smu.length?(inSm/need.length)*(smHost?1:.5):0,DL('Sitemap vollständig','Sitemap complete'),`${inSm}/${need.length} ${DL('Seiten enthalten','pages listed')}${smu.length&&!smHost?DL(' · andere Domain als Canonical',' · different domain than canonical'):''}`,DL('Alle öffentlichen Seiten (Landingpages, Ratgeber) in die sitemap.xml, mit derselben Domain wie im Canonical.','List all public pages (landing pages, guides) in sitemap.xml, on the same domain as the canonical.'));
+  const rbt=F.robots||'', rbBlock=/^\s*disallow:\s*\/\s*$/im.test(rbt), rbSm=/^\s*sitemap:\s*\S+/im.test(rbt);
+  add('robotsok',1,F.robots==null?0:(rbBlock?0:rbSm?1:.5),DL('robots.txt erlaubt Crawling und nennt die Sitemap','robots.txt allows crawling and names the sitemap'),F.robots==null?DL('keine robots.txt','no robots.txt'):`${rbBlock?DL('sperrt alles','blocks everything'):DL('erlaubt','allows')} · Sitemap ${rbSm?'✓':'✗'}`,DL('Kein „Disallow: /“ und eine Zeile „Sitemap: https://…/sitemap.xml“.','No “Disallow: /” and a line “Sitemap: https://…/sitemap.xml”.'));
+  cat='content';
+  const kwN=fkl?txtl.split(fkl).length-1:0, kwW=fkl?fkl.split(/\s+/).length:1, dens=words?kwN*kwW/words*100:0;
+  add('density',1,!fk?0:dens>=.5&&dens<=3?1:dens>0?.5:0,DL('Keyword-Dichte 0,5–3 %','Keyword density 0.5–3%'),fk?`„${fk}“: ${kwN}× · ${dens.toLocaleString(LOC(),{maximumFractionDigits:1})} %`:'–',dens>3?DL('Zu oft, das wirkt wie Keyword-Stuffing. Synonyme verwenden.','Too often, looks like keyword stuffing. Use synonyms.'):DL('Hauptkeyword natürlich ein paar Mal mehr im Text verwenden.','Use the main keyword naturally a few more times in the text.'));
+  add('first',1,fk&&low(text.split(' ').slice(0,120).join(' ')).includes(fkl)?1:0,DL('Hauptkeyword am Seitenanfang','Main keyword near the top'),DL('in den ersten 120 Wörtern','in the first 120 words')+` ${fk&&low(text.split(' ').slice(0,120).join(' ')).includes(fkl)?'✓':'✗'}`,DL('Das Hauptkeyword früh nennen, am besten in H1 oder im ersten Absatz.','Mention the main keyword early, ideally in the H1 or first paragraph.'));
+  const sents=text.split(/[.!?…]+\s/).map(x=>x.trim()).filter(x=>x.split(' ').length>=3), avg=sents.length?sents.reduce((a,x)=>a+x.split(' ').length,0)/sents.length:0;
+  add('read',1,avg&&avg<=20?1:avg<=25?.5:0,DL('Gut lesbar (kurze Sätze)','Readable (short sentences)'),`Ø ${avg.toLocaleString(LOC(),{maximumFractionDigits:1})} ${DL('Wörter pro Satz','words per sentence')}`,DL('Im Schnitt höchstens 20 Wörter pro Satz. Lange Sätze teilen.','Average at most 20 words per sentence. Split long sentences.'));
+  const sum=[...d.querySelectorAll('details>summary')].map(x=>x.textContent.trim()), faqLd=lds.flatMap(x=>[].concat(x['@graph']||x)).filter(x=>x&&x['@type']==='FAQPage').flatMap(x=>(x.mainEntity||[]).map(q=>String(q.name||'').trim()));
+  const faqMatch=sum.length?sum.filter(q=>faqLd.includes(q)).length:0;
+  add('faq',1,!sum.length?.5:faqMatch===sum.length&&faqLd.length===sum.length?1:faqMatch?.5:0,DL('FAQ und FAQ-Daten stimmen überein','FAQ text and FAQ data match'),`${sum.length} ${DL('Fragen sichtbar','questions shown')} · ${faqLd.length} ${DL('in JSON-LD','in JSON-LD')} · ${faqMatch} ${DL('gleich','identical')}`,DL('Jede sichtbare Frage genau so ins FAQPage-JSON-LD übernehmen, sonst wertet Google es als irreführend.','Copy every visible question exactly into the FAQPage JSON-LD, or Google treats it as misleading.'));
+  const gd=F.gdocs||{}, gk=Object.keys(gd), gq=gk.map(g=>{const x=gd[g], t=((x.querySelector('title')||{}).textContent||'').length, ds=((x.querySelector('meta[name="description"]')||{}).content||'').length;return [t>=30&&t<=70,ds>=70&&ds<=160,x.querySelectorAll('h1').length===1,!!x.querySelector('link[rel="canonical"]')].filter(Boolean).length/4});
+  add('gq',1,gq.length?gq.reduce((a,x)=>a+x,0)/gq.length:0,DL('Ratgeber technisch sauber','Guides technically clean'),gq.length?`${gq.filter(x=>x===1).length}/${gq.length} ${DL('ohne Mängel','without issues')}`:DL('keine Ratgeber gefunden','no guides found'),DL('Jeder Ratgeber braucht Titel (30–70), Beschreibung (70–160), genau eine H1 und Canonical.','Each guide needs a title (30–70), description (70–160), exactly one H1 and a canonical.'));
+  const allT=[title,...gk.map(g=>(gd[g].querySelector('title')||{}).textContent||'')], allD=[desc,...gk.map(g=>(gd[g].querySelector('meta[name="description"]')||{}).content||'')];
+  const dupT=allT.length-new Set(allT).size, dupD=allD.length-new Set(allD).size;
+  add('dupes',1,dupT||dupD?0:1,DL('Keine doppelten Titel oder Beschreibungen','No duplicate titles or descriptions'),`${allT.length} ${DL('Seiten','pages')} · ${DL('doppelt','duplicates')}: ${dupT+dupD}`,DL('Jede Seite braucht einen eigenen Titel und eine eigene Beschreibung.','Every page needs its own title and description.'));
+  cat='links';
+  const hs=[...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(x=>+x.tagName[1]);let skip=0;hs.forEach((v,i)=>{if(i&&v>hs[i-1]+1)skip++});
+  add('hier',1,skip?.5:1,DL('Überschriften ohne Sprünge','Headings without skipped levels'),skip?`${skip}× ${DL('übersprungen (z. B. H2 → H4)','skipped (e.g. H2 → H4)')}`:DL('H1 → H2 → H3 sauber','H1 → H2 → H3 clean'),DL('Keine Ebene auslassen, z. B. nach H2 nicht direkt H4.','Don’t skip levels, e.g. no H4 right after an H2.'));
+  const lk=F.links||[], broken=lk.filter(x=>!x[1]);
+  add('broken',2,!lk.length?.5:broken.length?0:1,DL('Keine kaputten internen Links','No broken internal links'),`${lk.length} ${DL('geprüft','checked')}, ${broken.length} ${DL('kaputt','broken')}${broken.length?': '+broken.slice(0,3).map(x=>x[0].split('/').pop()).join(', '):''}`,DL('Kaputte Links reparieren oder entfernen.','Fix or remove broken links.'));
+  const intern=lk.filter(x=>!/index\.html$|\/$/.test(x[0].replace(/[?#].*$/,''))).length;
+  add('intern',1,intern>=5?1:intern>=2?.5:0,DL('Interne Verlinkung','Internal linking'),`${intern} ${DL('Links zu anderen Inhaltsseiten','links to other content pages')}`,DL('Von der Landingpage auf Ratgeber und Vergleich verlinken, und zurück.','Link from the landing page to guides and the comparison, and back.'));
+  const as=[...d.querySelectorAll('a[href]')], vague=as.filter(a=>{const t=(a.textContent||'').trim().toLowerCase()||(a.getAttribute('aria-label')||'').trim();return !t||/^(hier|mehr|klicken|hier klicken|weiterlesen|link|here|more|click here|read more)$/.test(t)}).length;
+  add('anchor',1,vague?.5:1,DL('Aussagekräftige Linktexte','Descriptive link texts'),vague?`${vague} ${DL('Links ohne klaren Text','links without clear text')}`:DL('alle Links beschreibend','all links descriptive'),DL('Statt „hier“ sagen, wohin der Link führt.','Say where the link goes instead of “here”.'));
+  cat='tech';
+  add('https',1,location.protocol==='https:'&&canAbs&&canAbs.protocol==='https:'?1:0,'HTTPS',`${location.protocol.replace(':','')} · Canonical ${canAbs?canAbs.protocol.replace(':',''):'–'}`,DL('In den GitHub-Pages-Einstellungen „Enforce HTTPS“ einschalten.','Turn on “Enforce HTTPS” in the GitHub Pages settings.'));
+  add('speed',1,SEO.ms<800?1:SEO.ms<2000?.5:0,DL('Antwortzeit der Seite','Page response time'),`${fmt(SEO.ms||0)} ms`,DL('Über 800 ms: große Dateien verkleinern. Gemessen aus deinem Browser, der Wert schwankt.','Above 800 ms: shrink large files. Measured from your browser, the value varies.'));
+  const cs=d.querySelector('meta[charset]');
+  add('charset',1,cs&&/utf-?8/i.test(cs.getAttribute('charset'))?1:0,DL('Zeichensatz UTF-8','Character set UTF-8'),cs?cs.getAttribute('charset'):DL('fehlt','missing'),DL('<meta charset="utf-8"> ganz oben im head.','<meta charset="utf-8"> at the top of head.'));
+  add('icon',1,d.querySelector('link[rel~="icon"]')?1:0,DL('Favicon','Favicon'),d.querySelector('link[rel~="icon"]')?DL('vorhanden','present'):DL('fehlt','missing'),DL('Ein Favicon erscheint in Google neben dem Ergebnis.','A favicon shows next to the result in Google.'));
+  const bl=as.filter(a=>a.getAttribute('target')==='_blank'&&!/noopener|noreferrer/i.test(a.getAttribute('rel')||'')).length;
+  add('blank',1,bl?.5:1,DL('Neue Tabs sicher geöffnet','New tabs opened safely'),bl?`${bl} ${DL('Links ohne rel="noopener"','links without rel="noopener"')}`:DL('in Ordnung','fine'),DL('Links mit target="_blank" brauchen rel="noopener".','Links with target="_blank" need rel="noopener".'));
+  cat='share';
+  add('ogimg',1,F.ogok===true?1:F.ogok===false?0:.5,DL('Vorschaubild lädt','Preview image loads'),F.ogok===true?DL('og:image erreichbar','og:image reachable'):F.ogok===false?DL('og:image lädt nicht','og:image does not load'):DL('kein og:image','no og:image'),DL('Bild 1200×630 hochladen und in og:image mit voller Adresse eintragen.','Upload a 1200×630 image and put its full address in og:image.'));
+  add('twitter',1,meta('twitter:card')==='summary_large_image'?1:meta('twitter:card')?.5:0,DL('Große Vorschau auf X/Twitter','Large preview on X/Twitter'),meta('twitter:card')||DL('fehlt','missing'),DL('twitter:card auf summary_large_image setzen.','Set twitter:card to summary_large_image.'));
+  const app=lds.flatMap(x=>[].concat(x['@graph']||x)).find(x=>x&&x['@type']==='SoftwareApplication');
+  add('ldapp',1,app?(app.offers&&app.name&&app.applicationCategory?1:.5):0,DL('Produktdaten mit Preisen (SoftwareApplication)','Product data with prices (SoftwareApplication)'),app?`${app.name||'?'} · ${[].concat(app.offers||[]).length} ${DL('Angebote','offers')}`:DL('fehlt','missing'),DL('SoftwareApplication mit name, applicationCategory und offers angeben.','Provide SoftwareApplication with name, applicationCategory and offers.'));
   const W=C.reduce((a,c)=>a+c.w,0), score=Math.round(C.reduce((a,c)=>a+c.w*c.ok,0)/W*100);
   return {C,score,title,desc,fk};
 }
@@ -2717,7 +2791,8 @@ function renderSeoCard(){
 const SEO_I={info:['Info','Info'],vergleich:['Vergleich','Compare'],kauf:['Kauf','Buy']}, SEO_P={landing:['Landingpage','Landing page'],neu:['Neue Seite','New page']}, SEO_PR={hoch:['hoch','high'],mittel:['mittel','medium'],niedrig:['niedrig','low']}, SEO_ST={idee:['Idee','Idea'],arbeit:['In Arbeit','In progress'],live:['Live','Live']};
 function renderSeo(){
   const box=$('seo_body');if(!box)return;
-  if(!seoOwner()){box.innerHTML=`<section><p>${DL('Das SEO-Dashboard ist nur für den Inhaber sichtbar.','The SEO dashboard is only visible to the owner.')}</p></section>`;return}
+  if(!seoOwner()){box.innerHTML='';$('seo').hidden=true;if(SEO_AUTH.ok===false&&location.hash==='#seo'){location.replace('#start')}return}
+  if(location.hash==='#seo')$('seo').hidden=false;
   seoLoad();if(typeof ANA!=='undefined')anaLoad();
   const a=seoAudit(), kw=seoGet('seoKw',SEO_KW0), done=seoGet('seoTodo',{}), sr=seoSearch();
   const opt=(M,v)=>Object.entries(M).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${DL(...l)}</option>`).join('');
@@ -2732,7 +2807,9 @@ function renderSeo(){
     h+=`<section><h2>${DL('Nächste Schritte','Next steps')}</h2>`+(open.length?`<ol class="seochk" style="list-style:none">${open.slice(0,5).map(c=>`<li><span aria-hidden="true">${c.ok?'🟡':'🔴'}</span><b>${esc(c.name)}</b><span class="d">${esc(c.fix)}</span></li>`).join('')}</ol>`:`<p>${DL('Alles erledigt. 🎉','All done. 🎉')}</p>`)+`</section>`;
     h+=`<section><h2>${DL('So sieht es in Google aus','How it looks in Google')}</h2><div class="serp"><div class="u">${esc(SEO.url||'')}</div><div class="t">${esc(cut(a.title,60))}</div><div class="d">${esc(cut(a.desc,160))}</div></div>
       <p class="mut" style="font-size:.8rem">${DL('Vorschau, ungefähr. Google zeigt ca. 60 Zeichen Titel und 160 Zeichen Beschreibung.','Approximate preview. Google shows about 60 title and 160 description characters.')}</p></section>`;
-    h+=`<section><h2>${DL('Alle Prüfpunkte','All checks')}</h2><ul class="seochk">${a.C.map(c=>`<li><span aria-hidden="true">${c.ok>=1?'✅':c.ok>0?'🟡':'🔴'}</span><b>${esc(c.name)}</b><span class="d">${esc(c.detail)}${c.ok<1?' · '+esc(c.fix):''}</span></li>`).join('')}</ul></section>`;
+    const CATS=[['index',DL('Auffindbarkeit','Indexing')],['content',DL('Inhalt','Content')],['links',DL('Struktur und Links','Structure and links')],['tech',DL('Technik','Technical')],['share',DL('Teilen und Daten','Sharing and data')]];
+    h+=`<section><h2>${DL('Alle Prüfpunkte','All checks')} <span class="mut" style="font-size:.9rem;font-weight:400">${a.C.length}</span></h2>`+CATS.map(([k,l])=>{const cc=a.C.filter(c=>c.cat===k);if(!cc.length)return '';const w=cc.reduce((x,c)=>x+c.w,0), sc=Math.round(cc.reduce((x,c)=>x+c.w*c.ok,0)/w*100);
+      return `<h3 class="sub" style="display:flex;justify-content:space-between;gap:10px"><span>${esc(l)}</span><span class="mut" style="font-variant-numeric:tabular-nums">${sc} / 100</span></h3><ul class="seochk">${cc.map(c=>`<li><span aria-hidden="true">${c.ok>=1?'✅':c.ok>0?'🟡':'🔴'}</span><b>${esc(c.name)}</b><span class="d">${esc(c.detail)}${c.ok<1?' · '+esc(c.fix):''}</span></li>`).join('')}</ul>`}).join('')+`</section>`;
   }
   h+=`<section><h2>${DL('Besuche über Suchmaschinen','Visits from search engines')}</h2>`
     +(sr?`<div class="dk"><div><b>${fmt(sr.n)}</b><span>${DL('aus Suchmaschinen, 30 Tage','from search, 30 days')}</span></div><div><b>${fmt(sr.views)}</b><span>${DL('Aufrufe gesamt','Total views')}</span></div><div><b>${sr.views?Math.round(sr.n/sr.views*100)+' %':'–'}</b><span>${DL('Anteil Suche','Search share')}</span></div></div>`
@@ -2795,7 +2872,7 @@ let last='';
 function nav(){
   let v=ALIAS[location.hash]??'start';if(v==='abo'&&!SUB.isOn())v='start';const tab=TAB[v], inMain=!!SECT[v];
   document.querySelector('main').hidden=!inMain;
-  $('dv').hidden=v!=='start';$('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';$('st').hidden=v!=='einstellungen';$('ab').hidden=v!=='abo'||!SUB.isOn();$('seo').hidden=v!=='seo';
+  $('dv').hidden=v!=='start';$('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';$('st').hidden=v!=='einstellungen';$('ab').hidden=v!=='abo'||!SUB.isOn();$('seo').hidden=v!=='seo'||!(window.seoOwner&&window.seoOwner());
   if(v==='einstellungen')$('setbtn').setAttribute('aria-current','page');else $('setbtn').removeAttribute('aria-current');
   $('wmiss').hidden=CL.ready();connUI();if(v==='einstellungen')renderStorage();
   document.querySelectorAll('main > section, main > .seg').forEach(el=>{el.hidden=inMain&&!(el.classList.contains('seg')?v!=='hochladen':SECT[v].includes(el.id))});
