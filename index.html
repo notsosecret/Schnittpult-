@@ -101,7 +101,7 @@ html{scroll-padding-top:90px}
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.7 · Stand 15.12.2026 02:26 (MEZ)</p>
+<p id="ver">Version 2.8 · Stand 15.12.2026 02:38 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
 <main>
@@ -133,7 +133,6 @@ html{scroll-padding-top:90px}
 <video id="gres" controls playsinline hidden></video>
 <a id="gsave" download="video.mp4" hidden>Video speichern</a>
 <a class="linkbtn" id="gnext" href="#hochladen" hidden>Weiter zum Hochladen</a>
-<button type="button" id="finish" hidden>Video fertigstellen</button>
 <video id="src" playsinline style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 <canvas id="jc" width="1920" height="1080" hidden></canvas>
 </section>
@@ -268,6 +267,8 @@ Schreib es in die Kommentare</textarea>
 <label>Szenenideen (eine pro Zeile)<textarea id="m_ideas" rows="4"></textarea></label>
 <label>Titelvorlage<input id="m_title" maxlength="100"></label>
 <label>Beschreibung<textarea id="m_desc" rows="3"></textarea></label>
+<label>Sprache<select id="m_lang"><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="it">🇮🇹 Italiano</option><option value="tr">🇹🇷 Türkçe</option></select></label>
+<p class="mut" id="m_langnote"></p>
 <label>Sichtbarkeit<select id="m_privacy"><option value="private">Privat</option><option value="unlisted">Nicht gelistet</option><option value="public">Öffentlich</option></select></label>
 <label><input type="checkbox" id="m_ai"> Realistisch wirkende KI-Inhalte</label><br>
 <label><input type="checkbox" id="m_kids"> Speziell für Kinder</label>
@@ -288,19 +289,22 @@ Schreib es in die Kommentare</textarea>
 <script>
 const KINDS={ki:'KI-Video',eigene:'KI-Video',textfolien:'Textfolien'};
 const LENS=['10','15','30','45','60'];
+const LANGS={de:'🇩🇪 Deutsch',en:'🇬🇧 English',zh:'🇨🇳 中文',es:'🇪🇸 Español',fr:'🇫🇷 Français',it:'🇮🇹 Italiano',tr:'🇹🇷 Türkçe'};
+// Kling speaks English and Chinese; for other languages the video gets no narration.
+function langHint(l){return l==='en'?' Any narration or speech is in English.':l==='zh'?' Any narration or speech is in Mandarin Chinese.':' No narration, no speech, no dialogue: only natural sounds and music.'}
 const BASE=[
- {name:'Bruno',emoji:'🐱',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',ideas:'Bruno stößt langsam eine Tasse vom Tisch\nBruno verhandelt mit einem Saugroboter\nBruno als Koch, der die Zutaten aufisst',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',privacy:'private',ai:true,kids:false},
- {name:'Natur',emoji:'🏔️',kind:'ki',fmt:'16:9',dur:'30',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Slow drone flight over a misty alpine valley at sunrise, birdsong\nWaves rolling onto a rocky coast in golden evening light\nSlow glide through a colorful autumn forest, leaves falling, soft wind',title:'Entspannende Natur',desc:'Ruhige Naturaufnahmen. #natur',privacy:'private',ai:true,kids:false},
- {name:'Wissen kompakt',emoji:'💡',kind:'ki',fmt:'16:9',dur:'45',channel:'',prompt:'Documentary-style explainer footage for an educational channel. A calm, friendly narrator explains the topic in simple English. Realistic, detailed visuals and close-ups that show exactly what is being explained, soft background music, no on-screen text.',ideas:'Close-up of a honeybee landing on a flower and collecting nectar; the narrator explains that bees collect nectar, not honey\nInside the beehive, bees pass the nectar from mouth to mouth and fan it with their wings; the narrator explains how water evaporates\nBees seal the full honeycomb cells with wax; the narrator explains that the honey is now ready and keeps for years',title:'Wie Bienen Honig machen – in 45 Sekunden erklärt',desc:'Wissen kompakt: kurze Erklärvideos zu Natur und Alltag. #wissen #bienen',privacy:'private',ai:true,kids:false},
- {name:'Traumwelten',emoji:'🍄',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'Surreal, breathtaking fantasy nature from another world. Photorealistic cinematic quality, vivid saturated colors, magical glowing light, smooth slow camera movement, epic ambient soundscape with soft ethereal music. No people, no text.',ideas:'The camera glides past floating islands in the sky, waterfalls pour upward into the clouds, glowing birds circle around them\nA giant ancient turtle walks slowly along the seabed, carrying an entire blooming forest with tiny waterfalls on its shell\nNight in a forest of giant bioluminescent mushrooms, glowing spores drift upward like fireflies, translucent jellyfish float between the trees\nCrystal trees on a frozen lake shimmer in rainbow colors while the northern lights dance above and the crystals chime softly',title:'Diese Welt gibt es nicht 🍄✨',desc:'Fantastische Natur aus einer anderen Welt. KI-generiert. #fantasy #ainature #shorts',privacy:'private',ai:true,kids:false},
- {name:'KI-Tools',emoji:'🧠',kind:'textfolien',fmt:'16:9',dur:'15',channel:'',prompt:'',ideas:'5 kostenlose KI-Tools\nKI für E-Mails\nBilder mit KI erstellen',title:'5 kostenlose KI-Tools',desc:'Tools, die ich selbst nutze.',privacy:'private',ai:false,kids:false}
+ {name:'Bruno',emoji:'🐱',lang:'de',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',ideas:'Bruno stößt langsam eine Tasse vom Tisch\nBruno verhandelt mit einem Saugroboter\nBruno als Koch, der die Zutaten aufisst',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',privacy:'private',ai:true,kids:false},
+ {name:'Natur',emoji:'🏔️',lang:'de',kind:'ki',fmt:'16:9',dur:'30',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Slow drone flight over a misty alpine valley at sunrise, birdsong\nWaves rolling onto a rocky coast in golden evening light\nSlow glide through a colorful autumn forest, leaves falling, soft wind',title:'Entspannende Natur',desc:'Ruhige Naturaufnahmen. #natur',privacy:'private',ai:true,kids:false},
+ {name:'Wissen kompakt',emoji:'💡',lang:'en',kind:'ki',fmt:'16:9',dur:'45',channel:'',prompt:'Documentary-style explainer footage for an educational channel. A calm, friendly narrator explains the topic in simple English. Realistic, detailed visuals and close-ups that show exactly what is being explained, soft background music, no on-screen text.',ideas:'Close-up of a honeybee landing on a flower and collecting nectar; the narrator explains that bees collect nectar, not honey\nInside the beehive, bees pass the nectar from mouth to mouth and fan it with their wings; the narrator explains how water evaporates\nBees seal the full honeycomb cells with wax; the narrator explains that the honey is now ready and keeps for years',title:'Wie Bienen Honig machen – in 45 Sekunden erklärt',desc:'Wissen kompakt: kurze Erklärvideos zu Natur und Alltag. #wissen #bienen',privacy:'private',ai:true,kids:false},
+ {name:'Traumwelten',emoji:'🍄',lang:'de',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'Surreal, breathtaking fantasy nature from another world. Photorealistic cinematic quality, vivid saturated colors, magical glowing light, smooth slow camera movement, epic ambient soundscape with soft ethereal music. No people, no text.',ideas:'The camera glides past floating islands in the sky, waterfalls pour upward into the clouds, glowing birds circle around them\nA giant ancient turtle walks slowly along the seabed, carrying an entire blooming forest with tiny waterfalls on its shell\nNight in a forest of giant bioluminescent mushrooms, glowing spores drift upward like fireflies, translucent jellyfish float between the trees\nCrystal trees on a frozen lake shimmer in rainbow colors while the northern lights dance above and the crystals chime softly',title:'Diese Welt gibt es nicht 🍄✨',desc:'Fantastische Natur aus einer anderen Welt. KI-generiert. #fantasy #ainature #shorts',privacy:'private',ai:true,kids:false},
+ {name:'KI-Tools',emoji:'🧠',lang:'de',kind:'textfolien',fmt:'16:9',dur:'15',channel:'',prompt:'',ideas:'5 kostenlose KI-Tools\nKI für E-Mails\nBilder mit KI erstellen',title:'5 kostenlose KI-Tools',desc:'Tools, die ich selbst nutze.',privacy:'private',ai:false,kids:false}
 ];
 function loadPersonas(){
   try{let x=JSON.parse(localStorage.getItem('personas'));
     if(x&&x.length){let done;try{done=JSON.parse(localStorage.getItem('seeded'))}catch(e){}if(!Array.isArray(done))done=localStorage.getItem('seed')==='2'?['Natur','Wissen kompakt']:[];
       const add=BASE.filter(b=>b.name!=='Bruno'&&b.name!=='KI-Tools'&&!done.includes(b.name));
       if(add.length){add.forEach(b=>{if(!x.some(p=>p.name===b.name))x.push({...b})});localStorage.setItem('personas',JSON.stringify(x));localStorage.setItem('seeded',JSON.stringify([...done,...add.map(b=>b.name)]))}}
-    if(x&&x.length)return x.map(p=>{const q={...BASE[0],emoji:'🎬',kind:'ki',ideas:'',channel:'',privacy:'private',...p};if(!LENS.includes(String(q.dur)))q.dur='15';if(q.kind==='eigene')q.kind='ki';return q})}catch(e){}
+    if(x&&x.length)return x.map(p=>{const q={...BASE[0],emoji:'🎬',kind:'ki',ideas:'',channel:'',privacy:'private',lang:'de',...p};if(!LANGS[q.lang])q.lang='de';if(!LENS.includes(String(q.dur)))q.dur='15';if(q.kind==='eigene')q.kind='ki';return q})}catch(e){}
   try{localStorage.setItem('seeded',JSON.stringify(BASE.map(b=>b.name)))}catch(e){}
   return BASE.map(p=>({...p}));
 }
@@ -326,7 +330,7 @@ const CL={on:false,err:'',busy:false,
   async req(path,opt={}){
     if(!CL.ready())throw Error('Worker-Adresse und Passwort fehlen');
     const r=await fetch(CL.base()+path,{...opt,headers:{'X-Password':CL.pw(),...(opt.headers||{})}});
-    if(!r.ok){let m='Fehler '+r.status;try{m=(await r.json()).error||m}catch(e){}throw Error(m)}
+    if(!r.ok){let m='Fehler '+r.status;try{m=(await r.json()).error||m}catch(e){}const err=Error(m);err.status=r.status;throw err}
     return r;
   }
 };
@@ -499,7 +503,7 @@ function show(i){
   $('pick').replaceChildren(...personas.map((x,n)=>new Option(x.emoji+' '+x.name,n)));
   $('pick').value=i;
   const x=cur();
-  $('pinfo').textContent=`${KINDS[x.kind]||''} · ${x.fmt==='9:16'?'Shorts 9:16':'Video 16:9'}${x.kind!=='textfolien'?' · '+x.dur+' s':''}${x.channel?' · Kanal: '+x.channel:''}`;
+  $('pinfo').textContent=`${(LANGS[x.lang]||LANGS.de).split(' ')[0]} ${KINDS[x.kind]||''} · ${x.fmt==='9:16'?'Shorts 9:16':'Video 16:9'}${x.kind!=='textfolien'?' · '+x.dur+' s':''}${x.channel?' · Kanal: '+x.channel:''}`;
   if(x.kind!=='textfolien'&&LENS.includes(String(x.dur)))$('dur').value=String(x.dur);
   updateCost();
 }
@@ -537,68 +541,104 @@ function plan(scenes,total){
     return {seconds:L,shots:sh.map((t,j)=>({prompt:t,duration:Math.floor(L/cnt)+(j<L%cnt?1:0)}))};
   });
 }
-function job(){try{return JSON.parse(keep('jobs')||'null')}catch(e){return null}}
-function setGenLabel(){$('gen').textContent=job()?'Letztes Video abholen':GEN_LABEL}
 $('wurl').value=keep('wurl');$('wpw').value=keep('wpw');
-keep('job',null);setGenLabel();updateCost();
+keep('job',null);keep('jobs',null);$('gen').textContent=GEN_LABEL;updateCost();
 $('dur').onchange=updateCost;
 $('ideasbtn').onclick=()=>{const t=String(cur().ideas||'').trim();if(!t)return say('Diese Persona hat noch keine Szenenideen.');$('scene').value=t;say('Szenenideen eingefügt. Du kannst sie anpassen.')};
-let parts=null;
+const partKey=(id,i)=>'p'+id+'-'+i, sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
+function updRec(id,patch){const h=getHist(),x=h.find(e=>e.id===id);if(!x)return null;Object.assign(x,patch);setHist(h);return x}
+// Gets a finished part: from this device, from the cloud (saved by the webhook) or from the generator queue.
+async function fetchPart(r,i){
+  let b=await getVideo(partKey(r.id,i)).catch(()=>null);if(b)return b;
+  if(CL.on){
+    try{b=await (await CL.req(((r.parts||1)===1?'/video/':'/part/')+r.id+((r.parts||1)===1?'':'/'+i))).blob()}catch(e){}
+  }
+  if(!b&&r.jobs?.[i]){
+    const res=await CL.req('?id='+encodeURIComponent(r.jobs[i]));
+    if(res.status===202)return null;
+    b=await res.blob();
+  }
+  if(b)await putVideo(partKey(r.id,i),b).catch(()=>{});
+  return b;
+}
+async function completeHist(id,b){
+  const r=updRec(id,{status:'done',size:b.size,type:b.type,error:''});if(!r)return;
+  try{await putVideo(id,b);updRec(id,{saved:true})}catch(e){}
+  for(let i=0;i<(r.parts||1);i++)delVideo(partKey(id,i)).catch(()=>{});
+  if(CL.on)cloudVideo(id,b).then(()=>dispatchEvent(new Event('storagechanged'))).catch(()=>cloudRec(getHist().find(e=>e.id===id)));
+  else cloudRec(r);
+}
+function failRec(id,msg){const r=updRec(id,{status:'failed',error:String(msg).slice(0,300)});if(r)cloudRec(r)}
+// Finishes one unfinished video if all parts are ready. Joining several parts needs a tap (gesture) on iPhone.
+async function resumeOne(r,gesture){
+  const n=r.parts||1,got=[];
+  try{for(let i=0;i<n;i++)got.push(await fetchPart(r,i))}
+  catch(e){if(e.status===502||e.status===400){failRec(r.id,e.message);return 'failed'}return 'error'}
+  if(got.some(x=>!x)){updRec(r.id,{ready:got.filter(Boolean).length});return 'waiting'}
+  if(n===1){await completeHist(r.id,got[0]);return 'done'}
+  if(!gesture){updRec(r.id,{status:'parts',ready:n});return 'parts'}
+  say('Setze dein Video zusammen. Display anlassen.');
+  await completeHist(r.id,await joinFiles(got,r.fmt));return 'done';
+}
+let resuming=false, genBusy=false;
+async function resumeJobs(){
+  if(resuming||genBusy||!CL.ready())return;resuming=true;
+  try{
+    const open=getHist().filter(x=>x.status==='generating'||x.status==='parts');
+    let done=0;for(const r of open)if(await resumeOne(r,false)==='done')done++;
+    if(done)say(done===1?'Ein unterbrochenes Video ist fertig und unter „Videos“ gespeichert.':done+' unterbrochene Videos sind fertig und unter „Videos“ gespeichert.');
+  }finally{resuming=false;dispatchEvent(new Event('histchanged'))}
+}
+addEventListener('cloudsynced',()=>resumeJobs());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncCloud(true).then(()=>resumeJobs())});
+setTimeout(async()=>{await syncCloud(true);resumeJobs()},600);
 function showResult(b){
-  {const j=job()||{},x=cur();addHist({kind:'ki',persona:j.persona||x.name,emoji:j.emoji||x.emoji,scenes:j.scenes||sceneList(),dur:j.dur||+$('dur').value,fmt:j.fmt||x.fmt,title:x.title},b)}
   blob=b;const url=URL.createObjectURL(b);
-  $('gres').src=$('gsave').href=url;$('gres').hidden=$('gsave').hidden=$('gnext').hidden=false;$('finish').hidden=true;
+  $('gres').src=$('gsave').href=url;$('gres').hidden=$('gsave').hidden=$('gnext').hidden=false;
   $('gsave').download='video.'+(b.type.includes('webm')?'webm':'mp4');
   const x=cur();$('title').value=$('title').value||x.title;$('desc').value=$('desc').value||x.desc;
   if(x.privacy)$('privacy').value=x.privacy;$('kids').checked=!!x.kids;$('ai').checked=true;
-  bar(1);say('Fertiges Video bereit und unter „Meine Videos“ gespeichert. Prüfe es und lade es hoch.');
+  bar(1);say('Fertiges Video bereit und unter „Videos“ gespeichert. Prüfe es und lade es hoch.');
 }
-async function finish(){
-  try{showResult(parts.length===1?parts[0]:await joinFiles(parts,job()?.fmt||cur().fmt));keep('jobs',null);parts=null;setGenLabel()}
-  catch(e){
-    if(e.name==='NotAllowedError'){$('finish').hidden=false;say('Alle Teile sind fertig. Tippe auf „Video fertigstellen“.')}
-    else say('Zusammensetzen fehlgeschlagen: '+e.message);
-  }
-}
-$('finish').onclick=()=>{unlockJoin();finish().finally(()=>setTimeout(()=>bar(null),1500))};
 $('gen').onclick=async()=>{
-  const url=$('wurl').value.trim(), headers={'X-Password':$('wpw').value,'Content-Type':'application/json'};
-  let j=job();
+  const url=$('wurl').value.trim();
   if(!url||!$('wpw').value) return say('Worker-Adresse und Passwort ausfüllen.');
-  keep('wurl',url);keep('wpw',$('wpw').value);if(!CL.on)syncCloud(true);
+  keep('wurl',url);keep('wpw',$('wpw').value);
   unlockJoin().catch(()=>{});
-  $('gen').disabled=true;bar(0);
+  $('gen').disabled=true;genBusy=true;bar(0);
+  let id=null;
   try{
-    if(!j){
-      const x=cur(), pl=plan(sceneList(),+$('dur').value);
-      say(`Starte ${pl.length} Teil(e) beim Generator.`);
-      const ids=[];
-      for(const part of pl){
-        const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({character:x.prompt,format:x.fmt,shots:part.shots})});
-        const d=await r.json();if(!r.ok) throw Error(d.error);
-        ids.push(d.id);
-      }
-      j={ids,fmt:x.fmt,persona:x.name,emoji:x.emoji,scenes:sceneList(),dur:+$('dur').value};keep('jobs',JSON.stringify(j));
+    const x=cur(), scenes=sceneList(), pl=plan(scenes,+$('dur').value);
+    if(!CL.on)await syncCloud(true);
+    await addHist({kind:'ki',status:'generating',parts:pl.length,jobs:[],persona:x.name,emoji:x.emoji,lang:x.lang||'de',scenes,dur:+$('dur').value,fmt:x.fmt,title:x.title});
+    id=histId;
+    say(`Starte ${pl.length} Teil(e). Du kannst die App jetzt schließen: Das Video landet unter „Videos“.`);
+    const jobs=[];
+    for(let i=0;i<pl.length;i++){
+      const r=await CL.req('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({character:x.prompt+langHint(x.lang),format:x.fmt,shots:pl[i].shots,hist:id,part:i,parts:pl.length})});
+      jobs.push((await r.json()).id);cloudRec(updRec(id,{jobs:[...jobs]}));
     }
-    const t0=Date.now(), got=new Array(j.ids.length).fill(null);
-    while(got.some(g=>!g)){
-      if(Date.now()-t0>20*60e3) throw Error('Das dauert ungewöhnlich lange. Tippe später auf „Letztes Video abholen“.');
-      for(let i=0;i<j.ids.length;i++){
-        if(got[i])continue;
-        const r=await fetch(url+'?id='+encodeURIComponent(j.ids[i]),{headers});
-        if(r.status===202)continue;
-        if(!r.ok){const d=await r.json().catch(()=>({}));if(r.status===502)keep('jobs',null);throw Error(d.error||('Fehler '+r.status))}
-        got[i]=new File([await r.blob()],'teil-'+(i+1)+'.mp4',{type:'video/mp4'});
+    const t0=Date.now();
+    for(;;){
+      const r=getHist().find(e=>e.id===id);if(!r)throw Error('Der Eintrag wurde gelöscht.');
+      const got=[];for(let i=0;i<pl.length;i++)got.push(await fetchPart(r,i));
+      const ready=got.filter(Boolean).length;
+      if(ready===pl.length){
+        let b=got[0];
+        if(pl.length>1){
+          try{b=await joinFiles(got,x.fmt)}
+          catch(e){if(e.name==='NotAllowedError'){updRec(id,{status:'parts',ready});location.hash='#videos';throw Error('Alle Teile sind fertig. Tippe unter „Videos“ auf „Video fertigstellen“.')}throw e}
+        }
+        await completeHist(id,b);showResult(b);break;
       }
-      const sec=Math.round((Date.now()-t0)/1000), ready=got.filter(Boolean).length;
-      bar(0.9*(ready+(j.ids.length-ready)*0.95*(1-Math.exp(-sec/90)))/j.ids.length);
-      say(`KI erzeugt dein Video: ${ready} von ${j.ids.length} Teil(en) fertig (${sec} s, Fortschritt geschätzt).`);
-      if(got.some(g=>!g))await new Promise(ok=>setTimeout(ok,5000));
+      if(Date.now()-t0>20*60e3)throw Error('Das dauert ungewöhnlich lange. Das Video erscheint unter „Videos“, sobald es fertig ist.');
+      const sec=Math.round((Date.now()-t0)/1000);
+      bar(0.9*(ready+(pl.length-ready)*0.95*(1-Math.exp(-sec/90)))/pl.length);
+      say(`KI erzeugt dein Video: ${ready} von ${pl.length} Teil(en) fertig (${sec} s, Fortschritt geschätzt). Du kannst die App schließen.`);
+      await sleep(5000);
     }
-    parts=got;await finish();
-  }catch(e){say('Fehler: '+e.message)}
-  setTimeout(()=>{if($('finish').hidden)bar(null)},1500);
-  $('gen').disabled=false;setGenLabel();
+  }catch(e){if(id&&(e.status===502||e.status===400))failRec(id,e.message);say('Fehler: '+e.message)}
+  finally{genBusy=false;setTimeout(()=>bar(null),1500);$('gen').disabled=false}
 };
 
 $('upload').onclick=async()=>{
@@ -608,7 +648,7 @@ $('upload').onclick=async()=>{
     const r=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{
       method:'POST',
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({snippet:{title:$('title').value,description:$('desc').value},
+      body:JSON.stringify({snippet:{title:$('title').value,description:$('desc').value,...(()=>{const r=getHist().find(e=>e.id===histId),pp=loadPersonas().find(q=>q.name===r?.persona)||cur(),l=r?.lang||pp.lang||'de';return{defaultLanguage:l,defaultAudioLanguage:l}})()},
         status:{privacyStatus:$('privacy').value,containsSyntheticMedia:$('ai').checked,selfDeclaredMadeForKids:$('kids').checked}})
     });
     if(!r.ok) throw Error((await r.json()).error.message);
@@ -627,7 +667,7 @@ $('upload').onclick=async()=>{
 <script>
 (()=>{
 const M=id=>$('m_'+id);
-const F=['emoji','name','kind','fmt','dur','channel','prompt','ideas','title','desc','privacy','ai','kids'];
+const F=['emoji','name','kind','fmt','dur','channel','lang','prompt','ideas','title','desc','privacy','ai','kids'];
 let list=loadPersonas(), sel=activeIndex(list.length);
 function render(){
   M('list').replaceChildren(...list.map((p,i)=>{
@@ -635,7 +675,7 @@ function render(){
     const n=String(p.ideas||'').split('\n').filter(t=>t.trim()).length;
     c.innerHTML='<div class="emoji"></div><h3></h3><p class="mut"></p><p class="mut"></p>';
     c.children[0].textContent=p.emoji||'🎬';c.children[1].textContent=p.name;
-    c.children[2].textContent=(KINDS[p.kind]||'')+' · '+(p.fmt==='9:16'?'Shorts 9:16':'Video 16:9');
+    c.children[2].textContent=(KINDS[p.kind]||'')+' · '+(p.fmt==='9:16'?'Shorts 9:16':'Video 16:9')+' · '+(LANGS[p.lang]||LANGS.de);
     c.children[3].textContent=n+' Szenenideen'+(p.channel?' · '+p.channel:'');
     c.onclick=c.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;sel=i;render();fill();M('edit').scrollIntoView({behavior:'smooth'})};
     return c;
@@ -644,7 +684,7 @@ function render(){
 function fill(){
   const p=list[sel]||{};
   F.forEach(k=>{const el=M(k);if(el.type==='checkbox')el.checked=!!p[k];else el.value=p[k]??''});
-  M('etitle').textContent=list[sel]?'Persona bearbeiten':'Neue Persona';
+  M('etitle').textContent=list[sel]?'Persona bearbeiten':'Neue Persona';if(!M('lang').value)M('lang').value='de';langNote();
 }
 const read=()=>Object.fromEntries(F.map(k=>{const el=M(k);return[k,el.type==='checkbox'?el.checked:el.value.trim()]}));
 function save(){
@@ -653,7 +693,9 @@ function save(){
   if(!savePersonas(list)){say('Speichern geht in diesem Browser nicht.');return false}
   render();say('„'+p.name+'“ gespeichert.');return true;
 }
-M('add').onclick=()=>{sel=list.length;render();fill();M('kind').value='ki';M('fmt').value='9:16';M('dur').value='15';M('privacy').value='private';M('ai').checked=true;M('edit').scrollIntoView({behavior:'smooth'});M('name').focus()};
+M('add').onclick=()=>{sel=list.length;render();fill();M('lang').value='de';langNote();M('kind').value='ki';M('fmt').value='9:16';M('dur').value='15';M('privacy').value='private';M('ai').checked=true;M('edit').scrollIntoView({behavior:'smooth'});M('name').focus()};
+function langNote(){const l=M('lang').value;M('langnote').textContent=['en','zh'].includes(l)?'KI-Videos bekommen einen Sprecher in dieser Sprache. Titel und Beschreibung schreibst du selbst in dieser Sprache.':'Der Video-Generator spricht nur Englisch und Chinesisch. In dieser Sprache entstehen Videos ohne Sprecher, nur mit Geräuschen und Musik. Titel, Beschreibung und die YouTube-Spracheinstellung nutzen die gewählte Sprache.'}
+M('lang').onchange=langNote;
 M('save').onclick=save;
 M('use').onclick=()=>{if(save()){setActive(sel);location.hash='#persona'}};
 M('del').onclick=()=>{
@@ -763,7 +805,8 @@ function renderHist(){
     const when=new Date(r.created).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
     const status=r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||'Auf YouTube ansehen')}</a><span class="pill">${{private:'privat',unlisted:'nicht gelistet',public:'öffentlich'}[r.privacy]||'hochgeladen'}</span>`:'<span class="pill">nicht hochgeladen</span>';
     const nums=st?`<p class="mut">${fmt(st.views)} Aufrufe · ${fmt(st.likes)} Likes · ${fmt(st.comments)} Kommentare${rt?` · Ø ${rt.pct.toLocaleString('de-DE',{maximumFractionDigits:1})} % angesehen`:''}</p>`:'';
-    const btns=(r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">Zum Hochladen verwenden</button>`:'<span class="pill">Datei nicht auf diesem Gerät</span>';
+    const st2=r.status==='generating'?`<span class="pill">⏳ Wird erzeugt${r.parts>1?` (${r.ready||0}/${r.parts} Teile)`:''}</span><button type="button" data-a="check" data-id="${r.id}">Status prüfen</button>`:r.status==='parts'?`<span class="pill">🧩 Alle Teile fertig</span><button type="button" data-a="finish" data-id="${r.id}">Video fertigstellen</button>`:r.status==='failed'?`<span class="pill">⚠️ Fehlgeschlagen</span><span class="mut" style="font-size:.85rem">${esc(r.error||'')}</span>`:'';
+    const btns=st2||((r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">Zum Hochladen verwenden</button>`:'<span class="pill">Datei nicht auf diesem Gerät</span>');
     return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}${r.cloud?'<span class="pill">☁️ Cloud</span>':''}</h3>
       <p class="mut">${when}${r.scenes?.length?' · '+esc(r.scenes.join(' / ')).slice(0,160):''}</p><p>${status}</p>${nums}
       <div class="vbtns">${btns}<button type="button" class="ghost" data-a="del" data-id="${r.id}">Löschen</button></div></div>`;
@@ -771,12 +814,20 @@ function renderHist(){
 }
 $('v_filter').onchange=$('v_show').onchange=renderHist;
 addEventListener('storagechanged',()=>syncCloud(true));
+addEventListener('histchanged',()=>{if(!$('vv').hidden)renderHist();if(!$('sv').hidden){renderPersonas();renderPA()}});
 $('v_sync').onclick=async()=>{if(!CL.ready())return say('Trage zuerst im Generator Worker-Adresse und Passwort ein.');$('v_sync').disabled=true;await syncCloud(false);renderHist();$('v_sync').disabled=false};
 addEventListener('cloudsynced',()=>{if(!$('vv').hidden)renderHist();if(!$('sv').hidden){renderPersonas();fillPick();renderPA()}});
 $('v_list').onclick=async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const r=getHist().find(x=>x.id===+b.dataset.id);if(!r)return;
   try{
+    if(b.dataset.a==='check'||b.dataset.a==='finish'){
+      if(b.dataset.a==='finish')unlockJoin().catch(()=>{});
+      b.disabled=true;say('Prüfe …');
+      const res=await resumeOne(r,b.dataset.a==='finish');
+      say({done:'Video ist fertig und gespeichert.',waiting:'Noch nicht fertig. Schau in ein paar Minuten wieder.',parts:'Alle Teile sind fertig. Tippe auf „Video fertigstellen“.',failed:'Die Erzeugung ist fehlgeschlagen.',error:'Konnte den Status nicht prüfen. Sind Worker-Adresse und Passwort im Generator eingetragen?'}[res]||'');
+      renderHist();return;
+    }
     if(b.dataset.a==='play'){const f=await fileOf(r);$('v_player').src=URL.createObjectURL(f);$('v_playtitle').textContent=(r.emoji||'')+' '+(r.title||r.persona||'Video');$('v_playwrap').hidden=false;$('v_playwrap').scrollIntoView({behavior:'smooth'});$('v_player').play().catch(()=>{})}
     if(b.dataset.a==='dl'){const f=await fileOf(r),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();say('Download gestartet. Du findest das Video in der Dateien-App unter „Downloads“.')}
     if(b.dataset.a==='share'){const f=await fileOf(r);await navigator.share({files:[f],title:f.name})}
