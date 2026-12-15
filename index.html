@@ -31,10 +31,14 @@ li button{width:auto;margin:4px 0;padding:6px 12px;font-size:.85rem}
 button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 video,canvas,progress{width:100%;border-radius:12px}
-progress{height:10px;accent-color:var(--acc)}
+progress{height:18px;accent-color:var(--acc)}
+.pb{position:relative;--p:0%}.pb>progress{display:block;-webkit-appearance:none;appearance:none;border:1px solid var(--glass-line);border-radius:99px;background:var(--glass-in);overflow:hidden}
+.pb>progress::-webkit-progress-bar{background:var(--glass-in);border-radius:99px}.pb>progress::-webkit-progress-value{background:var(--acc);border-radius:99px;transition:width .3s}.pb>progress::-moz-progress-bar{background:var(--acc);border-radius:99px}
+.pb>b,.meter>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 .72rem/1 system-ui;font-variant-numeric:tabular-nums;color:var(--ink);pointer-events:none;white-space:nowrap}
+.pb>b+b,.meter>b+b{color:#fff;text-shadow:0 0 2px rgba(0,0,0,.45);clip-path:inset(0 calc(100% - var(--p)) 0 0)}
 #theme{width:auto;float:right;margin:8px 0;padding:8px 14px;font-size:.9rem}
-#bar{margin-top:8px}
-#bar[hidden]{display:none}
+#barw{margin-top:8px}
+#barw[hidden]{display:none}
 #ver{margin:0 0 8px;font-size:.8rem;color:var(--mut)}
 #uptime{margin:-4px 0 8px;font-size:.8rem;color:var(--mut);font-variant-numeric:tabular-nums}
 @media(min-width:720px){
@@ -79,7 +83,7 @@ button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;backgro
 .vbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vbtns button{width:auto;margin:0;padding:8px 12px;font-size:.85rem}
 #v_player,#pvres,#gres,#result{display:block;width:auto;max-width:100%;max-height:calc(100vh - 330px);max-height:calc(100svh - 330px);margin:8px auto 0;background:#000}
 .store{margin:4px 0 12px}.storehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.storehead span{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
-.meter{height:12px;border-radius:99px;background:var(--glass-in);border:1px solid var(--glass-line);overflow:hidden;margin:8px 0 4px}
+.meter{position:relative;--p:0%;height:18px;border-radius:99px;background:var(--glass-in);border:1px solid var(--glass-line);overflow:hidden;margin:8px 0 4px}
 .meter i{display:block;height:100%;width:0;border-radius:99px;background:#d40000;transition:width .4s}:root[data-theme=dark] .meter i{background:#ff4d4d}
 .meter.warn i{background:#d97706}.meter.full i{background:#b91c1c}
 .linkbtn{display:block;margin:12px 0 4px;padding:12px;text-align:center;font-weight:600;color:var(--ink);text-decoration:none;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}
@@ -162,9 +166,9 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.20 · Stand 15.12.2026 11:07 (MEZ)</p>
+<p id="ver">Version 3.21 · Stand 15.12.2026 11:14 (MEZ)</p>
 <p id="uptime" hidden></p>
-<header><div id="status" role="status">Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
+<header><div id="status" role="status">Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.</div><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
 <main>
 <section id="sec-persona">
@@ -269,7 +273,7 @@ Schreib es in die Kommentare</textarea>
 <label><input type="checkbox" id="ai"> Enthält realistisch wirkende KI-Inhalte</label><br>
 <label><input type="checkbox" id="kids"> Speziell für Kinder</label>
 <button id="upload">Video hochladen</button>
-<progress id="prog" value="0" max="1"></progress>
+<div class="pb"><progress id="prog" value="0" max="1"></progress><b aria-hidden="true">0 %</b><b aria-hidden="true">0 %</b></div>
 <p id="upstat" class="mut" aria-live="polite" style="font-variant-numeric:tabular-nums"></p>
 </section>
 
@@ -321,7 +325,7 @@ Schreib es in die Kommentare</textarea>
 <section>
 <div class="store" data-store>
 <div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
-<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i></div>
+<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i><b aria-hidden="true" data-store-pct></b><b aria-hidden="true" data-store-pct></b></div>
 <p class="mut" data-store-note></p>
 </div>
 <p id="v_info" class="mut"></p>
@@ -364,7 +368,7 @@ Schreib es in die Kommentare</textarea>
 <button type="button" id="wsave">Speichern und Cloud prüfen</button>
 <div class="store" data-store style="margin-top:14px">
 <div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
-<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i></div>
+<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i><b aria-hidden="true" data-store-pct></b><b aria-hidden="true" data-store-pct></b></div>
 <p class="mut" data-store-note></p>
 </div>
 </section>
@@ -582,7 +586,7 @@ function activeIndex(n){let i=0;try{i=+localStorage.getItem('activePersona')||0}
 function setActive(i){try{localStorage.setItem('activePersona',i)}catch(e){}}
 </script>
 <script>
-const $=id=>document.getElementById(id), say=t=>$('status').textContent=t, bar=v=>{$('bar').hidden=v==null;if(v!=null)$('bar').value=Math.max(0,Math.min(1,v))};
+const $=id=>document.getElementById(id), say=t=>$('status').textContent=t, pset=(el,v)=>{v=Math.max(0,Math.min(1,+v||0));el.value=v;const w=el.parentElement,t=Math.floor(v*100+1e-9)+' %';w.style.setProperty('--p',v*100+'%');w.querySelectorAll('b').forEach(b=>b.textContent=t)}, bar=v=>{$('barw').hidden=v==null;if(v!=null)pset($('bar'),v)};
 let token, blob, histId=null;
 function getHist(){try{return JSON.parse(localStorage.getItem('history'))||[]}catch(e){return []}}
 function setHist(h){try{localStorage.setItem('history',JSON.stringify(h.slice(0,300)))}catch(e){}}
@@ -674,13 +678,13 @@ function renderStorage(){
     const txt=w.querySelector('[data-store-txt]'),bar=w.querySelector('[data-store-bar]'),note=w.querySelector('[data-store-note]'),m=bar.parentElement;
     if(!CL.on||!CL.usage){
       const local=getHist().filter(r=>r.saved).reduce((a,r)=>a+(r.size||0),0);
-      txt.textContent='nicht aktiv';bar.style.width='0';m.className='meter';m.setAttribute('aria-valuenow','0');
+      txt.textContent='nicht aktiv';bar.style.width='0';m.style.setProperty('--p','0%');w.querySelectorAll('[data-store-pct]').forEach(b=>b.textContent='');m.className='meter';m.setAttribute('aria-valuenow','0');
       note.textContent=(CL.ready()?'Cloud-Speicher ist noch nicht eingerichtet'+(CL.err?' ('+CL.err+')':'')+'.':'Trage unter ⚙️ Einstellungen Worker-Adresse und Passwort ein.')+` Auf diesem Gerät: ${gb(local)}.`;
       return;
     }
     const u=CL.usage.bytes, pct=Math.min(100,u/QUOTA*100), left=Math.max(0,QUOTA-u);
     const avg=CL.usage.files?u/CL.usage.files:0;
-    txt.textContent=`${gb(u)} von 10 GB`;bar.style.width=Math.max(pct,u?1:0)+'%';
+    txt.textContent=`${gb(u)} von 10 GB`;bar.style.width=Math.max(pct,u?1:0)+'%';m.style.setProperty('--p',Math.max(pct,u?1:0)+'%');w.querySelectorAll('[data-store-pct]').forEach(b=>b.textContent=pct.toLocaleString(LOC(),{maximumFractionDigits:1})+' %');
     m.className='meter'+(pct>=95?' full':pct>=80?' warn':'');m.setAttribute('aria-valuenow',(u/1024**3).toFixed(2));
     note.textContent=`${CL.usage.files} ${CL.usage.files===1?'Video':'Videos'} · ${pct.toLocaleString(LOC(),{maximumFractionDigits:1})} % belegt · noch ${gb(left)} frei`+(avg?` (Platz für ca. ${fmtInt(left/avg)} weitere Videos dieser Größe)`:'')+(pct>=95?' · ⛔ Fast voll: Lösche alte Videos, sonst kostet weiterer Speicher Geld.':pct>=80?' · ⚠️ Bald voll.':'');
   });
@@ -1357,17 +1361,17 @@ $('upload').onclick=async()=>{
     const t0=performance.now(), MB=n=>(n/1e6).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1});
     const dauer=s=>{s=Math.max(1,Math.round(s));return s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':s>=60?Math.floor(s/60)+' min '+(s%60)+' s':s+' s'};
     let speed=0,lastT=t0,lastB=0;
-    $('prog').value=0;$('upstat').textContent='Lade hoch: 0 %';
+    pset($('prog'),0);$('upstat').textContent='Lade hoch: 0 %';
     x.upload.onprogress=e=>{
       const now=performance.now(), f=e.total?e.loaded/e.total:0, pct=Math.floor(100*f);
       const dt=(now-lastT)/1000;if(dt>=0.5){const v=(e.loaded-lastB)/dt;speed=speed?speed*0.7+v*0.3:v;lastT=now;lastB=e.loaded}
       const el=(now-t0)/1000, left=speed>0?(e.total-e.loaded)/speed:0;
       const eta=f>=1?'fast fertig':el<2||!speed?'Restzeit wird berechnet …':'noch ca. '+dauer(left);
-      $('prog').value=f;bar(f);
+      pset($('prog'),f);bar(f);
       $('upstat').textContent=`${pct} % · ${MB(e.loaded)} von ${MB(e.total)} MB · ${eta}`;
       say(`Lade hoch: ${pct} % · ${eta}`);
     };
-    x.onload=()=>{setTimeout(()=>bar(null),1500);if(x.status<300){$('prog').value=1;$('upstat').textContent=`100 % · ${MB(blob.size)} MB in ${dauer((performance.now()-t0)/1000)} hochgeladen`}else $('upstat').textContent='';let id='';try{id=JSON.parse(x.responseText).id||''}catch(e){}
+    x.onload=()=>{setTimeout(()=>bar(null),1500);if(x.status<300){pset($('prog'),1);$('upstat').textContent=`100 % · ${MB(blob.size)} MB in ${dauer((performance.now()-t0)/1000)} hochgeladen`}else $('upstat').textContent='';let id='';try{id=JSON.parse(x.responseText).id||''}catch(e){}
       if(x.status<300&&id){markUploaded(id,status.publishAt);afterUpload(id)}
       say(x.status<300?'Video hochgeladen. Es steht jetzt im Verlauf unter „Statistik“.':'Upload fehlgeschlagen ('+x.status+').');$('upload').disabled=false};
     x.onerror=()=>{say('Verbindung beim Upload abgebrochen. Versuche es erneut.');$('upload').disabled=false};
