@@ -166,9 +166,9 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.26 · Stand 15.12.2026 12:09 (MEZ)</p>
+<p id="ver">Version 3.27 · Stand 15.12.2026 12:11 (MEZ)</p>
 <p id="uptime" hidden></p>
-<header><div id="status" role="status">Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.</div><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
+<header><div id="status" role="status"></div><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
 <main>
 <section id="sec-persona">
@@ -592,7 +592,7 @@ function activeIndex(n){let i=0;try{i=+localStorage.getItem('activePersona')||0}
 function setActive(i){try{localStorage.setItem('activePersona',i)}catch(e){}}
 </script>
 <script>
-const $=id=>document.getElementById(id), say=t=>$('status').textContent=t, pset=(el,v)=>{v=Math.max(0,Math.min(1,+v||0));el.value=v;const w=el.parentElement,t=Math.floor(v*100+1e-9)+' %';w.style.setProperty('--p',v*100+'%');w.querySelectorAll('b').forEach(b=>b.textContent=t)}, bar=v=>{$('barw').hidden=v==null;if(v!=null)pset($('bar'),v)};
+const $=id=>document.getElementById(id), say=t=>{const s=$('status');s.textContent=t;delete s.dataset.conn}, pset=(el,v)=>{v=Math.max(0,Math.min(1,+v||0));el.value=v;const w=el.parentElement,t=Math.floor(v*100+1e-9)+' %';w.style.setProperty('--p',v*100+'%');w.querySelectorAll('b').forEach(b=>b.textContent=t)}, bar=v=>{$('barw').hidden=v==null;if(v!=null)pset($('bar'),v)};
 let token, blob, histId=null;
 function getHist(){try{return JSON.parse(localStorage.getItem('history'))||[]}catch(e){return []}}
 function setHist(h){try{localStorage.setItem('history',JSON.stringify(h.slice(0,300)))}catch(e){}}
@@ -733,11 +733,16 @@ function ytWas(){try{return localStorage.getItem('ytWas')==='1'}catch(e){return 
 // true, wenn ein gültiges Token da ist. Sonst: war schon verbunden → still erneuern und danach cont() ausführen.
 function ytOk(cont){
   checkTok();if(token)return true;
-  if(ytWas()&&$('cid').value.trim()&&window.google){say('Anmeldung wird erneuert …');login(cont,true)}
-  else say('Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.');
+  if(ytWas()&&$('cid').value.trim()){if(window.google){say('Anmeldung wird erneuert …');login(cont,true)}else say('Google-Skript noch nicht geladen. Versuche es gleich noch einmal.')}
+  else sayConn(false,'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.');
   return false;
 }
+// Hinweise, die vom Verbindungsstatus abhängen, werden markiert und bei jeder Änderung des Status ersetzt.
+function sayConn(ok,t){say(t);$('status').dataset.conn=ok?'ok':'no'}
+function connHint(){return ytWas()?'Anmeldung abgelaufen. Tippe oben auf das YouTube-Symbol, um dich neu anzumelden.':'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.'}
 function connUI(){
+  const st=$('status').dataset.conn;
+  if(token&&st==='no')sayConn(true,'Kanal verbunden.');else if(!token&&st==='ok')sayConn(false,connHint());
   document.querySelectorAll('[data-conn-ok]').forEach(e=>e.hidden=!token);
   document.querySelectorAll('[data-conn-no]').forEach(e=>e.hidden=!!token);
   const b=$('ytbtn'),l=token?'Mit YouTube verbunden. Zweimal tippen zum Abmelden.':'Mit YouTube verbinden';
@@ -763,11 +768,12 @@ function login(cont,quiet){
   google.accounts.oauth2.initTokenClient({
     client_id:id,
     scope:['youtube.upload','youtube.readonly','yt-analytics.readonly'].map(s=>'https://www.googleapis.com/auth/'+s).join(' '),
-    callback:r=>{saveTok(r&&!r.error&&r.access_token,r&&r.expires_in);connUI();dispatchEvent(new HashChangeEvent('hashchange'));say(token?'Kanal verbunden.':'Anmeldung fehlgeschlagen.');if(token&&typeof cont==='function')cont()},
+    callback:r=>{saveTok(r&&!r.error&&r.access_token,r&&r.expires_in);connUI();dispatchEvent(new HashChangeEvent('hashchange'));token?sayConn(true,'Kanal verbunden.'):say('Anmeldung fehlgeschlagen.');if(token&&typeof cont==='function')cont()},
     error_callback:()=>say('Anmeldung fehlgeschlagen. Tippe auf das YouTube-Symbol, um es erneut zu versuchen.')
   }).requestAccessToken(quiet?{prompt:''}:{});
 }
 connUI();
+if(!$('status').textContent)sayConn(!!token,token?'Kanal verbunden.':connHint());
 
 
 function slide(text,n,total){
@@ -1752,7 +1758,7 @@ function route(){
   $('vv').hidden=!vids;if(vids){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderHist();say('Deine gespeicherten Videos.')}
   const open=location.hash==='#statistik';
   if(vids||open||location.hash==='#personas')syncCloud(true);
-  $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderPersonas();fillPick();renderPA();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});say(token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben, dann „Zahlen laden“.')}
+  $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderPersonas();fillPick();renderPA();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});sayConn(!!token,token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben, dann „Zahlen laden“.')}
 }
 addEventListener('hashchange',route);route();
 })();
@@ -1779,7 +1785,7 @@ function nav(){
     $('upinfo').textContent=n?'Ausgewählt: '+n+'.'+(token?'':' Verbinde zuerst oben deinen Kanal.'):'Noch kein Video ausgewählt. Erstelle eines oder wähle es unter „Videos“ aus.';
   }
   if(v!==last){const top=()=>window.scrollTo(0,0);top();requestAnimationFrame(top);setTimeout(top,60);document.title=tr(TITLE[tab])+' · Schnittpult';
-    if(last&&TAB[last]!==tab){if(tab==='erstellen')say('Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.');if(tab==='einstellungen')say('Richte hier YouTube, Generator, Sprache und Design ein.');if(tab==='hochladen')say(token?'Kanal verbunden. Prüfe Titel und Einstellungen.':'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben, dann lade dein Video hoch.')}}
+    if(last&&TAB[last]!==tab){if(tab==='erstellen')say('Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.');if(tab==='einstellungen')say('Richte hier YouTube, Generator, Sprache und Design ein.');if(tab==='hochladen')sayConn(!!token,token?'Kanal verbunden. Prüfe Titel und Einstellungen.':'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben, dann lade dein Video hoch.')}}
   last=v;
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
