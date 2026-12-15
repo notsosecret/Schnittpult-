@@ -129,13 +129,20 @@ button.mini{width:auto;margin:0 0 4px;padding:6px 12px;font-size:.85rem}
 section h3.sub{margin:18px 0 8px;font-size:1rem}
 .card{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 16px}.card .emoji{grid-row:span 3;font-size:2.2rem}.card h3,.card p{grid-column:2}.card p{margin:0;font-size:.85rem}
 .grid{gap:10px}
+.tile small{display:block;margin-top:2px;font-size:.78rem;font-weight:600;color:var(--mut)}.tile small.up{color:#16a34a}.tile small.down{color:#d40000}:root[data-theme=dark] .tile small.up{color:#4ade80}:root[data-theme=dark] .tile small.down{color:#ff6b6b}
+.tile.big{grid-column:1/-1}.tile.big b{font-size:2.2rem}
+.vc{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--glass-line)}.vc:last-of-type{border:0}
+.vc .rk{flex:none;width:22px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;padding-top:2px}
+.vc img{flex:none;width:72px;height:54px;object-fit:cover;border-radius:10px;background:#0003}
+.vc .bd{min-width:0;flex:1}.vc a{color:var(--ink);font-weight:600;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc .st{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums}.vc .st b{color:var(--ink);font-weight:600}.vc .st .on,.vc .st .on b{color:#d40000}:root[data-theme=dark] .vc .st .on,:root[data-theme=dark] .vc .st .on b{color:#ff6b6b}
 </style>
 </head>
 <body>
 <button id="theme" type="button" hidden></button>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.6 · Stand 15.12.2026 03:30 (MEZ)</p>
+<p id="ver">Version 3.7 · Stand 15.12.2026 03:33 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
 <main>
@@ -170,6 +177,7 @@ section h3.sub{margin:18px 0 8px;font-size:1rem}
 <p id="pvcost" class="mut"></p>
 <button type="button" id="pvgen" class="ghost">Vorschau erzeugen</button>
 <video id="pvres" controls playsinline hidden></video>
+<button type="button" id="pvup" class="sec" hidden>⬆️ Vorschau hochladen</button>
 </div>
 <button type="button" id="gen">Fertiges Video erzeugen (kostet Geld)</button>
 <video id="gres" controls playsinline hidden></video>
@@ -258,10 +266,11 @@ Schreib es in die Kommentare</textarea>
 <div class="hint" data-conn-no>Für Zahlen musst du deinen YouTube-Kanal verbinden.<button type="button" class="connect">Mit YouTube verbinden</button></div>
 <section>
 <div class="row"><label>Zeitraum<select id="s_range"><option value="7">7 Tage</option><option value="28" selected>28 Tage</option><option value="90">90 Tage</option><option value="365">365 Tage</option></select></label>
-<label>Diagramm<select id="s_metric"><option value="1">Aufrufe</option><option value="2">Wiedergabeminuten</option><option value="3">Neue Abos</option><option value="4">Likes</option></select></label></div>
+<label>Diagramm<select id="s_metric"><option value="1">Aufrufe</option><option value="2">Wiedergabeminuten</option><option value="3">Neue Abos</option><option value="4">Likes</option><option value="5">Kommentare</option><option value="6">Shares</option></select></label></div>
 <button type="button" id="s_load">Zahlen laden</button>
 <p class="mut">YouTube Analytics liegt meist 1–2 Tage zurück. „Ø %“ ist der durchschnittlich angesehene Anteil eines Videos.</p>
 </section>
+<p class="hint" id="s_chan" hidden></p>
 <div class="tiles" id="s_tiles"></div>
 <section>
 <h2 id="s_ctitle">Aufrufe pro Tag</h2>
@@ -269,8 +278,11 @@ Schreib es in die Kommentare</textarea>
 <details><summary>Als Tabelle anzeigen</summary><div class="tbl" id="s_days"></div></details>
 </section>
 <section>
-<h2>Beste Videos im Zeitraum</h2>
-<div class="tbl" id="s_top"><p class="mut">Noch nicht geladen.</p></div>
+<h2>Deine Videos</h2>
+<div class="row"><label>Zahlen<select id="s_vscope"><option value="period">Im Zeitraum</option><option value="total">Insgesamt</option></select></label>
+<label>Sortieren nach<select id="s_vsort"><option value="views">Aufrufe</option><option value="likes">Likes</option><option value="comments">Kommentare</option><option value="subs">Neue Abos</option><option value="pct">Ø angesehen</option><option value="date">Neueste</option></select></label></div>
+<p class="mut" id="s_vnote"></p>
+<div class="tbl" id="s_vids"><p class="mut">Noch nicht geladen.</p></div>
 </section>
 <section id="s_pa">
 <h2>Persona-Analyse</h2>
@@ -402,6 +414,7 @@ function personaLang(){try{return localStorage.getItem('personaLang')||'en'}catc
 document.documentElement.lang=UI;
 const T_EN={"Erstellen": "Create", "Hochladen": "Upload", "Videos": "Videos", "Statistik": "Stats", "Personas": "Personas", "✨ KI-Generator": "✨ AI generator", "🔤 Textfolien": "🔤 Text slides", "🎞️ Meine Videos": "🎞️ My videos", "📊 Statistik": "📊 Stats", "🎭 Personas": "🎭 Personas", "🎭 Personas verwalten": "🎭 Manage personas", "Meine Videos": "My videos", "Weiter zum Hochladen": "Continue to upload", "Hauptnavigation": "Main navigation", "Art des Videos": "Video type", "Fortschritt": "Progress", "⚙️ Einstellungen": "⚙️ Settings", "Einstellungen": "Settings", "Persona": "Persona", "Persona wählen": "Choose persona", "Persona anwenden": "Apply persona", "Figur-Prompt kopieren": "Copy character prompt", "Video-Generator": "Video generator", "Worker-Adresse": "Worker address", "App-Passwort": "App password", "Szenen (eine pro Zeile, in dieser Reihenfolge)": "Scenes (one per line, in this order)", "Szenenideen der Persona einfügen": "Insert the persona's scene ideas", "Videolänge": "Video length", "10 Sekunden": "10 seconds", "15 Sekunden": "15 seconds", "30 Sekunden": "30 seconds", "45 Sekunden": "45 seconds", "60 Sekunden": "60 seconds", "Fertiges Video erzeugen (kostet Geld)": "Generate finished video (costs money)", "Video speichern": "Save video", "Textfolien (ohne KI)": "Text slides (no AI)", "Leerzeile = neue Szene. Erste Zeile = Überschrift.": "Blank line = new scene. First line = heading.", "Sprachaufnahme (optional)": "Voice recording (optional)", "Sekunden pro Szene ohne Aufnahme": "Seconds per scene without recording", "Video erstellen": "Create video", "Kanal verbinden": "Connect channel", "Google OAuth Client-ID": "Google OAuth client ID", "Mit YouTube verbinden": "Connect with YouTube", "Titel": "Title", "Beschreibung": "Description", "Privat": "Private", "Nicht gelistet": "Unlisted", "Öffentlich": "Public", "Enthält realistisch wirkende KI-Inhalte": "Contains realistic AI-generated content", "Speziell für Kinder": "Made for kids", "Video hochladen": "Upload video", "Bruno stößt langsam eine Tasse vom Tisch": "Bruno slowly pushes a cup off the table", "☁️ Cloud-Speicher": "☁️ Cloud storage", "Belegter Cloud-Speicher in GB": "Used cloud storage in GB", "nicht aktiv": "not active", "Alle": "All", "Anzeigen": "Show", "Alle Videos": "All videos", "Mit gespeicherter Datei": "With saved file", "Hochgeladen": "Uploaded", "Nicht hochgeladen": "Not uploaded", "☁️ Jetzt synchronisieren": "☁️ Sync now", "Aufrufe und Likes aktualisieren": "Refresh views and likes", "Wiedergabe": "Playback", "Alle Videos und den Verlauf löschen": "Delete all videos and history", "▶ Abspielen": "▶ Play", "⬇ Herunterladen": "⬇ Download", "In Fotos/Dateien sichern": "Save to Photos/Files", "Zum Hochladen verwenden": "Use for upload", "Löschen": "Delete", "Wirklich löschen?": "Really delete?", "Status prüfen": "Check status", "Video fertigstellen": "Finish video", "🧩 Alle Teile fertig": "🧩 All parts ready", "⚠️ Fehlgeschlagen": "⚠️ Failed", "nicht hochgeladen": "not uploaded", "privat": "private", "nicht gelistet": "unlisted", "öffentlich": "public", "hochgeladen": "uploaded", "Datei nicht auf diesem Gerät": "File not on this device", "☁️ Cloud": "☁️ Cloud", "KI-Video": "AI video", "Textfolien": "Text slides", "Datei": "File", "Auf YouTube ansehen": "Watch on YouTube", "Ohne Persona": "No persona", "Deine gespeicherten Videos.": "Your saved videos.", "Noch keine Videos. Erzeuge eines im Generator, es wird dann hier gespeichert.": "No videos yet. Generate one and it will be saved here.", "Keine Videos für diese Auswahl.": "No videos for this selection.", "Zeitraum": "Period", "7 Tage": "7 days", "28 Tage": "28 days", "90 Tage": "90 days", "365 Tage": "365 days", "Diagramm": "Chart", "Aufrufe": "Views", "Wiedergabeminuten": "Watch minutes", "Neue Abos": "New subscribers", "Likes": "Likes", "Zahlen laden": "Load numbers", "YouTube Analytics liegt meist 1–2 Tage zurück. „Ø %“ ist der durchschnittlich angesehene Anteil eines Videos.": "YouTube Analytics usually lags 1–2 days. “Ø %” is the average share of a video that was watched.", "Aufrufe pro Tag": "Views per day", "Wiedergabeminuten pro Tag": "Watch minutes per day", "Neue Abos pro Tag": "New subscribers per day", "Likes pro Tag": "Likes per day", "Diagramm pro Tag": "Chart per day", "Als Tabelle anzeigen": "Show as table", "Beste Videos im Zeitraum": "Top videos in this period", "Persona-Analyse": "Persona analysis", "Aufrufe pro Tag dieser Persona": "Views per day for this persona", "Videos dieser Persona": "Videos of this persona", "Personas im Vergleich": "Personas compared", "Nur Videos, die du mit dieser App hochgeladen hast.": "Only videos you uploaded with this app.", "Noch nicht geladen.": "Not loaded yet.", "Keine Daten.": "No data.", "Keine Daten im Zeitraum": "No data in this period", "Wiedergabezeit": "Watch time", "Ø angesehen": "Ø watched", "Ø Wiedergabedauer": "Ø view duration", "Erstellt": "Created", "Aufrufe gesamt": "Total views", "Ø Aufrufe pro Video": "Ø views per video", "Ø Aufrufe": "Ø views", "Ø Likes": "Ø likes", "Video": "Video", "Tag": "Day", "Minuten": "Minutes", "Abos": "Subscribers", "Noch keine Videos.": "No videos yet.", "Noch keine hochgeladenen Videos aus dieser App.": "No videos uploaded from this app yet.", "Keine Videos mit Aufrufen im Zeitraum.": "No videos with views in this period.", "Mit dieser Persona hast du noch keine Videos erstellt.": "You haven't created any videos with this persona yet.", "Verbinde den Kanal und tippe oben auf „Zahlen laden“ für Aufrufe und Wiedergabezeit.": "Connect your channel and tap “Load numbers” above for views and watch time.", "Tippe oben auf „Zahlen laden“.": "Tap “Load numbers” above.", "Tippe auf „Zahlen laden“.": "Tap “Load numbers”.", "Verbinde zuerst deinen Kanal, dann „Zahlen laden“.": "Connect your channel first, then “Load numbers”.", "+ Neue Persona": "+ New persona", "Persona bearbeiten": "Edit persona", "Neue Persona": "New persona", "Emoji": "Emoji", "Name": "Name", "Videotyp": "Video type", "KI-Video (Generator)": "AI video (generator)", "Format": "Format", "9:16 (Shorts)": "9:16 (Shorts)", "16:9 (Video)": "16:9 (Video)", "YouTube-Kanal (Notiz)": "YouTube channel (note)", "z. B. Bruno Shorts": "e.g. Bruno Shorts", "Figur und Stil (für KI-Prompts)": "Character and style (for AI prompts)", "Szenenideen (eine pro Zeile)": "Scene ideas (one per line)", "Titelvorlage": "Title template", "Sprache": "Language", "Sichtbarkeit": "Visibility", "Realistisch wirkende KI-Inhalte": "Realistic AI-generated content", "Speichern": "Save", "Speichern und in der App verwenden": "Save and use in the app", "Persona löschen": "Delete persona", "Sichern": "Backup", "Personas liegen nur in diesem Browser. Kopiere sie als Text, um sie zu sichern oder auf ein anderes Gerät zu übertragen.": "Copy your personas as text to back them up or move them to another device.", "Alle Personas kopieren": "Copy all personas", "Gesicherten Text einfügen": "Paste backup text", "Personas einfügen (ersetzt alle)": "Insert personas (replaces all)", "Tippe eine Persona an, um sie zu bearbeiten.": "Tap a persona to edit it.", "KI-Videos bekommen einen Sprecher in dieser Sprache. Titel und Beschreibung schreibst du selbst in dieser Sprache.": "AI videos get a narrator in this language. Write the title and description in this language yourself.", "Der Video-Generator spricht nur Englisch und Chinesisch. In dieser Sprache entstehen Videos ohne Sprecher, nur mit Geräuschen und Musik. Titel, Beschreibung und die YouTube-Spracheinstellung nutzen die gewählte Sprache.": "The video generator only speaks English and Chinese. In this language, videos have no narrator, only sounds and music. Title, description and the YouTube language setting use the selected language.", "☀️ Hell": "☀️ Light", "🌙 Dunkel": "🌙 Dark", "App-Sprache": "App language", "Automatisch (wie Gerät)": "Automatic (device)", "Design": "Appearance", "Automatisch": "Automatic", "Hell": "Light", "Dunkel": "Dark", "Standardsprache für neue Personas": "Default language for new personas", "Alle Personas auf diese Sprache setzen": "Set all personas to this language", "Die App-Sprache ändert nur die Oberfläche. Die Sprache der Videos stellst du pro Persona ein.": "The app language only changes the interface. Set the video language per persona.", "Über": "About", "Einstellungen gespeichert.": "Settings saved.", "Verbinde zuerst deinen Kanal.": "Connect your channel first.", "Kanal verbunden.": "Channel connected.", "Anmeldung fehlgeschlagen.": "Sign-in failed.", "Client-ID fehlt oder Google-Skript noch nicht geladen.": "Client ID missing or Google script not loaded yet.", "Kanal verbunden. Prüfe Titel und Einstellungen.": "Channel connected. Check title and settings.", "Verbinde zuerst deinen Kanal, dann lade dein Video hoch.": "Connect your channel first, then upload your video.", "Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.": "Choose persona, scenes and length, then “Generate finished video”.", "Worker-Adresse und Passwort ausfüllen.": "Fill in worker address and password.", "Worker-Adresse und Passwort fehlen": "Worker address and password are missing", "Diese Persona hat noch keine Szenenideen.": "This persona has no scene ideas yet.", "Szenenideen eingefügt. Du kannst sie anpassen.": "Scene ideas inserted. You can edit them.", "Fertiges Video bereit und unter „Videos“ gespeichert. Prüfe es und lade es hoch.": "Finished video ready and saved under “Videos”. Check it and upload it.", "Alle Teile sind fertig. Tippe unter „Videos“ auf „Video fertigstellen“.": "All parts are ready. Under “Videos”, tap “Finish video”.", "Alle Teile sind fertig. Tippe auf „Video fertigstellen“.": "All parts are ready. Tap “Finish video”.", "Das dauert ungewöhnlich lange. Das Video erscheint unter „Videos“, sobald es fertig ist.": "This is taking unusually long. The video will appear under “Videos” when it's ready.", "Der Eintrag wurde gelöscht.": "The entry was deleted.", "Setze dein Video zusammen. Display anlassen.": "Assembling your video. Keep the screen on.", "Ein unterbrochenes Video ist fertig und unter „Videos“ gespeichert.": "An interrupted video is finished and saved under “Videos”.", "Video ist fertig und gespeichert.": "Video is finished and saved.", "Noch nicht fertig. Schau in ein paar Minuten wieder.": "Not ready yet. Check again in a few minutes.", "Die Erzeugung ist fehlgeschlagen.": "Generation failed.", "Konnte den Status nicht prüfen. Sind Worker-Adresse und Passwort im Generator eingetragen?": "Couldn't check the status. Are worker address and password entered in the generator?", "Prüfe …": "Checking …", "Gib zuerst einen Text ein.": "Enter some text first.", "Erstelle Video. Display anlassen.": "Creating video. Keep the screen on.", "Video erstellt. Prüfe es und lade es dann hoch.": "Video created. Check it, then upload it.", "Verbinde den Kanal, wähle ein Video und gib einen Titel ein.": "Connect your channel, choose a video and enter a title.", "Lade hoch.": "Uploading.", "Video hochgeladen. Es steht jetzt im Verlauf unter „Statistik“.": "Video uploaded. You can find it under “Videos” and “Stats”.", "Verbindung beim Upload abgebrochen. Versuche es erneut.": "Connection lost during upload. Try again.", "Noch kein Video ausgewählt. Erstelle eines oder wähle es unter „Videos“ aus.": "No video selected yet. Create one or pick one under “Videos”.", "Verbinde zuerst deinen Kanal unter „Kanal“.": "Connect your channel first.", "Lade Zahlen …": "Loading numbers …", "Zahlen geladen.": "Numbers loaded.", "Anmeldung abgelaufen. Verbinde den Kanal erneut.": "Sign-in expired. Connect your channel again.", "Noch keine hochgeladenen Videos im Verlauf.": "No uploaded videos in your history yet.", "Aufrufe und Likes aktualisiert.": "Views and likes refreshed.", "Trage zuerst im Generator Worker-Adresse und Passwort ein.": "Enter worker address and password in the generator first.", "Trage im Generator Worker-Adresse und Passwort ein.": "Enter worker address and password in the generator.", "Lade Video aus der Cloud …": "Loading video from the cloud …", "Datei nicht mehr vorhanden": "File no longer available", "Download gestartet. Du findest das Video in der Dateien-App unter „Downloads“.": "Download started. You'll find the video in the Files app under “Downloads”.", "Video ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.": "Video selected. Check title and settings and tap “Upload video”.", "Video gelöscht.": "Video deleted.", "Alle Videos gelöscht.": "All videos deleted.", "Tippe innerhalb von 4 Sekunden erneut, um wirklich alle Videos zu löschen.": "Tap again within 4 seconds to really delete all videos.", "Cloud-Sync abgeschlossen.": "Cloud sync complete.", "Video ist auch in der Cloud gesichert.": "Video is also backed up in the cloud.", "Video konnte nicht im Browser gespeichert werden (Speicher voll?).": "Video couldn't be saved in the browser (storage full?).", "Gib der Persona einen Namen.": "Give the persona a name.", "Speichern geht in diesem Browser nicht.": "Saving doesn't work in this browser.", "Eine Persona muss bleiben.": "At least one persona must remain.", "Der Text ist keine gültige Persona-Sicherung.": "This text is not a valid persona backup.", "Personas kopiert. Füge den Text z. B. in Notizen ein.": "Personas copied. Paste the text into Notes, for example.", "Kopieren nicht möglich.": "Copying isn't possible.", "Prompt kopiert.": "Prompt copied.", "Cloud-Speicher ist noch nicht eingerichtet": "Cloud storage isn't set up yet", "Teil nicht lesbar": "Part not readable", "⚠️ Cloud-Sync nicht aktiv": "⚠️ Cloud sync not active", "Falsches Passwort": "Wrong password", "Video nicht in der Cloud": "Video not in the cloud", "R2-Speicher ist im Worker nicht eingerichtet": "R2 storage isn't set up in the worker", "APP_PASSWORD fehlt im Worker": "APP_PASSWORD is missing in the worker", "FAL_KEY fehlt im Worker": "FAL_KEY is missing in the worker", "Ungültige ID": "Invalid ID", "Erzeugung fehlgeschlagen": "Generation failed", "1 bis 6 Szenen pro Teil": "1 to 6 scenes per part", "Ein Teil muss 3 bis 15 Sekunden lang sein": "A part must be 3 to 15 seconds long", "Speichern geht nicht.": "Saving failed.", "fast fertig": "almost done", "Restzeit wird berechnet …": "Estimating time left …", "👀 Günstige Vorschau": "👀 Low-cost preview", "Erzeugt nur die gewählten Szenen, je 3 Sekunden, als ein kurzer Clip. So prüfst du Figur und Stil, bevor du das ganze Video bezahlst.": "Generates only the selected scenes, 3 seconds each, as one short clip. Check the character and style before you pay for the whole video.", "Vorschau erzeugen": "Generate preview", "Trage zuerst Szenen ein.": "Enter some scenes first.", "Wähle mindestens eine Szene für die Vorschau.": "Choose at least one scene for the preview.", "Vorschau bereit. Gefällt sie dir, erzeuge das fertige Video.": "Preview ready. If you like it, generate the finished video.", "👀 Vorschau": "👀 Preview", "YouTube-Kanal": "YouTube channel", "✅ Kanal verbunden": "✅ Channel connected", "Einmal pro Sitzung verbinden, dann kannst du hochladen.": "Connect once per session, then you can upload.", "✅ Anwenden": "✅ Apply", "📋 Prompt kopieren": "📋 Copy prompt", "Für KI-Videos brauchst du Worker-Adresse und Passwort.": "AI videos need a worker address and password.", "Einstellungen öffnen →": "Open settings →", "💡 Szenenideen der Persona einfügen": "💡 Insert the persona's scene ideas", "Für Zahlen musst du deinen YouTube-Kanal verbinden.": "Connect your YouTube channel to see numbers.", "Aufrufe dieser Persona pro Tag": "Views of this persona per day", "☁️ Synchronisieren": "☁️ Sync", "🔄 Aufrufe und Likes": "🔄 Views and likes", "Speichern und verwenden": "Save and use", "📋 Alle Personas kopieren": "📋 Copy all personas", "YouTube": "YouTube", "Video-Generator und Cloud": "Video generator and cloud", "Sprache und Design": "Language and appearance", "Adresse deines Workers und das Passwort, das du dort hinterlegt hast. Beides wird nur in diesem Browser gespeichert.": "The address of your worker and the password you set there. Both are stored only in this browser.", "Speichern und Cloud prüfen": "Save and check cloud", "Trage zuerst deine Google OAuth Client-ID ein.": "Enter your Google OAuth client ID first.", "Google-Skript noch nicht geladen. Versuche es gleich noch einmal.": "Google script not loaded yet. Try again in a moment.", "Trage zuerst Worker-Adresse und Passwort ein.": "Enter worker address and password first.", "Gespeichert. Für KI-Videos und Cloud brauchst du beides.": "Saved. AI videos and the cloud need both.", "Gespeichert. Cloud-Sync ist aktiv.": "Saved. Cloud sync is active.", "Trage zuerst unter ⚙️ Einstellungen Worker-Adresse und Passwort ein.": "Enter worker address and password under ⚙️ Settings first.", "Trage unter ⚙️ Einstellungen Worker-Adresse und Passwort ein.": "Enter worker address and password under ⚙️ Settings.", "Konnte den Status nicht prüfen. Sind Worker-Adresse und Passwort unter ⚙️ Einstellungen eingetragen?": "Couldn't check the status. Are worker address and password entered under ⚙️ Settings?", "Verbinde zuerst deinen YouTube-Kanal (Button oben).": "Connect your YouTube channel first (button above).", "Verbinde zuerst deinen YouTube-Kanal unter ⚙️ Einstellungen.": "Connect your YouTube channel under ⚙️ Settings first.", "Richte hier YouTube, Generator, Sprache und Design ein.": "Set up YouTube, the generator, language and appearance here."};
 Object.assign(T_EN,{"🎬 Feinschliff": "🎬 Finishing", "🎙️ Sprecher und Untertitel": "🎙️ Narration and subtitles", "Sprechertext (ein Satz pro Zeile)": "Narration (one sentence per line)", "Bruno hat heute schlechte Laune.": "Bruno is in a bad mood today.", "🤖 Sprechertext von Claude": "🤖 Narration from Claude", "Stimme": "Voice", "Originalton": "Original sound", "Laura (weiblich)": "Laura (female)", "Charlotte (weiblich)": "Charlotte (female)", "Sarah (weiblich)": "Sarah (female)", "George (männlich)": "George (male)", "Daniel (männlich)": "Daniel (male)", "Brian (männlich)": "Brian (male)", "Leise": "Quiet", "Mittel": "Medium", "Aus": "Off", "Untertitel einblenden": "Show subtitles", "🎙️ Stimme und Untertitel hinzufügen": "🎙️ Add voice and subtitles", "Kostet ca. 0,10 $ pro 1.000 Zeichen Sprechertext. Das Ergebnis wird als neues Video gespeichert, das Original bleibt erhalten.": "Costs about $0.10 per 1,000 characters of narration. The result is saved as a new video, the original is kept.", "🖼️ Thumbnail": "🖼️ Thumbnail", "Das markierte Bild wird nach dem Hochladen als Thumbnail gesetzt.": "The selected image is set as the thumbnail after uploading.", "🤖 Titel, Beschreibung und Hashtags von Claude": "🤖 Title, description and hashtags from Claude", "Veröffentlichung": "Publishing", "Sofort": "Now", "Geplant (Datum und Uhrzeit)": "Scheduled (date and time)", "Datum und Uhrzeit": "Date and time", "📅 Nächster freier Termin der Persona": "📅 Persona's next free slot", "Geplante Videos werden privat hochgeladen und von YouTube zur gewählten Zeit automatisch veröffentlicht.": "Scheduled videos are uploaded as private and published by YouTube automatically at the chosen time.", "Geplant": "Scheduled", "Veröffentlichungstage": "Publishing days", "Uhrzeit für Veröffentlichungen": "Publishing time", "Mo": "Mon", "Di": "Tue", "Mi": "Wed", "Do": "Thu", "Fr": "Fri", "Sa": "Sat", "So": "Sun", "Erzeuge Vorschaubilder …": "Creating preview images …", "Keine Vorschaubilder möglich.": "No preview images possible.", "★ Bestes": "★ Best", "Claude schreibt den Sprechertext …": "Claude is writing the narration …", "Sprechertext eingefügt. Du kannst ihn anpassen.": "Narration inserted. You can edit it.", "Claude hat 3 Titel vorgeschlagen. Tippe auf einen, um ihn zu wählen.": "Claude suggested 3 titles. Tap one to choose it.", "Claude schreibt Titel und Beschreibung …": "Claude is writing title and description …", "Wähle zuerst ein Video aus.": "Choose a video first.", "Schreib zuerst einen Sprechertext oder lass ihn von Claude schreiben.": "Write a narration first or let Claude write it.", "Erzeuge die Stimme …": "Generating the voice …", "Der Text ist etwas zu lang, die Stimme spricht schneller …": "The text is a bit long, the voice speaks faster …", "Füge Stimme und Untertitel ein. Display anlassen.": "Adding voice and subtitles. Keep the screen on.", "Fertig: Das Video mit Stimme und Untertiteln ist gespeichert und für den Upload ausgewählt.": "Done: the video with voice and subtitles is saved and selected for upload.", "Kein freier Termin in den nächsten 90 Tagen gefunden.": "No free slot found in the next 90 days.", "Wähle Datum und Uhrzeit für die Veröffentlichung.": "Choose date and time for publishing.", "Der Termin muss mindestens 10 Minuten in der Zukunft liegen.": "The time must be at least 10 minutes in the future.", "Thumbnail gesetzt.": "Thumbnail set.", "Thumbnail noch nicht gesetzt, YouTube verarbeitet das Video noch. Du kannst es später unter „Videos“ setzen.": "Thumbnail not set yet, YouTube is still processing the video. You can set it later under “Videos”.", "🖼️ Thumbnail setzen": "🖼️ Set thumbnail", "Das Vorschaubild ist auf diesem Gerät nicht mehr vorhanden.": "The preview image is no longer on this device.", "Verbinde zuerst deinen Kanal.": "Connect your channel first.", "Noch kein Video ausgewählt. Erstelle eines oder wähle es unter „Videos“ aus.": "No video selected yet. Create one or pick one under “Videos”.",'🤖 20 Szenenideen von Claude':'🤖 20 scene ideas from Claude','Claude schreibt 20 Szenenideen …':'Claude is writing 20 scene ideas …','Claude ist im Worker noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt).':"Claude isn't set up in the worker yet (ANTHROPIC_API_KEY missing).",'🤖 Neue Szenen von Claude':'🤖 New scenes from Claude','🤖 Claude denkt nach …':'🤖 Claude is thinking …','Claude schreibt neue Szenen …':'Claude is writing new scenes …','🎲 Zufällig':'🎲 Random','🎲 Zufällige Szenenidee':'🎲 Random scene idea','Szenenideen der Persona':"Persona's scene ideas"});
+Object.assign(T_EN,{"Kommentare": "Comments", "Shares": "Shares", "Abonnenten gesamt": "Total subscribers", "verborgen": "hidden", "neu im Zeitraum": "new in this period", "Deine Videos": "Your videos", "Zahlen": "Numbers", "Im Zeitraum": "In this period", "Insgesamt": "All time", "Sortieren nach": "Sort by", "Neueste": "Newest", "Abos": "Subscribers", "Keine Videos gefunden.": "No videos found.", "Kommentare pro Tag": "Comments per day", "Shares pro Tag": "Shares per day", "⬆️ Vorschau hochladen": "⬆️ Upload preview", "Vorschau hochladen": "Upload preview", "Vorschau ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.": "Preview selected. Check title and settings and tap “Upload video”."});
 const T_KIND={'KI-Video':'AI video','Textfolien':'Text slides'};
 const T_RULES=[
  [/^Fehler: ([\s\S]*)$/,m=>'Error: '+tr(m[1])],
@@ -419,6 +432,13 @@ const T_RULES=[
  [/^Claude nicht erreichbar: ([\s\S]*)\. Stattdessen eine zufällige Idee eingefügt\.$/,m=>'Claude not reachable: '+tr(m[1])+'. Inserted a random idea instead.'],
  [/^Neue Szenenidee eingefügt \((\d+) Szenen\)\. Tippe erneut für eine andere\.$/,m=>`New scene idea inserted (${m[1]} scenes). Tap again for another one.`],
  [/^Zahlen nicht geladen: ([\s\S]*)$/,m=>'Numbers not loaded: '+tr(m[1])],
+ [/^(▲|▼) (.*) % ggü\. davor$/,m=>`${m[1]} ${m[2]} % vs. previous`],
+ [/^([+−])(.*) im Zeitraum$/,m=>`${m[1]}${m[2]} in this period`],
+ [/^−(.*) abbestellt$/,m=>`−${m[1]} unsubscribed`],
+ [/^📺 (.*) · (.*) (?:Video|Videos) · (.*) Aufrufe insgesamt$/,m=>`📺 ${m[1]} · ${m[2]} videos · ${m[3]} total views`],
+ [/^(\d+) (?:Video|Videos) mit Aufrufen im Zeitraum\.$/,m=>`${m[1]} video(s) with views in this period.`],
+ [/^(\d+) (?:Video|Videos) auf deinem Kanal, Zahlen seit Veröffentlichung\.$/,m=>`${m[1]} video(s) on your channel, numbers since publishing.`],
+ [/^👁 Aufrufe · 👍 Likes · 💬 Kommentare · ➕ neue Abos · ⏱ Ø angesehen$/,m=>'👁 Views · 👍 Likes · 💬 Comments · ➕ New subscribers · ⏱ Ø watched'],
  [/^Nicht geladen: ([\s\S]*)$/,m=>'Not loaded: '+tr(m[1])],
  [/^Erstellen fehlgeschlagen: ([\s\S]*)$/,m=>'Creating failed: '+tr(m[1])],
  [/^Upload fehlgeschlagen: ([\s\S]*)$/,m=>'Upload failed: '+tr(m[1])],
@@ -466,7 +486,7 @@ const T_RULES=[
  [/^(\S+) (KI-Video|Textfolien) · (Shorts 9:16|Video 16:9)(?: · (\d+) s)?(?: · Kanal: (.*))?$/,m=>`${m[1]} ${T_KIND[m[2]]} · ${m[3]}`+(m[4]?` · ${m[4]} s`:'')+(m[5]?` · Channel: ${m[5]}`:'')],
  [/^(KI-Video|Textfolien) · (Shorts 9:16|Video 16:9) · (.*)$/,m=>`${T_KIND[m[1]]} · ${m[2]} · ${m[3]}`],
  [/^(\d+) Szenenideen(?: · (.*))?$/,m=>`${m[1]} scene ideas`+(m[2]?' · '+m[2]:'')],
- [/^(.*): (.*) (Aufrufe|Wiedergabeminuten|Neue Abos|Likes)$/,m=>`${m[1]}: ${m[2]} ${tr(m[3]).toLowerCase()}`],
+ [/^(.*): (.*) (Aufrufe|Wiedergabeminuten|Neue Abos|Likes|Kommentare|Shares)$/,m=>`${m[1]}: ${m[2]} ${tr(m[3]).toLowerCase()}`],
  [/^Version (.*) · Stand (.*) \(MEZ\)$/,m=>`Version ${m[1]} · Updated ${m[2]} (CET)`],
  [/^(.*) Std\.$/,m=>m[1]+' h'],
  [/^(\d+) (\d+) s · (.*)$/,m=>m[0]],
@@ -996,8 +1016,20 @@ async function resumeJobs(){
 addEventListener('cloudsynced',()=>resumeJobs());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncCloud(true).then(()=>resumeJobs())});
 setTimeout(async()=>{await syncCloud(true);resumeJobs()},600);
+let pvLast=null;
+// Selects a saved video for upload; previews get the persona's normal title and settings.
+function useForUpload(r,f){
+  blob=f;histId=r.id??null;
+  const x=personas.find(p=>p.name===r.persona)||cur();
+  $('title').value=(r.preview?x.title:r.title)||x.title||$('title').value;
+  if(r.preview||!$('desc').value)$('desc').value=x.desc||'';
+  if(x.privacy)$('privacy').value=x.privacy;$('kids').checked=!!x.kids;$('ai').checked=r.kind==='ki'||!!r.preview;
+  location.hash='#hochladen';
+  say(r.preview?'Vorschau ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.':'Video ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.');
+}
+$('pvup').onclick=()=>{if(!pvLast)return;const r=getHist().find(e=>e.id===pvLast.id)||{id:pvLast.id,preview:true,kind:'ki',persona:cur().name};useForUpload(r,pvLast.b)};
 function showResult(b,preview){
-  if(preview){const u=URL.createObjectURL(b);$('pvres').src=u;$('pvres').hidden=false;bar(1);$('pvres').scrollIntoView({behavior:'smooth',block:'center'});say('Vorschau bereit. Gefällt sie dir, erzeuge das fertige Video.');return}
+  if(preview){const u=URL.createObjectURL(b);$('pvres').src=u;$('pvres').hidden=false;$('pvup').hidden=false;bar(1);$('pvres').scrollIntoView({behavior:'smooth',block:'center'});say('Vorschau bereit. Gefällt sie dir, erzeuge das fertige Video.');return}
   blob=b;const url=URL.createObjectURL(b);
   $('gres').src=$('gsave').href=url;$('gres').hidden=$('gsave').hidden=$('gnext').hidden=false;
   $('gsave').download='video.'+(b.type.includes('webm')?'webm':'mp4');
@@ -1014,7 +1046,7 @@ async function runGen(preview){
   if(preview&&!pvChosen().length) return say('Wähle mindestens eine Szene für die Vorschau.');
   keep('wurl',url);keep('wpw',$('wpw').value);
   unlockJoin().catch(()=>{});
-  $('gen').disabled=$('pvgen').disabled=true;genBusy=true;bar(0);
+  $('gen').disabled=$('pvgen').disabled=true;genBusy=true;bar(0);if(preview){$('pvup').hidden=true;pvLast=null}
   let id=null;
   try{
     const x=cur();
@@ -1041,7 +1073,7 @@ async function runGen(preview){
           try{b=await joinFiles(got,x.fmt)}
           catch(e){if(e.name==='NotAllowedError'){updRec(id,{status:'parts',ready});location.hash='#videos';throw Error('Alle Teile sind fertig. Tippe unter „Videos“ auf „Video fertigstellen“.')}throw e}
         }
-        await completeHist(id,b);showResult(b,preview);if(preview)histId=null;break;
+        await completeHist(id,b);if(preview)pvLast={id,b};showResult(b,preview);if(preview)histId=null;break;
       }
       if(Date.now()-t0>20*60e3)throw Error('Das dauert ungewöhnlich lange. Das Video erscheint unter „Videos“, sobald es fertig ist.');
       const sec=Math.round((Date.now()-t0)/1000);
@@ -1349,7 +1381,8 @@ addEventListener('hashchange',route);route();
 <script>
 (()=>{
 const S=id=>$('s_'+id), fmt=n=>Math.round(n).toLocaleString(LOC()), esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const MET=[null,'Aufrufe','Wiedergabeminuten','Neue Abos','Likes'];
+const MET=[null,'Aufrufe','Wiedergabeminuten','Neue Abos','Likes','Kommentare','Shares'];
+let chan=null, perVid={}, uploads=[];
 let days=[], vidStats={}, retention={}, life={}, pDays={}, pDaysKey='';
 const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 async function api(url){
@@ -1358,9 +1391,21 @@ async function api(url){
   return d;
 }
 const AN='https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE';
-function tiles(t){
-  const list=[['Aufrufe',fmt(t.views)],['Wiedergabezeit',(t.min/60).toLocaleString(LOC(),{maximumFractionDigits:1})+' Std.'],['Ø angesehen',t.pct?t.pct.toLocaleString(LOC(),{maximumFractionDigits:1})+' %':'–'],['Ø Wiedergabedauer',t.avd?Math.floor(t.avd/60)+':'+String(Math.round(t.avd%60)).padStart(2,'0'):'–'],['Neue Abos',fmt(t.subs)],['Likes',fmt(t.likes)]];
-  S('tiles').innerHTML=list.map(([l,v])=>`<section class="tile"><b>${v}</b><span>${l}</span></section>`).join('');
+function tiles(t,prev){
+  const dec=(v,d=1)=>v.toLocaleString(LOC(),{maximumFractionDigits:d});
+  const delta=k=>{if(!prev||!prev[k]){return prev&&t[k]?'<small class="up">neu im Zeitraum</small>':'<small>&nbsp;</small>'}const c=(t[k]-prev[k])/prev[k]*100;return `<small class="${c>=0?'up':'down'}">${c>=0?'▲':'▼'} ${dec(Math.abs(c),0)} % ggü. davor</small>`};
+  const net=(t.subs||0)-(t.lost||0);
+  const list=[];
+  if(chan)list.push(['Abonnenten gesamt',chan.hidden?'verborgen':fmt(chan.subs),`<small class="${net>=0?'up':'down'}">${net>=0?'+':'−'}${fmt(Math.abs(net))} im Zeitraum</small>`,'big']);
+  list.push(['Neue Abos',fmt(t.subs),t.lost?`<small class="down">−${fmt(t.lost)} abbestellt</small>`:delta('subs')],
+    ['Aufrufe',fmt(t.views),delta('views')],
+    ['Wiedergabezeit',dec(t.min/60)+' Std.',delta('min')],
+    ['Likes',fmt(t.likes),delta('likes')],
+    ['Kommentare',fmt(t.comments||0),delta('comments')],
+    ['Shares',fmt(t.shares||0),delta('shares')],
+    ['Ø angesehen',t.pct?dec(t.pct)+' %':'–',delta('pct')],
+    ['Ø Wiedergabedauer',t.avd?Math.floor(t.avd/60)+':'+String(Math.round(t.avd%60)).padStart(2,'0'):'–',delta('avd')]);
+  S('tiles').innerHTML=list.map(([l,v,d,c])=>`<section class="tile${c?' '+c:''}"><b>${v}</b><span>${l}</span>${d||''}</section>`).join('');
 }
 function barChart(c,rows,val,tipText,axis){
   const dpr=devicePixelRatio||1, W=c.clientWidth||600, H=220;
@@ -1400,7 +1445,7 @@ async function videoInfo(ids){
   const out={};
   for(let i=0;i<ids.length;i+=50){
     const d=await api('https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id='+ids.slice(i,i+50).join(','));
-    (d.items||[]).forEach(v=>out[v.id]={title:v.snippet.title,views:+v.statistics.viewCount||0,likes:+v.statistics.likeCount||0,comments:+v.statistics.commentCount||0});
+    (d.items||[]).forEach(v=>out[v.id]={title:v.snippet.title,date:v.snippet.publishedAt,thumb:v.snippet.thumbnails?.default?.url||'',views:+v.statistics.viewCount||0,likes:+v.statistics.likeCount||0,comments:+v.statistics.commentCount||0});
   }
   return out;
 }
@@ -1431,7 +1476,7 @@ function renderHist(){
     const status=r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||'Auf YouTube ansehen')}</a><span class="pill">${{private:'privat',unlisted:'nicht gelistet',public:'öffentlich'}[r.privacy]||'hochgeladen'}</span>${r.publishAt&&new Date(r.publishAt)>new Date()?`<span class="pill">📅 ${new Date(r.publishAt).toLocaleString(LOC(),{dateStyle:'short',timeStyle:'short'})}</span>`:''}${r.voice?'<span class="pill">🎙️</span>':''}`:'<span class="pill">nicht hochgeladen</span>';
     const nums=st?`<p class="mut">${fmt(st.views)} Aufrufe · ${fmt(st.likes)} Likes · ${fmt(st.comments)} Kommentare${rt?` · Ø ${rt.pct.toLocaleString(LOC(),{maximumFractionDigits:1})} % angesehen`:''}</p>`:'';
     const st2=r.status==='generating'?`<span class="pill">⏳ Wird erzeugt${r.parts>1?` (${r.ready||0}/${r.parts} Teile)`:''}</span><button type="button" data-a="check" data-id="${r.id}">Status prüfen</button>`:r.status==='parts'?`<span class="pill">🧩 Alle Teile fertig</span><button type="button" data-a="finish" data-id="${r.id}">Video fertigstellen</button>`:r.status==='failed'?`<span class="pill">⚠️ Fehlgeschlagen</span><span class="mut" style="font-size:.85rem">${esc(r.error||'')}</span>`:'';
-    const btns=st2||((r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}${r.preview?'':`<button type="button" data-a="use" data-id="${r.id}">Zum Hochladen verwenden</button>${r.thumbPending&&r.videoId?`<button type="button" data-a="thumb" data-id="${r.id}">🖼️ Thumbnail setzen</button>`:''}`}`:'<span class="pill">Datei nicht auf diesem Gerät</span>');
+    const btns=st2||((r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">${r.preview?'Vorschau hochladen':'Zum Hochladen verwenden'}</button>${!r.preview&&r.thumbPending&&r.videoId?`<button type="button" data-a="thumb" data-id="${r.id}">🖼️ Thumbnail setzen</button>`:''}`:'<span class="pill">Datei nicht auf diesem Gerät</span>');
     return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.preview?'<span class="pill">👀 Vorschau</span>':''}${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}${r.cloud?'<span class="pill">☁️ Cloud</span>':''}</h3>
       <p class="mut">${when}${r.scenes?.length?' · '+esc(r.scenes.join(' / ')).slice(0,160):''}</p><p>${status}</p>${nums}
       <div class="vbtns">${btns}<button type="button" class="ghost" data-a="del" data-id="${r.id}">Löschen</button></div></div>`;
@@ -1461,7 +1506,7 @@ $('v_list').onclick=async e=>{
     if(b.dataset.a==='play'){const f=await fileOf(r);$('v_player').src=URL.createObjectURL(f);$('v_playtitle').textContent=(r.emoji||'')+' '+(r.title||r.persona||'Video');$('v_playwrap').hidden=false;$('v_player').addEventListener('loadedmetadata',()=>$('v_player').scrollIntoView({behavior:'smooth',block:'center'}),{once:true});$('v_player').play().catch(()=>{})}
     if(b.dataset.a==='dl'){const f=await fileOf(r),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();say('Download gestartet. Du findest das Video in der Dateien-App unter „Downloads“.')}
     if(b.dataset.a==='share'){const f=await fileOf(r);await navigator.share({files:[f],title:f.name})}
-    if(b.dataset.a==='use'){const f=await fileOf(r);blob=f;histId=r.id;$('title').value=r.title||$('title').value;$('ai').checked=r.kind==='ki';location.hash='#hoch';say('Video ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.')}
+    if(b.dataset.a==='use'){useForUpload(r,await fileOf(r))}
     if(b.dataset.a==='del'){
       if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';setTimeout(()=>{b.dataset.sure='';b.textContent='Löschen'},4000);return}
       if(CL.on){await CL.req('/history/'+r.id,{method:'DELETE'});dispatchEvent(new Event('storagechanged'))}
@@ -1528,27 +1573,49 @@ async function renderPA(){
 }
 S('pick').onchange=()=>renderPA();
 S('range').onchange=()=>renderPA();
+const VM='views,estimatedMinutesWatched,averageViewPercentage,likes,subscribersGained,comments,shares';
+function renderVids(){
+  const scope=S('vscope').value, sort=S('vsort').value;
+  let rows;
+  if(scope==='period')rows=Object.entries(perVid).map(([id,r])=>({id,views:r[0],min:r[1],pct:r[2],likes:r[3],subs:r[4],comments:r[5],shares:r[6]}));
+  else rows=[...new Set([...uploads,...getHist().filter(r=>r.videoId).map(r=>r.videoId)])].map(id=>{const v=vidStats[id]||{},l=life[id]||{};return{id,views:v.views??l.views??0,likes:v.likes??l.likes??0,comments:v.comments??l.comments??0,subs:l.subs??0,pct:l.pct,min:l.min??0,shares:l.shares??0}});
+  rows.forEach(r=>r.date=vidStats[r.id]?.date||'');
+  rows.sort((a,b)=>sort==='date'?String(b.date).localeCompare(String(a.date)):(b[sort]??-1)-(a[sort]??-1));
+  const n=Object.keys(perVid).length;
+  S('vnote').textContent=scope==='period'?`${n} ${n===1?'Video':'Videos'} mit Aufrufen im Zeitraum.`:`${rows.length} ${rows.length===1?'Video':'Videos'} auf deinem Kanal, Zahlen seit Veröffentlichung.`;
+  if(!rows.length){S('vids').innerHTML='<p class="mut">'+(scope==='period'?'Keine Videos mit Aufrufen im Zeitraum.':'Keine Videos gefunden.')+'</p>';return}
+  const dec=v=>v==null?'–':v.toLocaleString(LOC(),{maximumFractionDigits:1})+' %';
+  const st=(k,ic,v)=>`<span class="${k===sort?'on':''}">${ic} <b>${v}</b></span>`;
+  S('vids').innerHTML=rows.map((r,i)=>{const v=vidStats[r.id]||{};
+    return `<div class="vc"><span class="rk">${i+1}</span>${v.thumb?`<img src="${esc(v.thumb)}" alt="" loading="lazy">`:''}<div class="bd"><a href="https://youtu.be/${esc(r.id)}" target="_blank" rel="noopener">${esc(v.title||r.id)}</a><div class="st">${st('views','👁',fmt(r.views))}${st('likes','👍',fmt(r.likes))}${st('comments','💬',fmt(r.comments))}${st('subs','➕',fmt(r.subs))}${st('pct','⏱',dec(r.pct))}${r.date?st('date','📅',new Date(r.date).toLocaleDateString(LOC())):''}</div></div></div>`}).join('')+'<p class="mut" style="font-size:.8rem;margin-top:8px">👁 Aufrufe · 👍 Likes · 💬 Kommentare · ➕ neue Abos · ⏱ Ø angesehen</p>';
+}
+S('vscope').onchange=S('vsort').onchange=renderVids;
 S('load').onclick=async()=>{
   if(!token){say('Verbinde zuerst deinen YouTube-Kanal (Button oben).');return}
-  const n=+S('range').value, range=`&startDate=${day(n)}&endDate=${day(1)}`;
+  const n=+S('range').value, range=`&startDate=${day(n)}&endDate=${day(1)}`, prevRange=`&startDate=${day(2*n)}&endDate=${day(n+1)}`;
   S('load').disabled=true;say('Lade Zahlen …');
   try{
-    const tot=await api(AN+range+'&metrics=views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,likes');
-    const t=tot.rows?.[0]||[0,0,0,0,0,0];
-    tiles({views:t[0],min:t[1],avd:t[2],pct:t[3],subs:t[4],likes:t[5]});
-    const d=await api(AN+range+'&dimensions=day&sort=day&metrics=views,estimatedMinutesWatched,subscribersGained,likes');
+    const TM='views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost,likes,comments,shares';
+    const tot=o=>{const t=o.rows?.[0]||[0,0,0,0,0,0,0,0,0];return{views:t[0],min:t[1],avd:t[2],pct:t[3],subs:t[4],lost:t[5],likes:t[6],comments:t[7],shares:t[8]}};
+    const [cur,prev,ch]=await Promise.all([api(AN+range+'&metrics='+TM),api(AN+prevRange+'&metrics='+TM).catch(()=>null),api('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true').catch(()=>null)]);
+    const c=ch?.items?.[0];
+    chan=c?{title:c.snippet.title,subs:+c.statistics.subscriberCount||0,hidden:!!c.statistics.hiddenSubscriberCount,videos:+c.statistics.videoCount||0,views:+c.statistics.viewCount||0,uploads:c.contentDetails?.relatedPlaylists?.uploads}:null;
+    S('chan').hidden=!chan;if(chan)S('chan').textContent=`📺 ${chan.title} · ${fmt(chan.videos)} ${chan.videos===1?'Video':'Videos'} · ${fmt(chan.views)} Aufrufe insgesamt`;
+    tiles(tot(cur),prev?tot(prev):null);
+    const d=await api(AN+range+'&dimensions=day&sort=day&metrics=views,estimatedMinutesWatched,subscribersGained,likes,comments,shares');
     days=d.rows||[];drawChart();
-    S('days').innerHTML=days.length?table([['Tag'],['Aufrufe','n'],['Minuten','n'],['Abos','n'],['Likes','n']],[...days].reverse().map(r=>`<tr><td>${new Date(r[0]+'T00:00').toLocaleDateString(LOC())}</td>${r.slice(1).map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>`)):'<p class="mut">Keine Daten.</p>';
-    const top=await api(AN+range+'&dimensions=video&sort=-views&maxResults=25&metrics=views,estimatedMinutesWatched,averageViewPercentage,likes,subscribersGained');
-    const tr=top.rows||[];
-    const histIds=getHist().filter(r=>r.videoId).map(r=>r.videoId);
-    tr.forEach(r=>retention[r[0]]={pct:r[3]});
-    if(histIds.length){
-      const h=await api(AN+`&startDate=2005-01-01&endDate=${day(0)}&dimensions=video&metrics=views,estimatedMinutesWatched,averageViewPercentage,likes,subscribersGained&filters=video==${histIds.slice(0,200).join(',')}&maxResults=200&sort=-views`).catch(()=>({rows:[]}));
-      (h.rows||[]).forEach(r=>{retention[r[0]]={pct:r[3]};life[r[0]]={views:r[1],min:r[2],pct:r[3],likes:r[4],subs:r[5]}});
+    S('days').innerHTML=days.length?table([['Tag'],['Aufrufe','n'],['Minuten','n'],['Abos','n'],['Likes','n'],['Kommentare','n'],['Shares','n']],[...days].reverse().map(r=>`<tr><td>${new Date(r[0]+'T00:00').toLocaleDateString(LOC())}</td>${r.slice(1).map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>`)):'<p class="mut">Keine Daten.</p>';
+    const top=await api(AN+range+'&dimensions=video&sort=-views&maxResults=200&metrics='+VM);
+    perVid={};(top.rows||[]).forEach(r=>{perVid[r[0]]=r.slice(1);retention[r[0]]={pct:r[3]}});
+    uploads=[];
+    if(chan?.uploads){let pt='';for(let k=0;k<4;k++){const pl=await api(`https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50&playlistId=${chan.uploads}${pt?'&pageToken='+pt:''}`).catch(()=>null);if(!pl)break;uploads.push(...(pl.items||[]).map(i=>i.contentDetails.videoId));pt=pl.nextPageToken;if(!pt)break}}
+    const histIds=getHist().filter(r=>r.videoId).map(r=>r.videoId), all=[...new Set([...uploads,...histIds])];
+    for(let i=0;i<all.length;i+=200){
+      const h=await api(AN+`&startDate=2005-01-01&endDate=${day(0)}&dimensions=video&metrics=${VM}&filters=video==${all.slice(i,i+200).join(',')}&maxResults=200&sort=-views`).catch(()=>({rows:[]}));
+      (h.rows||[]).forEach(r=>{retention[r[0]]={pct:r[3]};life[r[0]]={views:r[1],min:r[2],pct:r[3],likes:r[4],subs:r[5],comments:r[6],shares:r[7]}});
     }
-    vidStats=await videoInfo([...new Set([...tr.map(r=>r[0]),...histIds])]);
-    S('top').innerHTML=tr.length?table([['Video'],['Aufrufe','n'],['Ø %','n'],['Minuten','n'],['Likes','n']],tr.map(r=>`<tr><td><a href="https://youtu.be/${esc(r[0])}" target="_blank" rel="noopener">${esc(vidStats[r[0]]?.title||r[0])}</a></td><td class="n">${fmt(r[1])}</td><td class="n">${r[3].toLocaleString(LOC(),{maximumFractionDigits:1})} %</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[4])}</td></tr>`)):'<p class="mut">Keine Videos mit Aufrufen im Zeitraum.</p>';
+    vidStats=await videoInfo([...new Set([...Object.keys(perVid),...all])]);
+    renderVids();
     pDays={};renderPersonas();await renderPA();say('Zahlen geladen.');
   }catch(e){say('Zahlen nicht geladen: '+e.message)}
   S('load').disabled=false;
