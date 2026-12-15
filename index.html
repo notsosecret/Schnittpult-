@@ -119,7 +119,7 @@ section h3.sub{margin:18px 0 8px;font-size:1rem}
 <button id="theme" type="button" hidden></button>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.11 · Stand 15.12.2026 03:00 (MEZ)</p>
+<p id="ver">Version 2.12 · Stand 15.12.2026 03:00 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
 <main>
@@ -382,7 +382,7 @@ const T_RULES=[
  [/^Höchstens (\d+) Szenen passen in (\d+) Sekunden\. Kürze die Liste oder wähle eine längere Videolänge\.$/,m=>`At most ${m[1]} scenes fit into ${m[2]} seconds. Shorten the list or choose a longer video.`],
  [/^(\d+) Sekunden in (\d+) Teil\(en\)\. Geschätzte Kosten: ca\. ([\d.,]+)–([\d.,]+) \$, Fehlversuche nicht eingerechnet\.$/,m=>`${m[1]} seconds in ${m[2]} part(s). Estimated cost: about $${m[3]}–${m[4]}, failed attempts not included.`],
  [/^(\d+) Szene\(n\) × 3 s = (\d+) s\. Geschätzte Kosten: ca\. ([\d.,]+)–([\d.,]+) \$( · höchstens 5 Szenen)?$/,m=>`${m[1]} scene(s) × 3 s = ${m[2]} s. Estimated cost: about $${m[3]}–${m[4]}`+(m[5]?' · at most 5 scenes':'')],
- [/^KI erzeugt deine Vorschau \((\d+) s\)\. Du kannst die App schließen\.$/,m=>`AI is generating your preview (${m[1]} s). You can close the app.`],
+ [/^KI erzeugt deine (\d+)-s-Vorschau\. Läuft seit (.*?), meist dauert es 1–5 Minuten\. Du kannst die App schließen\.$/,m=>`AI is generating your ${m[1]}-second preview. Running for ${m[2]}, usually 1–5 minutes. You can close the app.`],
  [/^Vorschau: (.*)$/,m=>'Preview: '+m[1]],
  [/^Aufrufe pro Tag \((\d+) Tage\)$/,m=>`Views per day (${m[1]} days)`],
  [/^Aufrufe von (.*) pro Tag \((\d+) Tage\)$/,m=>`Views of ${m[1]} per day (${m[2]} days)`],
@@ -824,7 +824,7 @@ async function runGen(preview){
       if(Date.now()-t0>20*60e3)throw Error('Das dauert ungewöhnlich lange. Das Video erscheint unter „Videos“, sobald es fertig ist.');
       const sec=Math.round((Date.now()-t0)/1000);
       bar(0.9*(ready+(pl.length-ready)*0.95*(1-Math.exp(-sec/90)))/pl.length);
-      say(preview?`KI erzeugt deine Vorschau (${pl[0].seconds} s). Du kannst die App schließen.`:`KI erzeugt dein Video: ${ready} von ${pl.length} Teil(en) fertig (${sec} s, Fortschritt geschätzt). Du kannst die App schließen.`);
+      say(preview?`KI erzeugt deine ${pl[0].seconds}-s-Vorschau. Läuft seit ${sec>=60?Math.floor(sec/60)+' min '+(sec%60)+' s':sec+' s'}, meist dauert es 1–5 Minuten. Du kannst die App schließen.`:`KI erzeugt dein Video: ${ready} von ${pl.length} Teil(en) fertig (${sec} s, Fortschritt geschätzt). Du kannst die App schließen.`);
       await sleep(5000);
     }
   }catch(e){if(id&&(e.status===502||e.status===400))failRec(id,e.message);say('Fehler: '+e.message)}
