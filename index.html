@@ -32,12 +32,14 @@ button:disabled{opacity:.45}
 video,canvas,progress{width:100%;border-radius:12px}
 progress{height:10px;accent-color:var(--acc)}
 #theme{width:auto;float:right;margin:8px 0;padding:8px 14px;font-size:.9rem}
+#bar{margin-top:8px}
+#bar[hidden]{display:none}
 </style>
 </head>
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><nav><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">KI-Video</a><a href="#text">Textfolien</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
+<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">KI-Video</a><a href="#text">Textfolien</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
 
 <section id="kanal">
 <h2>Kanal verbinden</h2>
@@ -158,7 +160,7 @@ Schreib es in die Kommentare</textarea>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
-const $=id=>document.getElementById(id), say=t=>$('status').textContent=t;
+const $=id=>document.getElementById(id), say=t=>$('status').textContent=t, bar=v=>{$('bar').hidden=v==null;if(v!=null)$('bar').value=Math.max(0,Math.min(1,v))};
 let token, blob;
 try{$('cid').value=localStorage.getItem('cid')||''}catch(e){}
 
@@ -263,15 +265,16 @@ $('make').onclick=async()=>{
       const t=(performance.now()-t0)/1000;
       if(t>=total) return r();
       const n=ends.findIndex(e=>t<e), k=n<0?list.length-1:n;
-      slide(list[k],k,list.length);requestAnimationFrame(step);
+      bar(t/total);slide(list[k],k,list.length);requestAnimationFrame(step);
     })()});
     rec.stop();await done;
     blob=new Blob(parts,{type:rec.mimeType});out=null;
     const url=URL.createObjectURL(blob);
     $('result').src=$('save').href=url;$('result').hidden=$('save').hidden=false;
     $('save').download='video.'+(rec.mimeType.includes('mp4')?'mp4':'webm');
-    say('Video erstellt. Prüfe es und lade es dann hoch.');
+    bar(1);say('Video erstellt. Prüfe es und lade es dann hoch.');
   }catch(e){say('Erstellen fehlgeschlagen: '+e.message)}
+  setTimeout(()=>bar(null),1500);
   ctx.close();$('make').disabled=false;
 };
 
@@ -316,6 +319,7 @@ $('join').onclick=async()=>{
         const k=Math.min($('jc').width/el.videoWidth,$('jc').height/el.videoHeight), w=el.videoWidth*k, h=el.videoHeight*k;
         c.fillStyle='#000';c.fillRect(0,0,$('jc').width,$('jc').height);
         c.drawImage(el,($('jc').width-w)/2,($('jc').height-h)/2,w,h);
+        bar((i+(el.currentTime/el.duration||0))/order.length);
         if(el.ended) return r();
         requestAnimationFrame(step);
       })()});
@@ -326,8 +330,9 @@ $('join').onclick=async()=>{
     const url=URL.createObjectURL(blob);
     $('joined').src=$('jsave').href=url;$('joined').hidden=$('jsave').hidden=false;
     $('jsave').download='verbunden.'+(rec.mimeType.includes('mp4')?'mp4':'webm');
-    say('Clips verbunden. Prüfe das Video und lade es dann hoch.');
+    bar(1);say('Clips verbunden. Prüfe das Video und lade es dann hoch.');
   }catch(e){say('Verbinden fehlgeschlagen: '+e.message)}
+  setTimeout(()=>bar(null),1500);
   $('join').disabled=false;
 };
 
@@ -379,18 +384,24 @@ $('gen').onclick=async()=>{
       const d=await r.json();if(!r.ok) throw Error(d.error);
       job=d.id;keep('job',job);
     }
+    const t0=Date.now();
     for(let n=0;n<120;n++){
-      say('KI erzeugt den Clip. Das dauert einige Minuten.');
       const r=await fetch(url+'?id='+encodeURIComponent(job),{headers});
-      if(r.status===202){await new Promise(ok=>setTimeout(ok,5000));continue}
+      if(r.status===202){
+        const d=await r.json().catch(()=>({})), sec=Math.round((Date.now()-t0)/1000);
+        bar(0.95*(1-Math.exp(-sec/90)));
+        say((d.status==='IN_QUEUE'?'In der Warteschlange':'KI erzeugt den Clip')+` (${sec} s, Fortschritt geschätzt)`);
+        await new Promise(ok=>setTimeout(ok,5000));continue
+      }
       if(!r.ok){const d=await r.json();if(r.status===502)keep('job',null);throw Error(d.error)}
       const file=new File([await r.blob()],'ki-clip-'+(clips.length+1)+'.mp4',{type:'video/mp4'});
       keep('job',null);clips.push(file);showClips();blob=file;out=null;
       $('gres').src=$('gsave').href=URL.createObjectURL(file);$('gres').hidden=$('gsave').hidden=false;
       $('jfmt').value=$('pfmt').value;setJoinSize();$('ai').checked=true;
-      say('Clip fertig und unter „Clips verbinden“ eingefügt.');break;
+      bar(1);say('Clip fertig und unter „Clips verbinden“ eingefügt.');break;
     }
   }catch(e){say('Fehler: '+e.message)}
+  setTimeout(()=>bar(null),1500);
   $('gen').disabled=false;
   $('gen').textContent=keep('job')?'Letzten KI-Clip abholen':'KI-Clip erzeugen (kostet Geld)';
 };
@@ -408,8 +419,8 @@ $('upload').onclick=async()=>{
     if(!r.ok) throw Error((await r.json()).error.message);
     const x=new XMLHttpRequest();
     x.open('PUT',r.headers.get('Location'));
-    x.upload.onprogress=e=>$('prog').value=e.loaded/e.total;
-    x.onload=()=>{say(x.status<300?'Video hochgeladen.':'Upload fehlgeschlagen ('+x.status+').');$('upload').disabled=false};
+    x.upload.onprogress=e=>{$('prog').value=e.loaded/e.total;bar(e.loaded/e.total);say('Lade hoch: '+Math.round(100*e.loaded/e.total)+' %')};
+    x.onload=()=>{setTimeout(()=>bar(null),1500);say(x.status<300?'Video hochgeladen.':'Upload fehlgeschlagen ('+x.status+').');$('upload').disabled=false};
     x.onerror=()=>{say('Verbindung beim Upload abgebrochen. Versuche es erneut.');$('upload').disabled=false};
     x.send(out||blob);
   }catch(e){say('Upload fehlgeschlagen: '+e.message);$('upload').disabled=false}
