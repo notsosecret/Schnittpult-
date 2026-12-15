@@ -1,0 +1,27 @@
+/* Gemeinsames Aussehen der Ratgeber- und Vergleichsseiten. Farben wie landing.html. Keine externen Schriften oder Skripte. */
+:root{--bg:#fbf8f3;--ink:#171321;--ink2:#4a4458;--line:#e7e0d5;--card:#fff;--accent:#6d28d9;--hot:#ff8a3d;--dark:#171321;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.7;font-size:1.0625rem;-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:100;text-decoration:none;font-weight:600}.skip:focus{top:12px}
+.wrap{width:min(760px,100% - 40px);margin-inline:auto}
+header.top{position:sticky;top:0;z-index:50;background:rgba(251,248,243,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header.top .wrap{width:min(1120px,100% - 40px);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}
+.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--dark);color:var(--hot);font-style:normal;font-size:.9rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 20px;border-radius:999px;font-weight:700;text-decoration:none;background:var(--accent);color:#fff;min-height:44px}
+.crumbs{font-size:.88rem;color:var(--ink2);margin:28px 0 0}.crumbs a{color:var(--ink2)}
+h1{font-size:clamp(2rem,7vw,3.1rem);line-height:1.08;letter-spacing:-.03em;margin:14px 0 16px;font-weight:900;overflow-wrap:break-word}
+.lead{font-size:1.2rem;color:var(--ink2);margin:0 0 8px}
+.meta{font-size:.88rem;color:var(--ink2);margin:0 0 32px}
+h2{font-size:1.6rem;line-height:1.2;letter-spacing:-.02em;margin:44px 0 10px}
+h3{font-size:1.15rem;margin:28px 0 6px}
+.toc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 22px;margin:0 0 8px}.toc ol{margin:6px 0 0;padding-left:1.2em}
+.box{background:#f1eafd;border-radius:18px;padding:16px 20px;margin:24px 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin:16px 0;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f4efe7}
+.tblw{overflow-x:auto}
+.cta{background:var(--dark);color:#f6f2ff;border-radius:24px;padding:32px 26px;margin:48px 0;text-align:center}.cta h2{color:#fff;margin-top:0}.cta p{color:#d4cde6}
+.more{display:grid;gap:10px;padding:0;list-style:none}.more a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none;font-weight:600}
+footer{background:var(--dark);color:#cfc8e2;padding:36px 0;margin-top:64px;font-size:.9rem}footer a{color:#e8e2f8}footer ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 16px}

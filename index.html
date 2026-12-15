@@ -181,7 +181,7 @@ img.dth,video.dth{background:#0003;border:0;pointer-events:none}
 .seosc{display:flex;align-items:center;gap:14px;margin:0 0 12px}.seosc .ring{--p:0;flex:0 0 auto;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc-ink) calc(var(--p)*1%),var(--glass-line) 0)}.seosc .ring b{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:var(--card);font-size:1.4rem;font-variant-numeric:tabular-nums}
 .seochk{list-style:none;margin:0;padding:0}.seochk li{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--glass-line);font-size:.92rem}.seochk li:last-child{border:0}.seochk li span.d{grid-column:2;color:var(--mut);font-size:.85rem}
 .serp{padding:12px 14px;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line);font-family:arial,sans-serif;overflow-wrap:anywhere}.serp .u{font-size:.8rem;color:var(--mut)}.serp .t{font-size:1.15rem;color:#1a0dab;margin:2px 0}:root[data-theme=dark] .serp .t{color:#8ab4f8}.serp .d{font-size:.88rem;color:var(--ink)}
-#seo .tbl input,#seo .tbl select{margin:0;padding:6px 8px;font-size:.88rem;min-width:0}#seo .tbl td.n{text-align:right;font-variant-numeric:tabular-nums}#seo .todo label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--glass-line);font-weight:400}#seo .todo label:last-child{border:0}#seo .todo input{flex:0 0 auto;margin-top:2px}#seo .todo s{color:var(--mut)}
+#seo .tbl input,#seo .tbl select{margin:0;padding:6px 8px;font-size:.88rem;min-width:0}#seo .tbl td.n{text-align:right;font-variant-numeric:tabular-nums}#seo .todo label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--glass-line);font-weight:400}#seo .todo label:last-child{border:0}#seo .todo input[type=checkbox]{flex:0 0 auto;-webkit-appearance:none;appearance:none;width:22px;height:22px;margin:1px 0 0;padding:0;border:2px solid var(--mut);border-radius:7px;background:transparent center/14px no-repeat;-webkit-backdrop-filter:none;backdrop-filter:none;cursor:pointer}#seo .todo input[type=checkbox]:checked{border-color:var(--acc);background-color:var(--acc);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}#seo .todo input[type=checkbox]:disabled{opacity:.7;cursor:default}#seo .todo input[type=checkbox]:focus-visible{outline:3px solid var(--acc-ink);outline-offset:2px}#seo .todo s{color:var(--mut)}
 .alist{list-style:none;margin:4px 0 10px;padding:0}.alist li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--glass-line);font-size:.9rem}.alist li:last-child{border:0}.alist b{font-variant-numeric:tabular-nums;color:var(--ink)}
 .dcost tr.tot td{font-weight:700;border:0;padding-top:10px}
 #d_playwrap{position:relative;margin-top:10px}#d_playwrap video{width:100%;max-height:70vh;border-radius:14px;background:#000}#d_close{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;padding:4px 10px}
@@ -273,7 +273,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.50 · Stand 15.12.2026 16:36</p>
+<p id="ver">Version 3.51 · Stand 15.12.2026 16:42</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -2594,7 +2594,7 @@ function renderAna(){
 addEventListener('click',e=>{const b=e.target.closest('[data-ana-r]');if(b){ANA.r=+b.dataset.anaR;renderAna()}});
 // ---------- SEO-Dashboard (nur Inhaber): prüft landing.html live, zeigt Suchmaschinen-Besuche, Keywords und Aufgaben ----------
 const SEO={doc:null,html:'',size:0,files:{},at:0,busy:false,err:''};
-const SEO_PAGE='landing.html';
+const SEO_PAGE='landing.html', SEO_GUIDES=['ratgeber-youtube-shorts-erstellen.html','ratgeber-faceless-youtube-kanal.html','ratgeber-text-zu-video-ki.html','vergleich-ki-shorts-tools.html'], SEO_TEXTS='https://github.com/notsosecret/Schnittpult-/blob/main/docs/seo-texte.md';
 const SEO_ENG=/(^|\.)(google|bing|duckduckgo|ecosia|yahoo|startpage|qwant|brave|yandex|baidu|search\.brave|perplexity|chatgpt|you)\.[a-z.]+$/i;
 const seoOwner=()=>!SUB.normal();
 const seoGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
@@ -2623,7 +2623,8 @@ async function seoLoad(force){
     if(h==null)throw new Error(DL('landing.html ließ sich nicht laden.','Could not load landing.html.'));
     SEO.html=h;SEO.size=new Blob([h]).size;SEO.doc=new DOMParser().parseFromString(h,'text/html');SEO.url=u;
     const [sm,rb]=await Promise.all([seoHead(new URL('sitemap.xml',location.href).href),seoHead(location.origin+'/robots.txt')]);
-    SEO.files={sitemap:sm,robots:rb};SEO.at=Date.now();
+    const gx=await Promise.all(SEO_GUIDES.map(g=>seoHead(new URL(g,location.href).href)));
+    SEO.files={sitemap:sm,robots:rb,guides:SEO_GUIDES.filter((g,i)=>gx[i]!=null)};SEO.at=Date.now();
   }catch(e){SEO.err=e.message;SEO.doc=null}
   SEO.busy=false;
   if(location.hash==='#seo')renderSeo();else if(isStart())renderSeoCard();
@@ -2660,6 +2661,8 @@ function seoAudit(){
   add('sitemap',1,SEO.files.sitemap&&/<urlset/i.test(SEO.files.sitemap)?1:0,'sitemap.xml',SEO.files.sitemap?DL('vorhanden','present'):DL('fehlt','missing'),DL('sitemap.xml mit allen öffentlichen Seiten anlegen und in der Search Console einreichen.','Create sitemap.xml with all public pages and submit it in Search Console.'));
   add('robots',1,SEO.files.robots!=null?1:0,'robots.txt',SEO.files.robots!=null?DL('vorhanden','present'):DL('fehlt auf ','missing at ')+location.origin,ghp?DL('Auf github.io-Projektseiten geht robots.txt nicht, sie muss im Hauptverzeichnis der Domain liegen. Mit eigener Domain lösbar.','robots.txt cannot work on a github.io project site, it must sit at the domain root. Fixed by your own domain.'):DL('robots.txt mit Verweis auf die Sitemap anlegen.','Create robots.txt pointing to the sitemap.'));
   add('domain',2,ghp?0:1,DL('Eigene Domain','Own domain'),location.hostname,DL('Eine eigene Domain wirkt vertrauenswürdiger, bündelt Links und wird für Google-Verifizierung ohnehin gebraucht.','An own domain looks more trustworthy, gathers links and is needed for Google verification anyway.'));
+  const gs=(SEO.files.guides||[]).length;
+  add('guides',2,gs>=SEO_GUIDES.length?1:gs?.5:0,DL('Ratgeber-Seiten für Info-Keywords','Guide pages for info keywords'),`${gs}/${SEO_GUIDES.length} ${DL('vorhanden','present')}`,DL('Ratgeber zu Info-Keywords holen Besucher, die noch nicht nach Schnittpult suchen.','Guides for info keywords bring visitors who are not yet searching for Schnittpult.'));
   const W=C.reduce((a,c)=>a+c.w,0), score=Math.round(C.reduce((a,c)=>a+c.w*c.ok,0)/W*100);
   return {C,score,title,desc,fk};
 }
@@ -2710,8 +2713,9 @@ function renderSeo(){
     <div class="tbl"><table><tr><th>Keyword</th><th>${DL('Absicht','Intent')}</th><th>${DL('Seite','Page')}</th><th>${DL('Priorität','Priority')}</th><th>Status</th><th title="${DL('Vorkommen auf der Landingpage','Occurrences on the landing page')}">${DL('Auf Seite','On page')}</th><th></th></tr>`
     +kw.map((x,i)=>`<tr data-kw="${i}"><td><input data-f="k" value="${esc(x.k)}" aria-label="Keyword"></td><td><select data-f="i" aria-label="${DL('Absicht','Intent')}">${opt(SEO_I,x.i)}</select></td><td><select data-f="p" aria-label="${DL('Seite','Page')}">${opt(SEO_P,x.p)}</select></td><td><select data-f="pr" aria-label="${DL('Priorität','Priority')}">${opt(SEO_PR,x.pr)}</select></td><td><select data-f="st" aria-label="Status">${opt(SEO_ST,x.st)}</select></td><td class="n">${txt&&x.k?txt.split(x.k.toLowerCase()).length-1:'–'}</td><td><button type="button" class="sec" data-kwdel="${i}" aria-label="${DL('Entfernen','Remove')}" style="width:auto;margin:0;padding:6px 10px">✕</button></td></tr>`).join('')
     +`</table></div><div class="row"><button type="button" class="sec" id="seo_kwadd">${DL('+ Keyword','+ Keyword')}</button><button type="button" class="sec" id="seo_kwreset">${DL('Vorschläge wiederherstellen','Restore suggestions')}</button></div></section>`;
-  const nd=SEO_TODO.filter(([k])=>done[k]).length;
-  h+=`<section class="todo"><h2>${DL('Aufgaben außerhalb der Seite','Off-page tasks')} <span class="mut" style="font-size:.9rem;font-weight:400">${nd}/${SEO_TODO.length}</span></h2>${SEO_TODO.map(([k,l])=>`<label><input type="checkbox" data-todo="${k}"${done[k]?' checked':''}>${done[k]?`<s>${esc(l)}</s>`:esc(l)}</label>`).join('')}</section>`;
+  const auto={blog:SEO_GUIDES.slice(0,3).every(g=>(SEO.files.guides||[]).includes(g)),cmp:(SEO.files.guides||[]).includes(SEO_GUIDES[3])}, isDone=k=>!!(done[k]||auto[k]);
+  const nd2=SEO_TODO.filter(([k])=>isDone(k)).length;
+  h+=`<section class="todo"><h2>${DL('Aufgaben außerhalb der Seite','Off-page tasks')} <span class="mut" style="font-size:.9rem;font-weight:400">${nd2}/${SEO_TODO.length}</span></h2>${SEO_TODO.map(([k,l])=>`<label><input type="checkbox" data-todo="${k}"${isDone(k)?' checked':''}${auto[k]?' disabled':''}><span>${isDone(k)?`<s>${esc(l)}</s>`:esc(l)}${auto[k]?` <span class="mut">(${DL('erledigt, Seiten liegen bereit','done, pages are live')})</span>`:''}</span></label>`).join('')}<p class="mut" style="font-size:.85rem;margin:10px 0 0">${DL('Fertige Texte für YouTube-Beschreibungen und KI-Verzeichnisse:','Ready-made texts for YouTube descriptions and AI directories:')} <a href="${SEO_TEXTS}" target="_blank" rel="noopener">docs/seo-texte.md</a></p></section>`;
   box.innerHTML=h;
 }
 function seoRoute(){
