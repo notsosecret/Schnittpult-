@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -273,7 +273,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Clipwork</h1>
-<p id="ver">Version 3.65 · Stand 15.12.2026 17:45</p>
+<p id="ver">Version 3.66 · Stand 15.12.2026 17:56</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -578,7 +578,7 @@ Schreib es in die Kommentare</textarea>
 </section>
 <section>
 <h2>Sprache und Design</h2>
-<label>App-Sprache<select id="set_ui"><option value="auto">Automatisch (wie Gerät)</option><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option></select></label>
+<label>App-Sprache<select id="set_ui"><option value="en">🇬🇧 English</option><option value="de">🇩🇪 Deutsch</option></select></label>
 <p class="mut">Die App-Sprache ändert nur die Oberfläche. Die Sprache der Videos stellst du pro Persona ein.</p>
 <label>Design<select id="set_theme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option><option value="neon">Neon</option></select></label>
 <label>Standardsprache für neue Personas<select id="set_plang"><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="it">🇮🇹 Italiano</option><option value="tr">🇹🇷 Türkçe</option></select></label>
@@ -664,7 +664,7 @@ Schreib es in die Kommentare</textarea>
 <script>
 
 // ---------- App language ----------
-const UI=(()=>{let l;try{l=localStorage.getItem('uiLang')}catch(e){}if(!l||l==='auto')l=String(navigator.language||'de').toLowerCase().startsWith('de')?'de':'en';return l})();
+const UI=(()=>{let l;try{l=localStorage.getItem('uiLang')}catch(e){}if(l!=='de')l='en';return l})();
 const LOC=()=>UI==='en'?'en-GB':'de-DE';
 function personaLang(){try{return localStorage.getItem('personaLang')||'en'}catch(e){return 'en'}}
 document.documentElement.lang=UI;
@@ -776,6 +776,26 @@ const T_RULES=[
  [/^(.*) Std\.$/,m=>m[1]+' h'],
  [/^(\d+) (\d+) s · (.*)$/,m=>m[0]],
 ];
+T_RULES.push([/^Nicht genug Credits: (\d+) nötig, (\d+) übrig\.$/,m=>`Not enough credits: ${m[1]} needed, ${m[2]} left.`],
+ [/^Tageslimit erreicht: höchstens (\d+) Credits pro 24 Stunden \(schon (\d+) verbraucht\)\. Bitte versuche es später wieder\.$/,m=>`Daily limit reached: at most ${m[1]} credits per 24 hours (${m[2]} already used). Please try again later.`],
+ [/^Google-Anmeldung nicht möglich: ([\s\S]*)$/,m=>'Google sign-in not possible: '+tr(m[1])],
+ [/^Worker-Fehler: ([\s\S]*)$/,m=>'Worker error: '+m[1]],
+ [/^Sprachausgabe: ([\s\S]*)$/,m=>'Voice-over: '+m[1]],
+ [/^Claude hat nicht alle Szenen verfeinert \((\d+) von (\d+)\)$/,m=>`Claude didn't refine all scenes (${m[1]} of ${m[2]})`],
+ [/^Claude hat kein vollständiges Skript geliefert \((\d+) von (\d+) Szenen\)$/,m=>`Claude didn't return a complete script (${m[1]} of ${m[2]} scenes)`],
+ [/^Claude hat keine verwertbaren Szenen geliefert ([\s\S]*)$/,m=>'Claude returned no usable scenes '+m[1]]);
+Object.assign(T_EN,{"Konto gesperrt": "Account blocked", "Anmeldung erforderlich": "Sign-in required", "Kein aktives Abo": "No active subscription", "Zu viele Anfragen in kurzer Zeit. Bitte warte einen Moment.": "Too many requests in a short time. Please wait a moment.", "Bitte versuche es gleich noch einmal.": "Please try again in a moment.", "Heute ist das Tageslimit für neue Erzeugungen erreicht. Bitte versuche es morgen wieder.": "The daily limit for new generations is reached. Please try again tomorrow.", "Der Videodienst ist gerade nicht verfügbar. Bitte versuche es später wieder.": "The video service is unavailable right now. Please try again later.", "Im Testzugang gibt es nur Grok. Kling ist mit einem Abo verfügbar.": "The trial only includes Grok. Kling is available with a subscription.", "Die Credit-Abrechnung ist gerade nicht verfügbar. Bitte versuche es später wieder.": "Credit billing is unavailable right now. Please try again later.", "Das Tageslimit würde überschritten.": "This would exceed the daily limit.", "Ungültiger Preis": "Invalid price", "Unbekanntes Modell": "Unknown model", "Sprechertext fehlt": "Narration missing", "Keine gültige E-Mail-Adresse": "Not a valid email address", "Das Testguthaben wurde für diese E-Mail-Adresse schon vergeben": "The trial credits were already given to this email address", "Für Clipwork ist ein aktives Abo nötig. Bitte wähle einen Tarif unter „Abo und Guthaben“.": "Clipwork needs an active subscription. Please choose a plan under “Subscription and credits”.", "Dein Abo ist abgelaufen. Bitte erneuere es unter „Abo und Guthaben“.": "Your subscription has expired. Please renew it under “Subscription and credits”.", "Abos sind nicht aktiviert": "Subscriptions are not enabled", "Unbekannte Anfrage": "Unknown request", "Unbekannter Tarif": "Unknown plan", "Preis für diesen Tarif ist im Worker nicht eingerichtet": "The price for this plan isn't set up in the worker", "Du hast schon ein Abo. Ändere oder beende es im Kundenportal.": "You already have a subscription. Change or end it in the customer portal.", "Noch kein Abo oder Kauf vorhanden": "No subscription or purchase yet", "Nicht gefunden": "Not found", "Anmeldedaten fehlen": "Sign-in data missing", "Google-Anmeldung ungültig": "Google sign-in invalid", "Speicherlimit erreicht": "Storage limit reached", "Teil noch nicht fertig": "Part not ready yet", "Eintrag ohne ID": "Entry without ID", "Kein Thema angegeben": "No topic given", "Keine Szenen zum Verfeinern": "No scenes to refine", "Claude hat keine verwertbare Antwort geliefert": "Claude returned no usable answer", "Claude hat keinen Sprechertext geliefert": "Claude returned no narration", "Unbekannte Stimme oder Sprache": "Unknown voice or language", "fal.ai nicht erreichbar": "fal.ai not reachable", "Anthropic bietet keine Guthaben-Abfrage per API": "Anthropic offers no balance query via API", "Nur für den Betreiber": "Operator only", "Ungültige Personas": "Invalid personas", "Der Betreiber braucht kein Testguthaben": "The operator doesn't need trial credits", "Deploy-Zeitpunkt nicht verfügbar": "Deploy time not available", "Ein Teil muss 1 bis 15 Sekunden lang sein": "A part must be 1 to 15 seconds long", "Sprachausgabe": "Voice-over", "Claude Kreativ": "Claude creative", "Übertrag": "Carry-over", "Rückbuchung": "Chargeback", "Zeitüberschreitung": "Timeout", "Rückbuchung kollidiert, bitte erneut versuchen": "Chargeback conflict, please try again", "Kein fal-Schlüssel mit Abrechnungsrecht (FAL_BILLING_KEY) im Worker": "No fal key with billing permission (FAL_BILLING_KEY) in the worker", "FAL_BILLING_KEY darf das Guthaben nicht lesen": "FAL_BILLING_KEY can't read the balance"});
+T_RULES.push([/^(\d+) Sekunden in (\d+) Teil\(en\)( mit .*)?\. Ungefähr (\d+) Credits, der genaue Preis kommt vor dem Start\.$/,m=>`${m[1]} seconds in ${m[2]} part(s)${m[3]?' with'+m[3].slice(4):''}. About ${m[4]} credits, the exact price comes before the start.`],
+ [/^(\d+) Szene\(n\) × 3 s = (\d+) s\. Ungefähr (\d+) Credits(.*)$/,m=>`${m[1]} scene(s) × 3 s = ${m[2]} s. About ${m[3]} credits`+m[4].replace(' · höchstens 5 Szenen',' · at most 5 scenes')],
+ [/^Angemeldet, aber der Cloud-Speicher ist im Worker nicht eingerichtet(?: \((.*)\))?\.$/,m=>"Signed in, but cloud storage isn't set up in the worker"+(m[1]?` (${tr(m[1])})`:'')+'.'],
+ [/^Claude hat (\d+) Varianten geschrieben, die beste \(Wertung (.*)\) eingefügt\. Tippe erneut für andere\.$/,m=>`Claude wrote ${m[1]} variants and inserted the best one (score ${m[2]}). Tap again for others.`],
+ [/^Testphase: (.*) Test-Credits übrig(?:, gültig bis (.*?))?\. Danach brauchst du ein Abo\.$/,m=>`Trial: ${m[1]} test credits left`+(m[2]?`, valid until ${m[2]}`:'')+'. After that you need a subscription.'],
+ [/^Dein Abo verlängert sich am (.*)\.$/,m=>`Your subscription renews on ${m[1]}.`],
+ [/^Dein Abo läuft am (.*) aus\.$/,m=>`Your subscription ends on ${m[1]}.`],
+ [/^Heute verbraucht: (.*) von (.*) Credits \(Tageslimit\)\.$/,m=>`Used today: ${m[1]} of ${m[2]} credits (daily limit).`],
+ [/^Guthaben: (.*) Credits\. Tippen für Abo und Guthaben\.$/,m=>`Balance: ${m[1]} credits. Tap for subscription and credits.`],
+ [/^Dein Guthaben reicht nicht: Dir fehlen (.*) Credits\.$/,m=>`Not enough credits: you need ${m[1]} more.`]);
+Object.assign(T_EN,{"Abo und Guthaben": "Subscription and credits", "💳 Abo und Guthaben": "💳 Subscription and credits", "🔒 Abo erforderlich": "🔒 Subscription required", "Abo erforderlich": "Subscription required", "Für Clipwork brauchst du ein Abo. Wähle unten einen Tarif. Danach schaltet sich die App frei, ohne dass du etwas neu laden musst.": "Clipwork needs a subscription. Choose a plan below. The app unlocks right away, no reload needed.", "Dein Abo ist abgelaufen. Erneuere es mit einem der Tarife unten. Danach schaltet sich die App wieder frei, ohne dass du etwas neu laden musst.": "Your subscription has expired. Renew it with one of the plans below. The app unlocks again right away, no reload needed.", "Für Clipwork brauchst du ein Abo. Wähle unten einen Tarif.": "Clipwork needs a subscription. Choose a plan below.", "Tarif": "Plan", "Credits übrig": "Credits left", "⚙️ Abo verwalten": "⚙️ Manage subscription", "Abmelden": "Sign out", "Tarif wählen": "Choose a plan", "Preise inklusive Mehrwertsteuer. Ein Credit entspricht einer Sekunde Grok Lite. Eine Sekunde Kling kostet 5 Credits.": "Prices include VAT. One credit equals one second of Grok Lite. One second of Kling costs 5 credits.", "Letzte Credit-Buchungen": "Recent credit transactions", "Zeit": "Time", "Buchung": "Transaction", "Gutschrift": "Credit", "Reserviert": "Reserved", "Verbraucht": "Used", "Erstattung": "Refund", "Verfallen": "Expired", "Anpassung": "Adjustment", "Erstelle KI-Videos und lade sie auf YouTube hoch. Melde dich mit deinem Google-Konto an.": "Create AI videos and upload them to YouTube. Sign in with your Google account.", "Inhaber / Admin": "Owner / admin", "Dein YouTube-Kanal wird über die Anmeldung dieser App verbunden. Keine Client-ID nötig.": "Your YouTube channel is connected through this app's sign-in. No client ID needed.", "Wird als „veränderte oder synthetische Inhalte“ bei YouTube gekennzeichnet (Feld containsSyntheticMedia) und ist voreingestellt. Du bleibst für die richtige Angabe verantwortlich.": "Marked as “altered or synthetic content” on YouTube (field containsSyntheticMedia) and preselected. You remain responsible for declaring it correctly.", "Test starten": "Start test", "📈 Landingpage-Statistik": "📈 Landing page stats", "🔎 SEO-Dashboard": "🔎 SEO dashboard", "Du hast kein aktives Abo. Schließe unter „Abo“ ein Abo ab.": "You have no active subscription. Subscribe under “Subscription”.", "Dein Abo ist abgelaufen. Erneuere es unter „Abo“, dann geht es weiter.": "Your subscription has expired. Renew it under “Subscription” to continue.", "Dein Konto ist gesperrt. Bitte wende dich an den Support.": "Your account is blocked. Please contact support.", "Dein Guthaben reicht dafür nicht. Lade unter „Abo“ Credits auf.": "You don't have enough credits for this. Top up under “Subscription”.", "Das Tageslimit für Credits ist erreicht. Morgen geht es weiter.": "The daily credit limit is reached. You can continue tomorrow.", "Es laufen schon so viele Videos wie erlaubt. Warte, bis eines fertig ist.": "The maximum number of videos is already running. Wait until one is done.", "Die Videoerstellung ist gerade für alle pausiert, weil das Tageslimit des Dienstes erreicht ist. Bitte versuche es später noch einmal.": "Video creation is paused for everyone right now because the service's daily limit is reached. Please try again later.", "Zu viele Anfragen in kurzer Zeit. Warte einen Moment und versuche es erneut.": "Too many requests in a short time. Wait a moment and try again.", "Die YouTube-Verbindung ist in dieser App noch nicht eingerichtet.": "The YouTube connection isn't set up in this app yet.", "Keine Szenen erhalten": "No scenes received", "Video nicht lesbar": "Video not readable", "Melde dich zuerst an.": "Sign in first.", "Angemeldet.": "Signed in.", "Kein Abo": "No subscription", "Testphase": "Trial", "Inhaber": "Owner", "Aufladepaket": "Top-up pack", "z. B. 8 Grok-Videos mit 15 s oder 1 Kling-Video": "e.g. 8 Grok videos of 15 s or 1 Kling video", "z. B. 20 Grok- oder 4 Kling-Videos": "e.g. 20 Grok or 4 Kling videos", "z. B. 40 Grok- oder 8 Kling-Videos": "e.g. 40 Grok or 8 Kling videos", "Einmalig, 12 Monate gültig": "One-time, valid for 12 months", "Die Google-Anmeldung konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.": "Google sign-in couldn't be loaded. Check your connection and reload the page.", "Die Google-Anmeldung ist noch nicht eingerichtet.": "Google sign-in isn't set up yet.", "Anmeldung läuft …": "Signing in …", "Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.": "Your sign-in has expired. Please sign in again.", "Bald verfügbar": "Coming soon", "Ungültige Weiterleitung": "Invalid redirect", "Die Bezahlseite ist gerade nicht erreichbar. Versuche es später noch einmal.": "The payment page can't be reached right now. Try again later.", "Bezahlen ist noch nicht freigeschaltet. Sobald es soweit ist, kannst du hier ein Abo abschließen und Credits aufladen.": "Payments aren't enabled yet. Once they are, you can subscribe and top up credits here.", "/ Monat": "/ month", "Aktueller Tarif": "Current plan", "Wechsel über „Abo verwalten“": "Switch via “Manage subscription”", "Aufladen": "Top up", "Wählen": "Choose", "Du hast noch kein Abo, das du verwalten könntest.": "You don't have a subscription to manage yet.", "Die Buchungsübersicht ist noch nicht verfügbar.": "The transaction overview isn't available yet.", "Noch keine Buchungen.": "No transactions yet.", "💰 Credits für diese Vorschau": "💰 Credits for this preview", "💰 Credits für dieses Video": "💰 Credits for this video", "Preis wird berechnet …": "Calculating price …", "Zu Abo und Guthaben →": "To subscription and credits →", "Gesamt": "Total", "Dein Guthaben": "Your balance", "Der Preis konnte nicht berechnet werden.": "The price couldn't be calculated.", "Die Preisabfrage ist noch nicht verfügbar. Bitte versuche es später noch einmal.": "Price lookup isn't available yet. Please try again later.", "Dein Abo ist aktiv. Viel Spaß mit Clipwork!": "Your subscription is active. Enjoy Clipwork!", "Dein Abo ist aktiv. Die App ist freigeschaltet.": "Your subscription is active. The app is unlocked.", "Die Zahlung ist noch nicht eingetroffen. Das kann einige Minuten dauern. Tippe auf „Abo und Guthaben“, um erneut zu prüfen.": "The payment hasn't arrived yet. This can take a few minutes. Tap “Subscription and credits” to check again.", "Danke! Deine Zahlung wird verbucht. Das dauert ein paar Sekunden.": "Thank you! Your payment is being booked. This takes a few seconds.", "Der Bezahlvorgang wurde abgebrochen. Es wurde nichts abgebucht.": "Checkout was cancelled. Nothing was charged.", "Natur": "Nature", "Wissen kompakt": "Knowledge in brief", "Traumwelten": "Dream worlds", "Stille Welten": "Silent worlds", "KI-Tools": "AI tools"});
 function tr(t){
   if(UI!=='en'||t==null)return t;
   const s=String(t), k=s.trim();
@@ -2797,7 +2817,7 @@ addEventListener('hashchange',nav);nav();
 <script>
 (()=>{
   const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-  $('set_ui').value=get('uiLang')||'auto';
+  $('set_ui').value=UI;
   $('set_theme').value=get('theme')||'auto';
   $('set_plang').value=personaLang();
   $('set_ver').textContent=$('ver').textContent;
@@ -2952,7 +2972,7 @@ addEventListener('hashchange',nav);nav();
 // ---------- Abo-Modus: Anmeldung, Abo-Seite, Credit-Preise (alles aus, solange der Worker den Abo-Modus nicht meldet) ----------
 (()=>{
 const esc=t=>String(t==null?'':t).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
-const nf=n=>(+n||0).toLocaleString('de-DE');
+const nf=n=>(+n||0).toLocaleString(LOC());
 const PLANS=[
  {id:'starter',name:'Starter',eur:12,cr:120,txt:'z. B. 8 Grok-Videos mit 15 s oder 1 Kling-Video'},
  {id:'creator',name:'Creator',eur:29,cr:300,txt:'z. B. 20 Grok- oder 4 Kling-Videos'},
@@ -2960,10 +2980,11 @@ const PLANS=[
  {id:'topup',name:'Aufladepaket',eur:10,cr:100,txt:'Einmalig, 12 Monate gültig',once:true}];
 const PNAME={none:'Kein Abo',trial:'Testphase',starter:'Starter',creator:'Creator',pro:'Pro',owner:'Inhaber'};
 const KIND={grant:'Gutschrift',reserve:'Reserviert',spend:'Verbraucht',refund:'Erstattung',expire:'Verfallen',adjust:'Anpassung'};
-const LEG=[['impressum.html','Impressum'],['datenschutz.html','Datenschutz'],['agb.html','AGB'],['widerruf.html','Widerruf'],['kuendigen.html','Verträge kündigen']];
+const LEG=UI==='en'?[['legal-notice.html','Legal notice'],['privacy.html','Privacy'],['terms.html','Terms'],['withdrawal.html','Withdrawal'],['cancel.html','Cancel contract']]:[['impressum.html','Impressum'],['datenschutz.html','Datenschutz'],['agb.html','AGB'],['widerruf.html','Widerruf'],['kuendigen.html','Verträge kündigen']];
+{const f=document.getElementById('legal');if(f)f.innerHTML=LEG.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}
 const legalHTML=()=>LEG.map(([h,t])=>`<a href="${h}">${t}</a>`).join('');
-const date=t=>t?new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
-const dt=t=>t?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const date=t=>t?new Date(t).toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const dt=t=>t?new Date(t).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 let billOff=false, lastMe=0;
 const lgMsg=t=>{$('lg_msg').textContent=t||''};
 

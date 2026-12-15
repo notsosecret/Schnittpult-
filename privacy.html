@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy policy – Clipwork</title>
+<link rel="alternate" hreflang="de" href="https://clipwerk.online/datenschutz.html">
+<link rel="alternate" hreflang="en" href="https://clipwerk.online/privacy.html">
+<link rel="stylesheet" href="recht.css">
+<script>(()=>{try{var t=localStorage.getItem('theme');if(!['light','dark','neon'].includes(t))t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}})()</script>
+</head>
+<body>
+<a class="back" href="./">← Back to Clipwork</a>
+<main>
+<p class="note"><a href="datenschutz.html" hreflang="de" lang="de">Deutsche Fassung</a> · This English version is a translation for convenience. If the versions differ, the German version prevails.</p>
+<h1>Privacy policy</h1>
+<p class="note">Information pursuant to Art. 13 and 14 GDPR.</p>
+
+<h2>1. Controller</h2>
+<p>Andreas Eisenberger, Seeoner Str. 54, 83125 Eggstätt, Germany, email: <a href="mailto:lupus.rising@gmail.com">lupus.rising@gmail.com</a>. Further details in the <a href="legal-notice.html">legal notice</a>.</p>
+<p>No data protection officer has been appointed because there is no legal obligation to do so (Art. 37 GDPR, Sec. 38 BDSG).</p>
+
+<h2>2. What this is about</h2>
+<p>Clipwork is a service that lets users create short videos with AI, store them and, if they wish, upload them to their own YouTube channel. The data described below is processed for this.</p>
+
+<h2>3. Website hosting (GitHub Pages)</h2>
+<p>The website is provided via GitHub Pages (GitHub, Inc., USA, a Microsoft group company). When the site is accessed, the hosting provider processes technically necessary data such as IP address, time, page accessed and browser information in server log files. The legal basis is Art. 6(1)(f) GDPR (secure and stable operation). Transfers to the USA are based on GitHub's certification under the EU-US Data Privacy Framework (adequacy decision of the EU Commission of 10 July 2023, Art. 45 GDPR).</p>
+
+<h2>4. Sign-in with Google</h2>
+<p>Sign-in uses “Sign in with Google” (Google Ireland Limited / Google LLC). We receive your Google account ID, email address, name and profile picture link from Google and use them to create an account. We do not receive your Google password. Legal basis: Art. 6(1)(b) GDPR (contract). <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google's privacy policy</a> also applies.</p>
+
+<h2>5. Technical infrastructure (Cloudflare)</h2>
+<p>The server part of Clipwork runs on Cloudflare (Cloudflare, Inc., USA, with locations worldwide):</p>
+<ul>
+<li><b>Cloudflare Workers:</b> process your requests, check your sign-in and forward jobs to AI providers. Technical data such as IP address and time are processed.</li>
+<li><b>Cloudflare R2:</b> stores your content (personas, history, generated videos, intermediate results) separately per account.</li>
+<li><b>Cloudflare D1:</b> stores account data (account ID, email, plan, subscription status, credit balance and credit transactions, job status, storage use).</li>
+</ul>
+<p>Legal basis: Art. 6(1)(b) GDPR (performance of contract) and (f) (security, protection against abuse and costs). A data processing agreement is in place with Cloudflare; transfers to third countries are covered by Cloudflare's certification under the EU-US Data Privacy Framework, and the data processing agreement additionally contains standard contractual clauses.</p>
+
+<h2>5a. Server logs and anonymous audience measurement</h2>
+<p><b>Server logs.</b> When our pages and interfaces are accessed, the hosting provider (GitHub Pages) and Cloudflare process technically necessary connection data such as IP address, date and time, requested address, browser identifier and status code in order to deliver the page, fend off attacks and find errors. This data is part of the operation of these providers' servers; we do not analyse it in relation to individuals. We do not store server logs ourselves; how long GitHub and Cloudflare keep them is governed by their privacy policies.</p>
+<p><b>Anonymous audience measurement on the home page (landing.html and landing-en.html).</b> We count how often the home page is visited and which buttons are clicked so we can judge how useful the page is. For this, the page sends a small message to our own Cloudflare Worker on a visit and on a click on important buttons. The message contains only: the name of the event (e.g. “visit” or “click on plan Starter”), the page name, the name of the referring site (host only, e.g. “google.com”, without path or search terms), a rough device class (phone, tablet or computer, based on window width) and the browser language. The Worker reads the country (two-letter code) from the Cloudflare request.</p>
+<p>Only <b>daily counters</b> are stored (count per day, event, referrer, device class, language, country). We store <b>no IP address, no browser identifier (user agent), no visitor ID</b> and set <b>no cookies</b> and no browser storage (no localStorage, no fingerprinting). The IP address is only used briefly in the Worker's memory to limit abuse through mass requests and is not stored. We do not count requests from browsers with “Do Not Track” or “Global Privacy Control” or from recognisable bots. The counters do not allow conclusions about individuals; we keep them for up to 180 days.</p>
+<p>No third-party scripts, fonts or services are loaded. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a needs-based, secure design of the offer). Since no information that would require consent is stored on or read from your device and no personal data is stored, no consent (cookie banner) is needed. You can object to the processing under Art. 21 GDPR; the easiest way is the “Do Not Track” or “Global Privacy Control” setting in your browser. The counter is hosted by Cloudflare (see section 5).</p>
+
+<h2>6. AI services</h2>
+<h3>6.1 fal.ai and the models behind it</h3>
+<p>To generate videos and voice-over, we send your inputs (descriptions, prompts, images, narration texts) to fal.ai (Features &amp; Labels, Inc., USA), which runs third-party models for this (including Kling, xAI/Grok Imagine, ElevenLabs). We then load the generated files into your storage at Cloudflare. A data processing agreement with standard contractual clauses is in place with fal.ai. Please note: under the contract, fal.ai may use de-identified data to improve its services.</p>
+<p>Do not enter third-party data (e.g. photos of identifiable people) unless you are entitled to do so.</p>
+<h3>6.2 Anthropic (Claude)</h3>
+<p>For ideas, text revisions, titles and descriptions, we send your texts to Anthropic (Anthropic PBC, USA). A data processing agreement is in place with Anthropic under the commercial terms for API customers. Under these terms, Anthropic does not use content sent via the API to train its models.</p>
+<p>Legal basis for 6.1 and 6.2: Art. 6(1)(b) GDPR.</p>
+
+<h2>7. YouTube connection (YouTube API Services)</h2>
+<p>When you connect your YouTube channel, Clipwork uses the <b>YouTube API Services</b>. By connecting, you agree to the <a href="https://www.youtube.com/t/terms" rel="noopener" target="_blank">YouTube Terms of Service</a>. <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google's privacy policy</a> also applies.</p>
+<p>Clipwork requests the following permissions and uses them only for the stated purpose:</p>
+<table>
+<tr><th>Permission</th><th>Purpose</th></tr>
+<tr><td>youtube.upload</td><td>Upload your videos to your channel and schedule publishing, only at your explicit request.</td></tr>
+<tr><td>youtube.readonly</td><td>Show your channel and video data (titles, views, playlists) in your overview.</td></tr>
+<tr><td>yt-analytics.readonly</td><td>Show your channel statistics in your overview.</td></tr>
+</table>
+<p>The access token is kept only in your browser's local storage, is not stored on our servers and expires after about one hour. Retrieved YouTube data is only used for display in your own overview, is not passed on to third parties, not sold and not used for advertising. We do not store metrics such as views and likes on our servers; a short summary for the home overview is kept only locally in your browser and is replaced with each new retrieval.</p>
+<p><b>Revoking access:</b> You can revoke Clipwork's access to your Google and YouTube data at any time in your <a href="https://myaccount.google.com/permissions" rel="noopener" target="_blank">Google account settings under “Third-party apps and services”</a>. You can also ask us to delete your data (see section 12).</p>
+<p>Legal basis: Art. 6(1)(a) GDPR (consent by connecting) and (b).</p>
+
+<h2>8. Payment processing</h2>
+<p>Payments for plans and credit packs are processed by Stripe (Stripe Payments Europe, Ltd., Ireland, and Stripe, Inc., USA); with Stripe Managed Payments, Stripe acts as the seller. The payment provider processes payment data, email, name, billing address and payment status under its own responsibility or as the seller; we do not receive full card details, only customer ID, plan, payment status and term. Legal basis: Art. 6(1)(b) GDPR and (c) (retention for tax purposes). See <a href="https://stripe.com/privacy" rel="noopener" target="_blank">Stripe's privacy policy</a>.</p>
+
+<h2>9. Retention period</h2>
+<ul>
+<li>Account and content data: until your account is deleted.</li>
+<li>Credit transactions and invoice data: up to 10 years under commercial and tax law obligations (Sec. 147 AO, Sec. 257 HGB; 6, 8 or 10 years depending on the type of document).</li>
+<li>Server logs: we do not store them ourselves (see 5a). Anonymous audience counters of the home page: up to 180 days (see 5a).</li>
+<li>After account deletion, your storage area in R2 and your rows in D1 are deleted unless a retention obligation applies.</li>
+</ul>
+
+<h2>10. Cookies and local storage</h2>
+<p>We do not use tracking or analytics cookies. The browser only stores what is needed for operation (sign-in, settings such as appearance and language). This is permitted without consent under Sec. 25(2) TDDDG.</p>
+
+<h2>11. Recipients and transfers to third countries</h2>
+<p>Recipients are the service providers named above: GitHub, Cloudflare, fal.ai including model providers, Anthropic, Google and the payment provider. Several of them are based in the USA. Transfers are based, where available, on the adequacy decision for the EU-US Data Privacy Framework or on the EU Commission's standard contractual clauses: GitHub (Microsoft), Cloudflare, Google and Stripe are certified under the EU-US Data Privacy Framework; standard contractual clauses in the respective data processing agreement apply to fal.ai and Anthropic.</p>
+
+<h2>12. Your rights</h2>
+<p>You have the right of access (Art. 15), rectification (Art. 16), erasure (Art. 17), restriction (Art. 18), data portability (Art. 20) and objection (Art. 21 GDPR), as well as the right to withdraw consent at any time with effect for the future (Art. 7(3)). Contact the email address given in section 1. You can also request deletion of your account there.</p>
+<p>You also have the right to lodge a complaint with a data protection supervisory authority, in particular in the EU member state of your habitual residence, place of work or place of the alleged infringement (Art. 77 GDPR).</p>
+
+<h2>13. Obligation to provide data, automated decisions</h2>
+<p>The service cannot be used without signing in and the data described. There is no automated decision-making with legal effect. Content is generated with AI (see <a href="terms.html">Terms</a>).</p>
+
+<h2>14. Changes</h2>
+<p>We adapt this policy when the service or the legal situation changes.</p>
+<nav class="legal" aria-label="Legal"><a href="legal-notice.html">Legal notice</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="withdrawal.html">Withdrawal</a><a href="cancel.html">Cancel contracts here</a></nav>
+</main>
+<p class="note">Last updated: 15 Dec 2026</p>
+</body>
+</html>
