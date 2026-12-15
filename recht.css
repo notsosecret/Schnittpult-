@@ -1,0 +1,22 @@
+:root{color-scheme:light;--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--mut:#526173;--acc:#d40000;--acc-ink:#c80000;--line:#e2e8f0;--field:#f8fafc;--warn-bg:#fff7d6;--warn-ink:#5c4400;--warn-line:#e0b400}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--ink:#f1f5f9;--mut:#94a3b8;--acc-ink:#ff6b6b;--line:#334155;--field:#0f172a;--warn-bg:#3b3000;--warn-ink:#ffe28a;--warn-line:#a37f00}
+:root[data-theme=neon]{color-scheme:dark;--bg:#05040d;--card:#15122b;--ink:#f5f3ff;--mut:#aab4d4;--acc:#22d3ee;--acc-ink:#22d3ee;--line:#2f2a52;--field:#0c0a1c;--warn-bg:#2a2300;--warn-ink:#ffe28a;--warn-line:#a37f00}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:760px;padding:12px 14px 48px;font:16px/1.55 system-ui,-apple-system,"Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink)}
+.back{display:inline-block;margin:6px 0 10px;color:var(--acc-ink);font-weight:600;text-decoration:none}
+.back:hover{text-decoration:underline}
+.draft{background:var(--warn-bg);color:var(--warn-ink);border:2px solid var(--warn-line);border-radius:10px;padding:10px 14px;margin:6px 0 14px;font-weight:600}
+main{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px 20px}
+h1{font-size:1.6rem;margin:.9em 0 .4em}
+h2{font-size:1.2rem;margin:1.6em 0 .4em}
+h3{font-size:1.02rem;margin:1.2em 0 .3em}
+p,li{overflow-wrap:anywhere}
+a{color:var(--acc-ink)}
+.ph{background:var(--warn-bg);color:var(--warn-ink);border:1px dashed var(--warn-line);border-radius:4px;padding:0 4px;font-weight:600}
+.note{color:var(--mut);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--field)}
+nav.legal{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem}
+.btn{display:inline-block;background:var(--acc);color:#fff;border-radius:8px;padding:10px 16px;font-weight:700;text-decoration:none}
+:root[data-theme=neon] .btn{color:#06121a}
