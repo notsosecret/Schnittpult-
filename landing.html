@@ -363,7 +363,7 @@ footer .logo{color:#fff}
    Gesendet wird nur: Ereignisname, Seitenname, Host der Herkunftsseite, Geräteklasse, Sprache. Keine Kennung, keine URL mit Parametern.
    WORKER = Adresse des Workers (https://….workers.dev). Leer = es wird nichts gesendet. Do Not Track und Global Privacy Control werden beachtet. */
 (function(){
-  var WORKER='';
+  var WORKER='https://your-worker.workers.dev';
   if(!WORKER||!navigator.sendBeacon||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.msDoNotTrack==='1'||navigator.globalPrivacyControl)return;
   function send(e){
     try{
