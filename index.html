@@ -176,6 +176,9 @@ img.dth,video.dth{background:#0003;border:0;pointer-events:none}
 #dv .vc .vbtns{margin-top:6px}
 .dk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:0 0 10px}.dk div{padding:10px 12px;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}.dk b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--ink)}.dk span{font-size:.8rem;color:var(--mut)}
 .dconn{list-style:none;margin:0;padding:0}.dconn li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:9px 0;border-bottom:1px solid var(--glass-line)}.dconn li:last-child{border:0}.dconn .mut{font-size:.88rem}.dconn a{margin-left:auto;color:var(--acc-ink);font-weight:600}:root[data-theme=dark] .dconn a{color:#ff6b6b}
+.arng{display:flex;gap:6px;margin:0 0 10px}.arng button{width:auto;margin:0;padding:7px 14px;font-size:.88rem}.arng button.on{outline:2px solid var(--acc-ink);outline-offset:1px}
+.abars{display:flex;align-items:flex-end;gap:2px;height:84px;margin:6px 0 2px;padding:0 0 0;border-bottom:1px solid var(--glass-line)}.abars i{flex:1 1 0;min-width:1px;border-radius:2px 2px 0 0;background:var(--acc-ink);min-height:1px}:root[data-theme=dark] .abars i{background:#ff4d4d}.abars i.z{opacity:.18}
+.alist{list-style:none;margin:4px 0 10px;padding:0}.alist li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--glass-line);font-size:.9rem}.alist li:last-child{border:0}.alist b{font-variant-numeric:tabular-nums;color:var(--ink)}
 .dcost tr.tot td{font-weight:700;border:0;padding-top:10px}
 #d_playwrap{position:relative;margin-top:10px}#d_playwrap video{width:100%;max-height:70vh;border-radius:14px;background:#000}#d_close{position:absolute;top:6px;right:6px;z-index:2;width:auto;margin:0;padding:4px 10px}
 /* NAV 3.10 */
@@ -266,7 +269,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.44 · Stand 15.12.2026 14:34</p>
+<p id="ver">Version 3.45 · Stand 15.12.2026 15:05</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -416,6 +419,10 @@ Schreib es in die Kommentare</textarea>
 <section>
 <h2>💳 Guthaben</h2>
 <div id="d_bal"></div>
+</section>
+<section id="d_anasec" hidden>
+<h2>📈 Landingpage-Statistik</h2>
+<div id="d_ana"></div>
 </section>
 <section>
 <h2>🔌 Verbindungen</h2>
@@ -2504,6 +2511,7 @@ function renderDash(){
   $('d_cost').innerHTML=`<div class="tbl dcost"><table>${rows.map(([l,v])=>`<tr><td>${l}</td><td class="n">${money(v)}</td></tr>`).join('')}<tr class="tot"><td>${DL('Gesamt, ca.','Total, about')}</td><td class="n">${money(kC+vC+cC)}</td></tr></table></div>`
     +`<p class="mut" style="font-size:.8rem">${DL(`Schätzung zu aktuellen Preisen. Videos und Stimmen aus dem Verlauf aller Geräte, gelöschte und fehlgeschlagene nicht eingerechnet. Claude zählt nur dieses Gerät${since?', seit '+since:''}.`,`Estimate at current prices. Videos and voices from the history of all devices, deleted and failed ones not included. Claude counts this device only${since?', since '+since:''}.`)}</p>`;
   renderBal($('d_bal'),true);
+  renderAna();
   // Verbindungen
   const row=(ok,name,txt,link)=>`<li><span aria-hidden="true">${ok===true?'✅':ok===false?'⚠️':'⏳'}</span><b>${name}</b><span class="mut">${esc(txt)}</span>${link?`<a href="${link}">${DL('Einrichten','Set up')}</a>`:''}</li>`;
   const ready2=CL.ready(), err=CL.err?` (${tr(CL.err)})`:'';
@@ -2538,6 +2546,37 @@ $('dv').addEventListener('click',async e=>{
   }catch(err){if(err.name!=='AbortError')say('Fehler: '+err.message)}
   finally{b.disabled=false}
 });
+// ---------- Landingpage-Statistik (nur Inhaber): anonyme Tageszähler aus dem Worker, nur sichtbar, wenn es Daten gibt ----------
+const ANA={d:null,r:30,at:0,busy:false};
+async function anaLoad(){
+  if(ANA.busy||!CL.ready()||SUB.normal()||Date.now()-ANA.at<6e5)return;
+  ANA.busy=true;ANA.at=Date.now();
+  try{ANA.d=await (await CL.req('/admin/analytics')).json()}catch(e){ANA.d=null}
+  ANA.busy=false;if(isStart())renderAna();
+}
+const ANA_EV={cta_hero:['Haupt-Button','Main button'],cta_plan_starter:['Tarif Starter','Plan Starter'],cta_plan_creator:['Tarif Creator','Plan Creator'],cta_plan_pro:['Tarif Pro','Plan Pro'],cta_trial:['Jetzt testen','Try now'],cta_login:['Anmelden','Sign in'],cta_footer:['Fußzeile','Footer']};
+const ANA_DEV={phone:['Handy','Phone'],tablet:['Tablet','Tablet'],desktop:['Computer','Desktop'],other:['Andere','Other']};
+function renderAna(){
+  const sec=$('d_anasec');if(!sec)return;
+  anaLoad();
+  const d=ANA.d, t=d&&d.ranges&&d.ranges[90];
+  const any=!!t&&(t.views+t.clicks)>0;
+  sec.hidden=!any;if(!any)return;
+  const R=d.ranges[ANA.r]||d.ranges[30], days=d.daily.slice(-ANA.r), max=Math.max(1,...days.map(x=>x.views));
+  const list=(rows,label)=>rows.length?`<ul class="alist">${rows.map(x=>`<li><span>${esc(label(x))}</span><b>${fmt(x.n)}</b></li>`).join('')}</ul>`:`<p class="mut">${DL('Keine Daten.','No data.')}</p>`;
+  const clicks=Object.entries(R.events).filter(([k])=>k!=='view').map(([k,n])=>({k,n})).sort((a,b)=>b.n-a.n);
+  const ref=R.direct?[{host:DL('Direkt oder unbekannt','Direct or unknown'),n:R.direct},...R.referrers]:R.referrers;
+  $('d_ana').innerHTML=`<div class="arng" role="group" aria-label="${DL('Zeitraum','Period')}">${[7,30,90].map(n=>`<button type="button" class="sec${n===ANA.r?' on':''}" data-ana-r="${n}" aria-pressed="${n===ANA.r}">${n} ${DL('Tage','days')}</button>`).join('')}</div>`
+    +`<div class="dk"><div><b>${fmt(R.views)}</b><span>${DL('Seitenaufrufe','Page views')}</span></div><div><b>${fmt(R.clicks)}</b><span>${DL('Klicks auf Buttons','Button clicks')}</span></div><div><b>${R.clickRate==null?'–':String(R.clickRate).replace('.',',')+' %'}</b><span>${DL('Klicks pro Aufruf','Clicks per view')}</span></div></div>`
+    +`<div class="abars" role="img" aria-label="${DL('Aufrufe pro Tag','Views per day')}">${days.map(x=>`<i class="${x.views?'':'z'}" style="height:${Math.max(2,Math.round(x.views/max*100))}%" title="${esc(x.day)}: ${x.views}"></i>`).join('')}</div>`
+    +`<p class="mut" style="font-size:.8rem;display:flex;justify-content:space-between"><span>${esc(days[0].day)}</span><span>${DL('Aufrufe pro Tag, Spitze','Views per day, peak')} ${fmt(max)}</span><span>${esc(days[days.length-1].day)}</span></p>`
+    +`<h3>${DL('Klicks nach Button','Clicks by button')}</h3>`+list(clicks,x=>DL(...(ANA_EV[x.k]||[x.k,x.k])))
+    +`<h3>${DL('Herkunft','Referrers')}</h3>`+list(ref,x=>x.host)
+    +`<h3>${DL('Länder','Countries')}</h3>`+list(R.countries,x=>x.code)
+    +`<h3>${DL('Geräte','Devices')}</h3>`+list(R.devices,x=>DL(...(ANA_DEV[x.device]||ANA_DEV.other)))
+    +`<p class="mut" style="font-size:.8rem">${DL('Anonym gezählt, ohne Cookies und ohne Besucherkennung. Deshalb gibt es keine „einzelnen Besucher“, und ein Besucher kann mehrere Klicks erzeugen. Deine eigenen Besuche zählen mit; Browser mit „Do Not Track“ oder „Global Privacy Control“ werden nicht gezählt.','Counted anonymously, without cookies or visitor IDs. So there is no “unique visitors” number, and one visitor can cause several clicks. Your own visits are counted too; browsers with Do Not Track or Global Privacy Control are not counted.')}</p>`;
+}
+addEventListener('click',e=>{const b=e.target.closest('[data-ana-r]');if(b){ANA.r=+b.dataset.anaR;renderAna()}});
 let dWas=false;
 function dRoute(){
   const on=isStart();

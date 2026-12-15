@@ -209,8 +209,8 @@ footer .logo{color:#fff}
       <a href="#faq">FAQ</a>
     </nav>
     <div class="hdr-cta">
-      <a class="btn btn-ghost btn-sm" href="./index.html">Anmelden</a>
-      <a class="btn btn-primary btn-sm" href="./index.html">Kostenlos testen</a>
+      <a class="btn btn-ghost btn-sm" href="./index.html" data-an="cta_login">Anmelden</a>
+      <a class="btn btn-primary btn-sm" href="./index.html" data-an="cta_hero">Kostenlos testen</a>
     </div>
   </div>
 </header>
@@ -224,7 +224,7 @@ footer .logo{color:#fff}
       <h1 class="reveal d2">Aus einer Idee wird ein <em>fertiges Video.</em></h1>
       <p class="lead reveal d2">Schnittpult macht aus deiner Idee kurze, vertikale KI-Videos mit Skript, Sprecher und Untertiteln und veröffentlicht sie auf YouTube. Die Kosten siehst du vorher, nicht hinterher.</p>
       <div class="cta-row reveal d3">
-        <a class="btn btn-primary" href="./index.html">Kostenlos testen</a>
+        <a class="btn btn-primary" href="./index.html" data-an="cta_hero">Kostenlos testen</a>
         <a class="btn btn-ghost" href="#ablauf">So funktioniert's</a>
       </div>
       <p class="fine reveal d3">Zum Start: 20 Grok-Credits gratis. Keine Überraschungsrechnung.</p>
@@ -300,12 +300,12 @@ footer .logo{color:#fff}
     <h2>Geplante Preise.</h2>
     <p class="sec-lead">Drei Pläne, dazu Aufladungen bei Bedarf. Jederzeit kündbar.</p>
     <div class="plans">
-      <article class="plan"><h3>Starter</h3><p class="price">12 €<small> / Monat</small></p><ul><li>120 Credits</li><li>Kosten vorab sichtbar</li><li>Planen und YouTube-Upload</li></ul><a class="btn btn-ghost" href="./index.html">Kostenlos testen</a></article>
-      <article class="plan pop"><span class="badge">Empfohlen</span><h3>Creator</h3><p class="price">29 €<small> / Monat</small></p><ul><li>300 Credits</li><li>Kosten vorab sichtbar</li><li>Planen und YouTube-Upload</li></ul><a class="btn btn-primary" href="./index.html">Kostenlos testen</a></article>
-      <article class="plan"><h3>Pro</h3><p class="price">59 €<small> / Monat</small></p><ul><li>600 Credits</li><li>Kosten vorab sichtbar</li><li>Planen und YouTube-Upload</li></ul><a class="btn btn-ghost" href="./index.html">Kostenlos testen</a></article>
+      <article class="plan"><h3>Starter</h3><p class="price">12 €<small> / Monat</small></p><ul><li>120 Credits</li><li>Kosten vorab sichtbar</li><li>Planen und YouTube-Upload</li></ul><a class="btn btn-ghost" href="./index.html" data-an="cta_plan_starter">Kostenlos testen</a></article>
+      <article class="plan pop"><span class="badge">Empfohlen</span><h3>Creator</h3><p class="price">29 €<small> / Monat</small></p><ul><li>300 Credits</li><li>Kosten vorab sichtbar</li><li>Planen und YouTube-Upload</li></ul><a class="btn btn-primary" href="./index.html" data-an="cta_plan_creator">Kostenlos testen</a></article>
+      <article class="plan"><h3>Pro</h3><p class="price">59 €<small> / Monat</small></p><ul><li>600 Credits</li><li>Kosten vorab sichtbar</li><li>Planen und YouTube-Upload</li></ul><a class="btn btn-ghost" href="./index.html" data-an="cta_plan_pro">Kostenlos testen</a></article>
     </div>
     <div class="topup"><p><strong>Credits nachladen:</strong> 10 € für 100 Credits, wenn es mal knapp wird.</p></div>
-    <div class="trial"><p><strong>Kostenlos ausprobieren:</strong> 20 Grok-Credits zum Start, ohne Verpflichtung.</p><a class="btn btn-sm" style="background:#2a1100;color:#fff" href="./index.html">Jetzt testen</a></div>
+    <div class="trial"><p><strong>Kostenlos ausprobieren:</strong> 20 Grok-Credits zum Start, ohne Verpflichtung.</p><a class="btn btn-sm" style="background:#2a1100;color:#fff" href="./index.html" data-an="cta_trial">Jetzt testen</a></div>
     <p class="legal-note">Preise inkl. MwSt., Änderungen vorbehalten. Die Pläne sind geplant und noch nicht final.</p>
   </div>
 </section>
@@ -330,8 +330,8 @@ footer .logo{color:#fff}
       <h2>Deine erste Idee wartet.</h2>
       <p>Probier Schnittpult kostenlos aus und sieh, wie aus einem Satz ein Short wird.</p>
       <div class="cta-row">
-        <a class="btn btn-hot" href="./index.html">Kostenlos testen</a>
-        <a class="btn btn-ghost" href="./index.html">Anmelden</a>
+        <a class="btn btn-hot" href="./index.html" data-an="cta_hero">Kostenlos testen</a>
+        <a class="btn btn-ghost" href="./index.html" data-an="cta_login">Anmelden</a>
       </div>
     </div>
   </div>
@@ -347,16 +347,34 @@ footer .logo{color:#fff}
       </div>
       <div>
         <h4>Seite</h4>
-        <ul><li><a href="#funktionen">Funktionen</a></li><li><a href="#ablauf">So geht's</a></li><li><a href="#preise">Preise</a></li><li><a href="#faq">FAQ</a></li></ul>
+        <ul><li><a data-an="cta_footer" href="#funktionen">Funktionen</a></li><li><a data-an="cta_footer" href="#ablauf">So geht's</a></li><li><a data-an="cta_footer" href="#preise">Preise</a></li><li><a data-an="cta_footer" href="#faq">FAQ</a></li></ul>
       </div>
       <div>
         <h4>Rechtliches (Entwurf)</h4>
         <!-- Entwurfsseiten mit Platzhaltern, noindex. Nicht aus öffentlicher Navigation verlinken, bis die Texte geprüft sind. -->
-        <ul><li><a href="./impressum.html">Impressum</a></li><li><a href="./datenschutz.html">Datenschutz</a></li><li><a href="./agb.html">AGB</a></li><li><a href="./widerruf.html">Widerruf</a></li><li><a href="./kuendigen.html">Kündigen</a></li></ul>
+        <ul><li><a data-an="cta_footer" href="./impressum.html">Impressum</a></li><li><a data-an="cta_footer" href="./datenschutz.html">Datenschutz</a></li><li><a data-an="cta_footer" href="./agb.html">AGB</a></li><li><a data-an="cta_footer" href="./widerruf.html">Widerruf</a></li><li><a data-an="cta_footer" href="./kuendigen.html">Kündigen</a></li></ul>
       </div>
     </div>
     <p class="copy">© 2026 Schnittpult. Rechtstexte sind Entwürfe und noch nicht final. Preise inkl. MwSt., Änderungen vorbehalten.</p>
   </div>
 </footer>
+<script>
+/* Anonyme Reichweitenmessung ohne Cookies und ohne Speicher im Browser (siehe Datenschutzerklärung, Abschnitt 5a).
+   Gesendet wird nur: Ereignisname, Seitenname, Host der Herkunftsseite, Geräteklasse, Sprache. Keine Kennung, keine URL mit Parametern.
+   WORKER = Adresse des Workers (https://….workers.dev). Leer = es wird nichts gesendet. Do Not Track und Global Privacy Control werden beachtet. */
+(function(){
+  var WORKER='';
+  if(!WORKER||!navigator.sendBeacon||navigator.doNotTrack==='1'||window.doNotTrack==='1'||navigator.msDoNotTrack==='1'||navigator.globalPrivacyControl)return;
+  function send(e){
+    try{
+      var w=Math.min(screen.width||innerWidth,innerWidth||screen.width),h='';
+      try{h=document.referrer?new URL(document.referrer).hostname:''}catch(x){}
+      navigator.sendBeacon(WORKER.replace(/\/+$/,'')+'/analytics/collect',new Blob([JSON.stringify({e:e,p:location.pathname,r:h,d:w<600?'phone':w<1024?'tablet':'desktop',l:navigator.language||''})],{type:'text/plain'}));
+    }catch(x){}
+  }
+  send('view');
+  document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('[data-an]');if(a)send(a.getAttribute('data-an'))});
+})();
+</script>
 </body>
 </html>

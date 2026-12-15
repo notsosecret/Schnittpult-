@@ -49,6 +49,17 @@ Legende: **Du** = Inhaber:in, **Claude** = kann ich im Code umsetzen, **Extern**
 17. Alle Platzhalter in den Rechtstexten ersetzen, Entwurfshinweis und `noindex` entfernen, Links im Footer der App einbauen (Claude, nach Freigabe von 5). **Blockiert den öffentlichen Start.**
 18. Einladungsbasierter Start mit bis zu 100 Nutzern, Testzahlung in echt, Tageslimit und Kill-Switch testen.
 
+### Landingpage-Statistik (anonym, ohne Cookie-Banner)
+
+`landing.html` zählt Aufrufe und Klicks auf die wichtigsten Buttons über den eigenen Worker (`POST /analytics/collect`). Gespeichert werden nur Tageszähler in D1 (Tabelle `analytics_daily`, Migration 3, wird beim ersten Aufruf automatisch angelegt, auch im Test-Worker). Keine IP, kein User-Agent, keine Kennung, keine Cookies, kein localStorage, keine Skripte von Dritten.
+
+- [ ] **Worker-Adresse eintragen**: in `landing.html` ganz unten im Skript `var WORKER='';` auf `https://….workers.dev` setzen (öffentlich, kein Geheimnis). Solange das leer ist, sendet die Seite nichts.
+- [ ] Voraussetzung im Worker: `SUBSCRIPTIONS_ENABLED=1` und die D1-Datenbank (wie für Login). Ohne das antwortet der Endpunkt nur leer.
+- [ ] **Datenschutz**: Abschnitt 5a in `datenschutz.html` (Server-Protokolle und Reichweitenmessung, Art. 6 Abs. 1 lit. f DSGVO) mit der Rechtsprüfung (Punkt 5) abstimmen; Platzhalter für die Dauer der Server-Logs füllen. Verarbeitungsverzeichnis (Punkt 10) um die Reichweitenmessung ergänzen.
+- [ ] Prüfen, dass auf `landing.html` weiterhin keine Cookies, kein localStorage und keine fremden Hosts im Netzwerk-Tab auftauchen (nur der eigene Worker).
+- Lesen: App, Tab Übersicht, Karte „Landingpage-Statistik“ (nur für den Inhaber, erscheint erst, wenn es Daten gibt; 7, 30 oder 90 Tage). Rohdaten: `GET /admin/analytics` mit dem App-Passwort oder Admin-Anmeldung.
+- Grenzen: Es gibt keine „einzelnen Besucher“ (dafür wäre eine Kennung nötig). „Klicks pro Aufruf“ ist eine Näherung, ein Besucher kann mehrfach klicken. Eigene Besuche lassen sich ohne Cookie oder Speicher nicht herausfiltern; schalte in deinem Browser „Do Not Track“ oder „Global Privacy Control“ ein, dann wird nichts gezählt.
+
 ## Was blockiert was
 
 | Punkt | Blockiert |
