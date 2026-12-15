@@ -137,13 +137,25 @@ section h3.sub{margin:18px 0 8px;font-size:1rem}
 .vc img{flex:none;width:72px;height:54px;object-fit:cover;border-radius:10px;background:#0003}
 .vc .bd{min-width:0;flex:1}.vc a{color:var(--ink);font-weight:600;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vc .st{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:.85rem;color:var(--mut);font-variant-numeric:tabular-nums}.vc .st b{color:var(--ink);font-weight:600}.vc .st .on,.vc .st .on b{color:#d40000}:root[data-theme=dark] .vc .st .on,:root[data-theme=dark] .vc .st .on b{color:#ff6b6b}
+/* NAV 3.10 */
+header{top:env(safe-area-inset-top,0px)}
+#tabs{transform:translate(-50%,0);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#tabs.away,#tabs.kb{transform:translate(-50%,calc(100% + 28px));opacity:0;pointer-events:none}
+#tabs a{position:relative;justify-content:center;min-height:54px;transition:background .2s,color .2s,transform .12s}
+#tabs a:active{transform:scale(.92)}
+#tabs a:focus-visible{outline:3px solid #d40000;outline-offset:-3px}
+#tabs a[aria-current=page]{font-weight:700}
+#tabs a[aria-current=page]::after{content:"";position:absolute;top:2px;left:50%;width:18px;height:3px;margin-left:-9px;border-radius:3px;background:#d40000}
+:root[data-theme=dark] #tabs a[aria-current=page]::after{background:#ff6b6b}
+@media(max-height:480px){#tabs a{flex-direction:row;justify-content:center;gap:6px;min-height:40px;font-size:.75rem}#tabs a span{font-size:1.1rem}#tabs a[aria-current=page]::after{display:none}body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#tabs,#tabs a{transition:none}}
 </style>
 </head>
 <body>
 <button id="theme" type="button" hidden></button>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.9 · Stand 15.12.2026 09:52 (MEZ)</p>
+<p id="ver">Version 3.10 · Stand 15.12.2026 10:40 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
@@ -1729,6 +1741,28 @@ addEventListener('hashchange',nav);nav();
   let t;try{t=localStorage.getItem('theme')}catch(e){}
   set(t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
   b.onclick=()=>{const n=root.dataset.theme==='dark'?'light':'dark';set(n);dispatchEvent(new Event('resize'));try{localStorage.setItem('theme',n)}catch(e){}};
+})();
+</script>
+<script>
+(()=>{
+  const tabs=document.getElementById('tabs');if(!tabs)return;
+  // Re-tapping the active tab scrolls back to the top instead of doing nothing.
+  tabs.addEventListener('click',e=>{const a=e.target.closest('a');
+    if(a&&a.getAttribute('aria-current')==='page'&&location.hash===a.getAttribute('href')){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}});
+  // Hide on scroll down, show on scroll up, near the top or at the bottom.
+  let y=scrollY,tick=false;
+  const upd=()=>{tick=false;const n=scrollY,d=n-y;
+    const bottom=innerHeight+n>=document.documentElement.scrollHeight-80;
+    if(n<80||bottom||d<-6)tabs.classList.remove('away');else if(d>10)tabs.classList.add('away');
+    if(Math.abs(d)>6)y=n};
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
+  addEventListener('hashchange',()=>{tabs.classList.remove('away');y=scrollY});
+  // On touch devices hide the bar while a text field is focused, so it does not sit on the keyboard.
+  const typing=el=>el&&(el.tagName==='TEXTAREA'||el.tagName==='SELECT'||(el.tagName==='INPUT'&&!/^(checkbox|radio|range|color|button|submit|file)$/.test(el.type)));
+  if(matchMedia('(pointer:coarse)').matches){
+    addEventListener('focusin',e=>{if(typing(e.target))tabs.classList.add('kb')});
+    addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement))tabs.classList.remove('kb')},120));
+  }
 })();
 </script>
 </body>
