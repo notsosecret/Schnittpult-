@@ -155,7 +155,7 @@ header{top:env(safe-area-inset-top,0px)}
 <button id="theme" type="button" hidden></button>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.12 · Stand 15.12.2026 10:37 (MEZ)</p>
+<p id="ver">Version 3.13 · Stand 15.12.2026 10:39 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
@@ -396,8 +396,7 @@ Schreib es in die Kommentare</textarea>
 <label>Videolänge<select id="m_dur"><option value="10">10 Sekunden</option><option value="15">15 Sekunden</option><option value="30">30 Sekunden</option><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option></select></label></div>
 <label>YouTube-Kanal (Notiz)<input id="m_channel" placeholder="z. B. Bruno Shorts"></label>
 <label>Figur und Stil (für KI-Prompts)<textarea id="m_prompt" rows="4"></textarea></label>
-<label>Szenenideen (eine pro Zeile)<textarea id="m_ideas" rows="6"></textarea></label>
-<button type="button" id="m_claude" class="sec">🤖 20 Szenenideen von Claude</button>
+<textarea id="m_ideas" hidden></textarea>
 <label>Titelvorlage<input id="m_title" maxlength="100"></label>
 <label>Beschreibung<textarea id="m_desc" rows="3"></textarea></label>
 <label>Sprache<select id="m_lang"><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="it">🇮🇹 Italiano</option><option value="tr">🇹🇷 Türkçe</option></select></label>
@@ -1398,17 +1397,6 @@ function save(){
 M('add').onclick=()=>{sel=list.length;render();fill();M('lang').value=personaLang();langNote();M('kind').value='ki';M('fmt').value='9:16';M('dur').value='15';M('privacy').value='private';M('ai').checked=true;M('edit').scrollIntoView({behavior:'smooth'});M('name').focus()};
 function langNote(){const l=M('lang').value;M('langnote').textContent=['en','zh'].includes(l)?'KI-Videos bekommen einen Sprecher in dieser Sprache. Titel und Beschreibung schreibst du selbst in dieser Sprache.':'Der Video-Generator spricht nur Englisch und Chinesisch. In dieser Sprache entstehen Videos ohne Sprecher, nur mit Geräuschen und Musik. Titel, Beschreibung und die YouTube-Spracheinstellung nutzen die gewählte Sprache.'}
 M('lang').onchange=langNote;
-M('claude').onclick=async()=>{
-  if(!CL.ready())return say('Trage zuerst Worker-Adresse und Passwort ein.');
-  const p=read(), b=M('claude');b.disabled=true;b.textContent='🤖 Claude denkt nach …';say('Claude schreibt 20 Szenenideen …');
-  try{
-    const r=await askClaude('/ideas',{mode:'list',persona:{name:p.name,prompt:p.prompt,ideas:p.ideas,lang:p.lang},count:20,seconds:+p.dur||15,avoid:String(p.ideas||'').split('\n').slice(-10)});
-    const sc=r.scenes, old=M('ideas').value.trim();
-    M('ideas').value=(old?old+'\n':'')+sc.join('\n');
-    say(`Claude hat ${sc.length} Szenenideen hinzugefügt. Tippe auf „Speichern“, um sie zu behalten.`);
-  }catch(e){say(e.status===501?'Claude ist im Worker noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt).':'Claude nicht erreichbar: '+e.message)}
-  finally{b.disabled=false;b.textContent='🤖 20 Szenenideen von Claude'}
-};
 M('save').onclick=save;
 M('use').onclick=()=>{if(save()){setActive(sel);location.hash='#persona'}};
 M('del').onclick=()=>{
