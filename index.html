@@ -266,7 +266,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.42 · Stand 15.12.2026 14:26</p>
+<p id="ver">Version 3.43 · Stand 15.12.2026 14:26</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -894,7 +894,7 @@ const SUB={
   user(){if(SUB.me&&SUB.me.user)return SUB.me.user;try{return JSON.parse(SUB.ls('suser'))||null}catch(e){return null}},
   // Normale Nutzer: mit Sitzung angemeldet und keine Admins. Sie sehen Credits statt Dollar und keine Betreiber-Felder.
   normal(){return SUB.sess()&&!(SUB.user()&&SUB.user().role==='admin')},
-  TXT:{no_credits:'Dein Guthaben reicht dafür nicht. Lade unter „Abo“ Credits auf.',no_plan:'Du hast kein aktives Abo. Schließe unter „Abo“ ein Abo ab.',daily_cap:'Das Tageslimit für Credits ist erreicht. Morgen geht es weiter.',jobs_running:'Es laufen schon so viele Videos wie erlaubt. Warte, bis eines fertig ist.',kill_switch:'Die Videoerstellung ist gerade für alle pausiert, weil das Tageslimit des Dienstes erreicht ist. Bitte versuche es später noch einmal.'},
+  TXT:{subscription_required:'Du hast kein aktives Abo. Schließe unter „Abo“ ein Abo ab.',subscription_expired:'Dein Abo ist abgelaufen. Erneuere es unter „Abo“, dann geht es weiter.',account_blocked:'Dein Konto ist gesperrt. Bitte wende dich an den Support.',no_credits:'Dein Guthaben reicht dafür nicht. Lade unter „Abo“ Credits auf.',no_plan:'Du hast kein aktives Abo. Schließe unter „Abo“ ein Abo ab.',daily_cap:'Das Tageslimit für Credits ist erreicht. Morgen geht es weiter.',jobs_running:'Es laufen schon so viele Videos wie erlaubt. Warte, bis eines fertig ist.',kill_switch:'Die Videoerstellung ist gerade für alle pausiert, weil das Tageslimit des Dienstes erreicht ist. Bitte versuche es später noch einmal.'},
   errText(status,code,m){
     if(!SUB.sess())return m;
     if(SUB.TXT[code])return SUB.TXT[code];
@@ -904,7 +904,7 @@ const SUB={
   },
   // Paywall: normale Nutzer ohne aktiven Tarif (plan 'none') kommen nur auf die Abo-Seite.
   paywalled(){const u=SUB.user();return SUB.normal()&&!!u&&(u.plan||'none')==='none'},
-  wall(){const u=SUB.user();if(!u)return;u.plan='none';if(SUB.me&&SUB.me.user)SUB.me.user.plan='none';SUB.ls('suser',JSON.stringify(u));dispatchEvent(new Event('subwall'))},
+  wall(why){SUB.why=why||'';const u=SUB.user();if(!u)return;u.plan='none';if(SUB.me&&SUB.me.user)SUB.me.user.plan='none';SUB.ls('suser',JSON.stringify(u));dispatchEvent(new Event('subwall'))},
   money(err){return SUB.sess()&&(err.status===402||!!SUB.TXT[err.code])},
   expired(){SUB.ls('stok',null);SUB.ls('sexp',null);SUB.ls('suser',null);dispatchEvent(new Event('subexpired'))}
 };
@@ -916,9 +916,9 @@ const CL={on:false,err:'',busy:false,
   async req(path,opt={}){
     if(!CL.ready())throw Error('Worker-Adresse und Passwort fehlen');
     const r=await fetch(CL.base()+path,{...opt,headers:{...CL.hdr(),...(opt.headers||{})}});
-    if(!r.ok){let m='Fehler '+r.status,code='';try{const j=await r.json();m=j.error||m;code=j.code||''}catch(e){}
+    if(!r.ok){let m='Fehler '+r.status,code='';try{const j=await r.json();m=j.error||m;code=j.code||j.reason||''}catch(e){}
       if(r.status===401&&SUB.sess())SUB.expired();
-      if(r.status===402&&SUB.sess()&&(code==='subscription_required'||code==='no_plan'||(!code&&/abo/i.test(m))))SUB.wall();
+      if(r.status===402&&SUB.sess()&&(code==='subscription_required'||code==='subscription_expired'||code==='no_plan'||(!code&&/abo/i.test(m))))SUB.wall(code);
       const err=Error(SUB.errText(r.status,code,m));err.status=r.status;err.code=code;if(SUB.money(err))dispatchEvent(new CustomEvent('submoney',{detail:err}));throw err}
     return r;
   }
@@ -2757,7 +2757,7 @@ const lgMsg=t=>{$('lg_msg').textContent=t||''};
 function ui(redo){
   const on=SUB.isOn(), sess=SUB.sess(), normal=SUB.normal();
   document.body.classList.toggle('normal',normal);
-  const wall=SUB.paywalled();document.body.classList.toggle('paywall',wall);$('ab_wall').hidden=!wall;
+  const wall=SUB.paywalled();document.body.classList.toggle('paywall',wall);$('ab_wall').hidden=!wall;if(wall)$('ab_wall').querySelector('p').textContent=SUB.why==='subscription_expired'?'Dein Abo ist abgelaufen. Erneuere es mit einem der Tarife unten. Danach schaltet sich die App wieder frei, ohne dass du etwas neu laden musst.':'Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif. Danach schaltet sich die App frei, ohne dass du etwas neu laden musst.';
   if(wall&&location.hash!=='#abo'){location.hash='#abo';if(!document.hidden)say('Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif.')}
   $('legal').hidden=!on; if(on)$('legal').innerHTML=legalHTML();
   $('lg_legal').innerHTML=on?legalHTML():'';$('ab_legal').innerHTML=on?legalHTML():'';
@@ -2920,7 +2920,7 @@ SUB.quoteDialog=async function(preview){
   }
 };
 // Fehler mit Geld oder Limit: Hinweis oben mit Link zum Aufladen
-addEventListener('submoney',ev=>{const e=ev.detail,h=$('subhint'),link=e.code==='no_credits'||e.code==='no_plan'||(!e.code&&e.status===402);h.innerHTML=esc(e.message)+(link?' <a href="#abo">Zu Abo und Guthaben →</a>':'');h.hidden=false});
+addEventListener('submoney',ev=>{const e=ev.detail,h=$('subhint'),link=e.code==='no_credits'||e.code==='no_plan'||e.code==='subscription_required'||e.code==='subscription_expired'||(!e.code&&e.status===402);h.innerHTML=esc(e.message)+(link?' <a href="#abo">Zu Abo und Guthaben →</a>':'');h.hidden=false});
 // Guthaben aktuell halten
 ['cloudsynced','histchanged'].forEach(ev=>addEventListener(ev,()=>{if(SUB.sess()&&Date.now()-lastMe>5000)refreshMe()}));
 setInterval(()=>{if(!document.hidden&&SUB.sess())refreshMe()},180000);
