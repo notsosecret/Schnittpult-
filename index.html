@@ -226,6 +226,25 @@ header{top:env(safe-area-inset-top,0px)}
 @media(min-width:1180px){#tb_tog{display:none}#tb_list{display:flex;margin-right:12px}#themebar.open #tb_list{animation:none}}
 @media(prefers-reduced-motion:reduce){#themebar.open #tb_list{animation:none}#tb_list button{transition:none}}
 @media print{#themebar{display:none}}
+
+/* Abo-Modus (nur sichtbar, wenn der Worker ihn meldet) */
+#subbtn{float:right;margin:8px 8px 8px 0;padding:0 12px;height:47px;display:flex;align-items:center;border-radius:16px;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--ink);background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);font-variant-numeric:tabular-nums}
+#subbtn[hidden],#loginscr[hidden],#legal[hidden]{display:none!important}
+#subbtn[aria-current=page]{outline:2px solid var(--acc-ink)}
+body.normal [data-own],body.normal #d_bal,body.normal #set_bal,body.normal #set_usage,body.normal #set_usage_reset,body.normal #grok_setup,body.normal #grok_box,body.normal label:has(#set_costask){display:none!important}
+#loginscr{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;background:var(--bg)}
+.lgbox{width:min(420px,100%);padding:22px;border-radius:26px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.lgbox h2{font-size:1.6rem}.gbtn{display:flex;justify-content:center;min-height:44px;margin:16px 0 6px}
+.lgbox details{margin-top:14px;border-top:1px solid var(--glass-line);padding-top:10px}.lgbox summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.legal{font-size:.82rem;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}.legal a{color:var(--acc-ink);white-space:nowrap}
+footer.legal{margin:18px 0 70px}
+.acct{display:flex;gap:12px;align-items:center;margin-bottom:10px}.acct img{width:44px;height:44px;border-radius:50%}
+.plans{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.plan{padding:12px;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}.plan.on{outline:2px solid var(--acc-ink)}
+.plan h3{margin:0;font-size:1.05rem}.plan b{display:block;font-size:1.25rem;color:var(--ink)}.plan p{margin:4px 0 0;font-size:.85rem}.plan button{margin-top:10px}
+#ab .tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ab .tbl td.pos{color:var(--ok-ink)}
+#cost_note2.cr{color:var(--ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -238,10 +257,12 @@ header{top:env(safe-area-inset-top,0px)}
 </div>
 </aside>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
+<a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.40 · Stand 15.12.2026 14:11</p>
+<p id="ver">Version 3.41 · Stand 15.12.2026 14:16</p>
 <p id="uptime" hidden></p>
+<p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
 <main>
@@ -349,7 +370,8 @@ Schreib es in die Kommentare</textarea>
 <p class="mut">Geplante Videos werden privat hochgeladen und von YouTube zur gewählten Zeit automatisch veröffentlicht.</p>
 </div>
 <label id="privwrap">Sichtbarkeit<select id="privacy"><option value="private">Privat</option><option value="unlisted">Nicht gelistet</option><option value="public">Öffentlich</option></select></label>
-<label><input type="checkbox" id="ai"> Enthält realistisch wirkende KI-Inhalte</label><br>
+<label><input type="checkbox" id="ai"> Enthält realistisch wirkende KI-Inhalte</label>
+<p class="mut" id="ai_note" hidden>Wird als „veränderte oder synthetische Inhalte“ bei YouTube gekennzeichnet (Feld containsSyntheticMedia) und ist voreingestellt. Du bleibst für die richtige Angabe verantwortlich.</p><br>
 <label><input type="checkbox" id="kids"> Speziell für Kinder</label>
 <button id="upload">Video hochladen</button>
 <div class="pb"><progress id="prog" value="0" max="1"></progress><b aria-hidden="true">0 %</b><b aria-hidden="true">0 %</b></div>
@@ -460,6 +482,29 @@ Schreib es in die Kommentare</textarea>
 </section>
 </div>
 
+<div id="ab" hidden>
+<h2 class="vtitle">💳 Abo und Guthaben</h2>
+<section id="ab_acct"><div class="acct"><img id="ab_pic" alt="" hidden><div><b id="ab_name">–</b><br><span class="mut" id="ab_mail"></span></div></div>
+<div class="dk"><div><span class="mut">Tarif</span><b id="ab_plan">–</b></div><div><span class="mut">Credits übrig</span><b id="ab_cred">–</b></div></div>
+<p class="mut" id="ab_trial" hidden></p><p class="mut" id="ab_period" hidden></p><p class="mut" id="ab_cap" hidden></p>
+<div class="btnrow"><button type="button" id="ab_portal" class="sec">⚙️ Abo verwalten</button><button type="button" id="ab_out" class="sec">Abmelden</button></div>
+<p class="mut" id="ab_msg" role="status"></p></section>
+<section><h2>Tarif wählen</h2>
+<p class="mut">Preise inklusive Mehrwertsteuer. Ein Credit entspricht einer Sekunde Grok Lite. Eine Sekunde Kling kostet 5 Credits.</p>
+<div id="ab_plans" class="plans"></div></section>
+<section><h2>Letzte Credit-Buchungen</h2><div class="tbl"><table id="ab_ledger"></table></div><p class="mut" id="ab_lednote"></p></section>
+<p class="mut legal" id="ab_legal"></p>
+</div>
+<div id="loginscr" hidden role="dialog" aria-modal="true" aria-labelledby="lg_h"><div class="lgbox">
+<h2 id="lg_h">🎬 Schnittpult</h2>
+<p>Erstelle KI-Videos und lade sie auf YouTube hoch. Melde dich mit deinem Google-Konto an.</p>
+<div id="gbtn" class="gbtn"></div>
+<p class="mut" id="lg_msg" role="status"></p>
+<details id="lg_own"><summary>Inhaber / Admin</summary>
+<label>Worker-Adresse<input id="lg_url" type="url" placeholder="https://….workers.dev"></label>
+<label>App-Passwort<input id="lg_pw" type="password" autocomplete="current-password"></label>
+<button type="button" id="lg_ok" class="sec">Als Inhaber anmelden</button></details>
+<p class="mut legal" id="lg_legal"></p></div></div>
 <nav id="tabs" aria-label="Hauptnavigation">
 <a href="#start" data-tab="start"><span aria-hidden="true">🏠</span>Start</a>
 <a href="#ki" data-tab="erstellen"><span aria-hidden="true">🎬</span>Erstellen</a>
@@ -473,15 +518,16 @@ Schreib es in die Kommentare</textarea>
 <h2 class="vtitle">⚙️ Einstellungen</h2>
 <section id="sec-yt">
 <h2>YouTube</h2>
-<label>Google OAuth Client-ID<input id="cid" placeholder="….apps.googleusercontent.com"></label>
+<label data-own>Google OAuth Client-ID<input id="cid" placeholder="….apps.googleusercontent.com"></label>
 <p class="mut">Anmelden und abmelden kannst du über das YouTube-Symbol oben (grün = verbunden).</p>
+<p class="mut" id="own_yt" hidden>Dein YouTube-Kanal wird über die Anmeldung dieser App verbunden. Keine Client-ID nötig.</p>
 </section>
 <section id="sec-worker">
 <h2>Video-Generator und Cloud</h2>
-<p class="mut">Adresse deines Workers und das Passwort, das du dort hinterlegt hast. Beides wird nur in diesem Browser gespeichert.</p>
-<label>Worker-Adresse<input id="wurl" type="url" placeholder="https://….workers.dev"></label>
-<label>App-Passwort<input id="wpw" type="password" autocomplete="current-password"></label>
-<button type="button" id="wsave">Speichern und Cloud prüfen</button>
+<p class="mut" data-own>Adresse deines Workers und das Passwort, das du dort hinterlegt hast. Beides wird nur in diesem Browser gespeichert.</p>
+<label data-own>Worker-Adresse<input id="wurl" type="url" placeholder="https://….workers.dev"></label>
+<label data-own>App-Passwort<input id="wpw" type="password" autocomplete="current-password"></label>
+<button type="button" id="wsave" data-own>Speichern und Cloud prüfen</button>
 <div class="store" data-store style="margin-top:14px">
 <div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
 <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i><b aria-hidden="true" data-store-pct></b><b aria-hidden="true" data-store-pct></b></div>
@@ -578,10 +624,11 @@ Schreib es in die Kommentare</textarea>
 <h3 id="cost_h">💰 Kosten für dieses Video</h3>
 <table id="cost_tbl"></table>
 <p class="note" id="cost_note"></p>
-<p class="note">Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.</p>
+<p class="note" id="cost_note2">Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.</p>
 <div class="row"><button type="button" class="sec" id="cost_no">Abbrechen</button><button type="button" id="cost_ok">Video erstellen</button></div>
 </dialog>
 
+<footer id="legal" class="legal mut" hidden></footer>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 
@@ -828,14 +875,40 @@ const vdb=new Promise((ok,no)=>{try{const q=indexedDB.open('schnittpult',1);q.on
 function idb(mode,fn){return vdb.then(db=>new Promise((ok,no)=>{const t=db.transaction('videos',mode),r=fn(t.objectStore('videos'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}))}
 const putVideo=(id,b)=>idb('readwrite',s=>{s.put(b,id)}), getVideo=id=>idb('readonly',s=>s.get(id)), delVideo=id=>idb('readwrite',s=>{s.delete(id)});
 // ---------- Cloud-Sync über den Worker (R2) ----------
+// ---------- Abo-Modus: Anmeldung per Google, Guthaben in Credits (nur aktiv, wenn der Worker ihn meldet) ----------
+// Öffentliche App-Konfiguration (keine Geheimnisse). Leer = alles wie bisher, nur mit Worker-Adresse und Passwort aus den Einstellungen.
+const APP_CFG={workerUrl:'',ytClientId:''};
+const SUB={
+  on:false,cfg:null,me:null,credits:null,
+  ls(k,v){try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}return null},
+  tok(){const t=SUB.ls('stok'),e=+SUB.ls('sexp')||0;return t&&(!e||e>Date.now())?t:''},
+  sess(){return !!SUB.tok()},
+  isOn(){return SUB.on||SUB.sess()},
+  user(){if(SUB.me&&SUB.me.user)return SUB.me.user;try{return JSON.parse(SUB.ls('suser'))||null}catch(e){return null}},
+  // Normale Nutzer: mit Sitzung angemeldet und keine Admins. Sie sehen Credits statt Dollar und keine Betreiber-Felder.
+  normal(){return SUB.sess()&&!(SUB.user()&&SUB.user().role==='admin')},
+  TXT:{no_credits:'Dein Guthaben reicht dafür nicht. Lade unter „Abo“ Credits auf.',no_plan:'Du hast kein aktives Abo. Schließe unter „Abo“ ein Abo ab.',daily_cap:'Das Tageslimit für Credits ist erreicht. Morgen geht es weiter.',jobs_running:'Es laufen schon so viele Videos wie erlaubt. Warte, bis eines fertig ist.',kill_switch:'Die Videoerstellung ist gerade für alle pausiert, weil das Tageslimit des Dienstes erreicht ist. Bitte versuche es später noch einmal.'},
+  errText(status,code,m){
+    if(!SUB.sess())return m;
+    if(SUB.TXT[code])return SUB.TXT[code];
+    if(status===402)return /abo/i.test(m)?SUB.TXT.no_plan:SUB.TXT.no_credits;
+    if(status===429)return 'Zu viele Anfragen in kurzer Zeit. Warte einen Moment und versuche es erneut.';
+    return m;
+  },
+  money(err){return SUB.sess()&&(err.status===402||!!SUB.TXT[err.code])},
+  expired(){SUB.ls('stok',null);SUB.ls('sexp',null);SUB.ls('suser',null);dispatchEvent(new Event('subexpired'))}
+};
 const CL={on:false,err:'',busy:false,
-  base(){try{return (localStorage.getItem('wurl')||'').trim().replace(/\/+$/,'')}catch(e){return ''}},
+  base(){try{return (localStorage.getItem('wurl')||'').trim().replace(/\/+$/,'')||APP_CFG.workerUrl}catch(e){return APP_CFG.workerUrl}},
   pw(){try{return localStorage.getItem('wpw')||''}catch(e){return ''}},
-  ready(){return !!(CL.base()&&CL.pw())},
+  ready(){return !!(CL.base()&&(SUB.sess()||CL.pw()))},
+  hdr(){const t=SUB.tok();return t?{Authorization:'Bearer '+t}:{'X-Password':CL.pw()}},
   async req(path,opt={}){
     if(!CL.ready())throw Error('Worker-Adresse und Passwort fehlen');
-    const r=await fetch(CL.base()+path,{...opt,headers:{'X-Password':CL.pw(),...(opt.headers||{})}});
-    if(!r.ok){let m='Fehler '+r.status;try{m=(await r.json()).error||m}catch(e){}const err=Error(m);err.status=r.status;throw err}
+    const r=await fetch(CL.base()+path,{...opt,headers:{...CL.hdr(),...(opt.headers||{})}});
+    if(!r.ok){let m='Fehler '+r.status,code='';try{const j=await r.json();m=j.error||m;code=j.code||''}catch(e){}
+      if(r.status===401&&SUB.sess())SUB.expired();
+      const err=Error(SUB.errText(r.status,code,m));err.status=r.status;err.code=code;if(SUB.money(err))dispatchEvent(new CustomEvent('submoney',{detail:err}));throw err}
     return r;
   }
 };
@@ -961,7 +1034,7 @@ function ytWas(){try{return localStorage.getItem('ytWas')==='1'}catch(e){return 
 // true, wenn ein gültiges Token da ist. Sonst: war schon verbunden → still erneuern und danach cont() ausführen.
 function ytOk(cont){
   checkTok();if(token)return true;
-  if(ytWas()&&$('cid').value.trim()){if(window.google){say('Anmeldung wird erneuert …');login(cont,true)}else say('Google-Skript noch nicht geladen. Versuche es gleich noch einmal.')}
+  if(ytWas()&&(SUB.normal()?APP_CFG.ytClientId:$('cid').value.trim())){if(window.google){say('Anmeldung wird erneuert …');login(cont,true)}else say('Google-Skript noch nicht geladen. Versuche es gleich noch einmal.')}
   else sayConn(false,'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.');
   return false;
 }
@@ -989,10 +1062,11 @@ function logout(){
   say('Abgemeldet. Tippe auf das YouTube-Symbol, um dich wieder anzumelden.');
 }
 function login(cont,quiet){
-  const id=$('cid').value.trim();
+  const id=SUB.normal()?APP_CFG.ytClientId:$('cid').value.trim();
+  if(!id&&SUB.normal())return say('Die YouTube-Verbindung ist in dieser App noch nicht eingerichtet.');
   if(!id){location.hash='#einstellungen';$('cid').focus();return say('Trage zuerst deine Google OAuth Client-ID ein.')}
   if(!window.google) return say('Google-Skript noch nicht geladen. Versuche es gleich noch einmal.');
-  try{localStorage.setItem('cid',id)}catch(e){}
+  if(!SUB.normal())try{localStorage.setItem('cid',id)}catch(e){}
   google.accounts.oauth2.initTokenClient({
     client_id:id,
     scope:['youtube.upload','youtube.readonly','yt-analytics.readonly'].map(s=>'https://www.googleapis.com/auth/'+s).join(' '),
@@ -1111,7 +1185,7 @@ $('pick').onchange=()=>{setActive(+$('pick').value);show(+$('pick').value)};
 $('pcopy').onclick=()=>navigator.clipboard.writeText(cur().prompt).then(()=>say('Prompt kopiert.'),()=>say('Kopieren nicht möglich.'));
 $('papply').onclick=()=>{
   const x=cur();
-  $('title').value=x.title;$('desc').value=x.desc;$('ai').checked=x.ai;$('kids').checked=x.kids;
+  $('title').value=x.title;$('desc').value=x.desc;$('ai').checked=x.ai||SUB.normal();$('kids').checked=x.kids;
   if(x.privacy)$('privacy').value=x.privacy;
   if(LENS.includes(String(x.dur)))$('dur').value=String(x.dur);
   updateCost();
@@ -1123,6 +1197,13 @@ renderStorage();setTimeout(()=>syncCloud(true),300);
 
 const keep=(k,v)=>{try{v===undefined?0:v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return ''}};
 $('wurl').value=keep('wurl');$('wpw').value=keep('wpw');
+// Prüft die Zugangsdaten für den Worker. Sitzung: nichts zu tippen. Sonst wie bisher: Felder lesen und speichern.
+function wCreds(){
+  if(SUB.sess())return CL.ready();
+  const url=$('wurl').value.trim();
+  if(!url||!$('wpw').value)return false;
+  keep('wurl',url);keep('wpw',$('wpw').value);return true;
+}
 // ---------- 🎲 Random scene ideas: coherent mini-stories per persona style ----------
 const RND={
  pick:a=>a[Math.floor(Math.random()*a.length)],
@@ -1225,7 +1306,7 @@ const GEN_LABEL='Fertiges Video erzeugen (kostet Geld)';
 function sceneList(){return $('scene').value.split('\n').map(t=>t.trim()).filter(Boolean)}
 function updateCost(){
   const t=+$('dur').value;
-  $('cost').textContent=`${t} Sekunden in ${Math.ceil(t/15)} Teil(en)${vModel()==='grok'?' mit '+GROK_NAME:''}. Geschätzte Kosten: ca. ${usd(t*VID_SEC())} $, Fehlversuche nicht eingerechnet.`;
+  $('cost').textContent=`${t} Sekunden in ${Math.ceil(t/15)} Teil(en)${vModel()==='grok'?' mit '+GROK_NAME:''}. `+(SUB.normal()?`Ungefähr ${t*(vModel()==='grok'?1:5)} Credits, der genaue Preis kommt vor dem Start.`:`Geschätzte Kosten: ca. ${usd(t*VID_SEC())} $, Fehlversuche nicht eingerechnet.`);
 }
 // Splits scenes into parts of at most 15 s; each shot gets at least 3 s.
 function plan(scenes,total){
@@ -1269,9 +1350,7 @@ function rankScenes(cands,x,n,avoid){
 }
 $('claudebtn').onclick=async()=>{
   {const q=topicReq($('scene').value);if(q)return explainTopic(q)}
-  const url=$('wurl').value.trim();
-  if(!url||!$('wpw').value)return say('Worker-Adresse und Passwort ausfüllen.');
-  keep('wurl',url);keep('wpw',$('wpw').value);
+  if(!wCreds())return say('Worker-Adresse und Passwort ausfüllen.');
   const x=cur(), n=sceneCount(+$('dur').value), b=$('claudebtn');
   $('refineundo').hidden=true;$('refinemsg').hidden=true;
   b.disabled=true;b.textContent='🤖 Claude denkt nach …';say('Claude schreibt neue Szenen …');
@@ -1296,11 +1375,9 @@ function refineMsg(t){const m=$('refinemsg');m.textContent=t||'';m.hidden=!t;if(
 function cutText(t,max){t=String(t).replace(/\s+/g,' ').trim();if(t.length<=max)return t;const c=t.slice(0,max),e=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));return e>max/2?c.slice(0,e+1):c.replace(/\s+\S*$/,'').replace(/[,;:\s]+$/,'')}
 $('refinebtn').onclick=async()=>{
   {const q=topicReq($('scene').value);if(q)return explainTopic(q)}
-  const url=$('wurl').value.trim();
-  if(!url||!$('wpw').value)return refineMsg('Worker-Adresse und Passwort ausfüllen (Einstellungen).');
+  if(!wCreds())return refineMsg('Worker-Adresse und Passwort ausfüllen (Einstellungen).');
   const before=$('scene').value, sc=sceneList();
   if(!sc.length)return refineMsg('Schreib zuerst eine Idee oder Szenen in das Feld darüber.');
-  keep('wurl',url);keep('wpw',$('wpw').value);
   const x=cur(), b=$('refinebtn'), one=sc.length===1;
   b.disabled=true;$('claudebtn').disabled=true;b.textContent='🤖 Claude denkt nach …';
   refineMsg(one?'Claude verfeinert die Idee …':`Claude verfeinert ${sc.length} Szenen …`);
@@ -1344,9 +1421,8 @@ function explainCount(sec){return {10:2,15:3,30:5,45:7,60:9}[sec]||sceneCount(se
 const topicKey=(x,sc)=>(x&&x.name)+'\n'+sc.join('\n');
 function topicNarr(x,sc){try{const d=JSON.parse(sessionStorage.getItem('topicNarr'));return d&&d.key===topicKey(x,sc)&&Array.isArray(d.lines)&&d.lines.length?d.lines:null}catch(e){return null}}
 async function explainTopic(q){
-  const url=$('wurl').value.trim(), en=UI==='en', L=(de,e)=>en?e:de;
-  if(!url||!$('wpw').value)return refineMsg('Worker-Adresse und Passwort ausfüllen (Einstellungen).');
-  keep('wurl',url);keep('wpw',$('wpw').value);
+  const en=UI==='en', L=(de,e)=>en?e:de;
+  if(!wCreds())return refineMsg('Worker-Adresse und Passwort ausfüllen (Einstellungen).');
   const before=$('scene').value, x=cur(), vo=voOn(x), b1=$('claudebtn'), b2=$('refinebtn'), lab=b1.textContent;
   if(q.sec!==+$('dur').value){$('dur').value=String(q.sec);updateCost()}
   const n=explainCount(q.sec);
@@ -1392,7 +1468,7 @@ function renderPv(){
   const full=pvPick.size>=PV_MAX;
   $('pvscenes').innerHTML=sc.length?sc.map((t,i)=>`<label><input type="checkbox" data-i="${i}"${pvPick.has(t)?' checked':''}${full&&!pvPick.has(t)?' disabled':''}> <span>${i+1}. ${pvEsc(t)}</span></label>`).join(''):'';
   const n=pvPick.size, s=n*PV_SEC;
-  $('pvcost').textContent=n?`${n} Szene(n) × 3 s = ${s} s. Geschätzte Kosten: ca. ${usd(s*VID_SEC())} $`+(vModel()==='grok'?' · '+GROK_NAME:'')+(full?' · höchstens 5 Szenen':''):'Trage zuerst Szenen ein.';
+  $('pvcost').textContent=n?`${n} Szene(n) × 3 s = ${s} s. `+(SUB.normal()?`Ungefähr ${s*(vModel()==='grok'?1:5)} Credits`:`Geschätzte Kosten: ca. ${usd(s*VID_SEC())} $`)+(vModel()==='grok'?' · '+GROK_NAME:'')+(full?' · höchstens 5 Szenen':''):'Trage zuerst Szenen ein.';
   $('pvgen').disabled=!n||genBusy;
 }
 $('pvscenes').onchange=e=>{const c=e.target.closest('input[data-i]');if(!c)return;const t=sceneList()[+c.dataset.i];if(c.checked)pvPick.add(t);else pvPick.delete(t);renderPv()};
@@ -1514,7 +1590,7 @@ function useForUpload(r,f){
   const x=personas.find(p=>p.name===r.persona)||cur();
   $('title').value=(r.preview?x.title:r.title)||x.title||$('title').value;
   if(r.preview||!$('desc').value)$('desc').value=x.desc||'';
-  if(x.privacy)$('privacy').value=x.privacy;$('kids').checked=!!x.kids;$('ai').checked=r.kind==='ki'||!!r.preview;
+  if(x.privacy)$('privacy').value=x.privacy;$('kids').checked=!!x.kids;$('ai').checked=r.kind==='ki'||!!r.preview||SUB.normal();
   location.hash='#hochladen';
   say(r.preview?'Vorschau ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.':'Video ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.');
 }
@@ -1559,7 +1635,7 @@ function estimateCost(preview){
 }
 // Checks what runGen would refuse, so the cost screen only shows for a video that can start.
 function genReady(preview){
-  if(!$('wurl').value.trim()||!$('wpw').value){location.hash='#einstellungen';say('Trage zuerst Worker-Adresse und Passwort ein.');return false}
+  if(!wCreds()){location.hash=SUB.isOn()?'#abo':'#einstellungen';say(SUB.isOn()?'Melde dich zuerst an.':'Trage zuerst Worker-Adresse und Passwort ein.');return false}
   if(preview&&!pvChosen().length){say('Wähle mindestens eine Szene für die Vorschau.');return false}
   if(!preview){try{plan(sceneList(),+$('dur').value)}catch(e){say('Fehler: '+e.message);return false}}
   return true;
@@ -1568,6 +1644,7 @@ let costGo=null;
 function startGen(preview){
   if(genBusy)return;
   if(topicReq($('scene').value))return refineMsg(UI==='en'?'This looks like a topic, not scenes. Tap “🤖 New scenes from Claude” first: Claude writes the explainer script from it.':'Das sieht nach einem Thema aus, nicht nach Szenen. Tippe zuerst auf „🤖 Neue Szenen von Claude“: Claude schreibt daraus das Erklärskript.');
+  if(SUB.normal()&&typeof HTMLDialogElement!=='undefined'&&$('costdlg').showModal){if(!genReady(preview))return;return SUB.quoteDialog(preview)}
   if(!costAsk()||typeof HTMLDialogElement==='undefined'||!$('costdlg').showModal)return runGen(preview);
   if(!genReady(preview))return;
   const en=UI==='en', {rows,note,total}=estimateCost(preview), cell=v=>v?(v<0.01?(en?'about ':'ca. '):'')+(en?'$'+usd(v):usd(v)+' $'):(en?'free':'kostenlos');
@@ -1580,14 +1657,12 @@ function startGen(preview){
 // Starts inside the tap on "Video erstellen", so the sound for the narrator can still be unlocked on iPhone.
 $('cost_ok').onclick=()=>{const p=costGo;$('costdlg').close();if(p!==null&&!genBusy)runGen(p)};
 $('cost_no').onclick=()=>$('costdlg').close();
-$('costdlg').addEventListener('close',()=>{costGo=null});
+$('costdlg').addEventListener('close',()=>{costGo=null;SUB.quoteReset()});
 $('gen').onclick=()=>startGen(false);
 $('pvgen').onclick=()=>startGen(true);
 async function runGen(preview){
-  const url=$('wurl').value.trim();
-  if(!url||!$('wpw').value){location.hash='#einstellungen';return say('Trage zuerst Worker-Adresse und Passwort ein.')}
+  if(!wCreds()){location.hash=SUB.isOn()?'#abo':'#einstellungen';return say(SUB.isOn()?'Melde dich zuerst an.':'Trage zuerst Worker-Adresse und Passwort ein.')}
   if(preview&&!pvChosen().length) return say('Wähle mindestens eine Szene für die Vorschau.');
-  keep('wurl',url);keep('wpw',$('wpw').value);
   unlockJoin().catch(()=>{});
   // Automatic narrator: unlock the sound now, during the tap, so it can still play when the video is ready.
   const x0=cur(), autoVo=!preview&&voOn(x0)&&x0.vo==='auto';
@@ -2468,15 +2543,15 @@ addEventListener('hashchange',route);route();
 </script>
 <script>
 (()=>{
-const ALIAS={'#einstellungen':'einstellungen','':'start','#':'start','#start':'start','#uebersicht':'start','#erstellen':'ki','#persona':'ki','#ki':'ki','#text':'text','#hochladen':'hochladen','#hoch':'hochladen','#kanal':'einstellungen','#videos':'videos','#statistik':'statistik','#personas':'personas'};
-const TAB={start:'start',einstellungen:'einstellungen',ki:'erstellen',text:'erstellen',hochladen:'hochladen',videos:'videos',statistik:'statistik',personas:'personas'};
+const ALIAS={'#einstellungen':'einstellungen','':'start','#':'start','#start':'start','#uebersicht':'start','#erstellen':'ki','#persona':'ki','#ki':'ki','#text':'text','#hochladen':'hochladen','#hoch':'hochladen','#kanal':'einstellungen','#videos':'videos','#statistik':'statistik','#personas':'personas','#abo':'abo'};
+const TAB={start:'start',einstellungen:'einstellungen',ki:'erstellen',text:'erstellen',hochladen:'hochladen',videos:'videos',statistik:'statistik',personas:'personas',abo:'abo'};
 const SECT={ki:['sec-persona','sec-ki'],text:['sec-persona','sec-text'],hochladen:['sec-fin','sec-hoch']};
-const TITLE={start:'Übersicht',einstellungen:'Einstellungen',erstellen:'Erstellen',hochladen:'Hochladen',videos:'Meine Videos',statistik:'Statistik',personas:'Personas'};
+const TITLE={start:'Übersicht',einstellungen:'Einstellungen',erstellen:'Erstellen',hochladen:'Hochladen',videos:'Meine Videos',statistik:'Statistik',personas:'Personas',abo:'Abo und Guthaben'};
 let last='';
 function nav(){
-  const v=ALIAS[location.hash]??'start', tab=TAB[v], inMain=!!SECT[v];
+  let v=ALIAS[location.hash]??'start';if(v==='abo'&&!SUB.isOn())v='start';const tab=TAB[v], inMain=!!SECT[v];
   document.querySelector('main').hidden=!inMain;
-  $('dv').hidden=v!=='start';$('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';$('st').hidden=v!=='einstellungen';
+  $('dv').hidden=v!=='start';$('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';$('st').hidden=v!=='einstellungen';$('ab').hidden=v!=='abo'||!SUB.isOn();
   if(v==='einstellungen')$('setbtn').setAttribute('aria-current','page');else $('setbtn').removeAttribute('aria-current');
   $('wmiss').hidden=CL.ready();connUI();if(v==='einstellungen')renderStorage();
   document.querySelectorAll('main > section, main > .seg').forEach(el=>{el.hidden=inMain&&!(el.classList.contains('seg')?v!=='hochladen':SECT[v].includes(el.id))});
@@ -2647,6 +2722,194 @@ addEventListener('hashchange',nav);nav();
     addEventListener('focusin',e=>{if(typing(e.target))tabs.classList.add('kb')});
     addEventListener('focusout',()=>setTimeout(()=>{if(!typing(document.activeElement))tabs.classList.remove('kb')},120));
   }
+})();
+</script>
+<script>
+// ---------- Abo-Modus: Anmeldung, Abo-Seite, Credit-Preise (alles aus, solange der Worker den Abo-Modus nicht meldet) ----------
+(()=>{
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=n=>(+n||0).toLocaleString('de-DE');
+const PLANS=[
+ {id:'starter',name:'Starter',eur:12,cr:120,txt:'z. B. 8 Grok-Videos mit 15 s oder 1 Kling-Video'},
+ {id:'creator',name:'Creator',eur:29,cr:300,txt:'z. B. 20 Grok- oder 4 Kling-Videos'},
+ {id:'pro',name:'Pro',eur:59,cr:600,txt:'z. B. 40 Grok- oder 8 Kling-Videos'},
+ {id:'topup',name:'Aufladepaket',eur:10,cr:100,txt:'Einmalig, 12 Monate gültig',once:true}];
+const PNAME={none:'Kein Abo',trial:'Testphase',starter:'Starter',creator:'Creator',pro:'Pro',owner:'Inhaber'};
+const KIND={grant:'Gutschrift',reserve:'Reserviert',spend:'Verbraucht',refund:'Erstattung',expire:'Verfallen',adjust:'Anpassung'};
+const LEG=[['impressum.html','Impressum'],['datenschutz.html','Datenschutz'],['agb.html','AGB'],['widerruf.html','Widerruf'],['kuendigen.html','Verträge kündigen']];
+const legalHTML=()=>LEG.map(([h,t])=>`<a href="${h}">${t}</a>`).join('');
+const date=t=>t?new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const dt=t=>t?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+let billOff=false, lastMe=0;
+const lgMsg=t=>{$('lg_msg').textContent=t||''};
+
+function ui(redo){
+  const on=SUB.isOn(), sess=SUB.sess(), normal=SUB.normal();
+  document.body.classList.toggle('normal',normal);
+  $('legal').hidden=!on; if(on)$('legal').innerHTML=legalHTML();
+  $('lg_legal').innerHTML=on?legalHTML():'';$('ab_legal').innerHTML=on?legalHTML():'';
+  $('own_yt').hidden=!normal;$('ai_note').hidden=!on;
+  if(normal&&!SUB.aiSet){SUB.aiSet=1;$('ai').checked=true}
+  const b=$('subbtn');b.hidden=!sess;
+  const u=SUB.user();b.textContent=normal?'💳 '+nf(u&&u.credits):'💳';
+  const showLogin=on&&!sess&&!CL.pw();
+  $('loginscr').hidden=!showLogin;
+  if(showLogin)initGoogle();
+  if(redo&&location.hash==='#abo')dispatchEvent(new HashChangeEvent('hashchange'));
+}
+async function detect(){
+  if(SUB.sess()){SUB.on=true;return ui(true)}
+  const b=CL.base();if(!b)return;
+  try{const r=await fetch(b+'/auth/config');if(!r.ok)return;const c=await r.json();SUB.cfg=c;SUB.on=!!c.enabled}catch(e){return}
+  if(SUB.on)ui(true);
+}
+let gInit=false;
+function initGoogle(tries=0){
+  if(gInit)return;
+  const id=SUB.cfg&&SUB.cfg.googleClientId;
+  if(!id){fetchCfg();return}
+  if(!(window.google&&google.accounts&&google.accounts.id)){
+    if(tries<40)return void setTimeout(()=>initGoogle(tries+1),250);
+    return lgMsg('Die Google-Anmeldung konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.');
+  }
+  gInit=true;
+  google.accounts.id.initialize({client_id:id,callback:onCred,ux_mode:'popup'});
+  google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with',locale:'de',width:280});
+}
+async function fetchCfg(){
+  try{const r=await fetch(CL.base()+'/auth/config');SUB.cfg=await r.json()}catch(e){}
+  if(SUB.cfg&&SUB.cfg.googleClientId)initGoogle();else lgMsg('Die Google-Anmeldung ist noch nicht eingerichtet.');
+}
+async function onCred(resp){
+  lgMsg('Anmeldung läuft …');
+  try{
+    const r=await fetch(CL.base()+'/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp&&resp.credential})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.token)throw Error(d.error||'Anmeldung fehlgeschlagen ('+r.status+')');
+    const id=d.user&&d.user.id, prev=SUB.ls('suidLast');
+    // Anderes Konto auf diesem Gerät: lokale Daten des vorigen Kontos nicht in das neue hochladen.
+    if(id!=='owner'&&prev!==id){['history','personas','seeded','seedPending','activePersona'].forEach(k=>SUB.ls(k,null));await idb('readwrite',s=>{s.clear()}).catch(()=>{})}
+    SUB.ls('suidLast',id||null);SUB.ls('stok',d.token);SUB.ls('sexp',String(d.expiresAt||''));SUB.ls('suser',JSON.stringify(d.user||{}));
+    location.hash='#start';location.reload();
+  }catch(e){lgMsg(e.message)}
+}
+$('lg_ok').onclick=async()=>{
+  const url=$('lg_url').value.trim().replace(/\/+$/,''), pw=$('lg_pw').value;
+  if(url)SUB.ls('wurl',url);
+  if(!CL.base()||!pw)return lgMsg('Worker-Adresse und Passwort ausfüllen.');
+  try{
+    const r=await fetch(CL.base()+'/data',{headers:{'X-Password':pw}});
+    if(r.status===401)return lgMsg('Falsches Passwort.');
+    SUB.ls('wpw',pw);SUB.ls('suidLast','owner');location.hash='#start';location.reload();
+  }catch(e){lgMsg('Der Worker ist nicht erreichbar.')}
+};
+addEventListener('subexpired',()=>{gInit=false;ui(true);lgMsg('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.')});
+
+async function refreshMe(){
+  if(!SUB.sess())return;
+  try{const d=await (await CL.req('/me')).json();SUB.me=d;if(d.user)SUB.ls('suser',JSON.stringify(d.user));lastMe=Date.now();ui()}catch(e){}
+}
+// ---- Abo-Seite
+function setBillOff(){
+  billOff=true;
+  document.querySelectorAll('#ab_plans button').forEach(b=>{b.disabled=true;b.textContent='Bald verfügbar'});
+  $('ab_portal').disabled=true;
+}
+async function bill(kind,body){
+  const m=$('ab_msg');m.textContent='Einen Moment …';
+  try{
+    const r=await CL.req('/billing/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+    const d=await r.json();
+    if(d&&d.url){location.href=d.url;return}
+    m.textContent='Die Bezahlseite ist gerade nicht erreichbar. Versuche es später noch einmal.';
+  }catch(e){
+    if(kind==='portal'&&e.status===404)m.textContent=e.message;
+    else if(e.status===404||e.status===501){setBillOff();m.textContent='Bezahlen ist noch nicht freigeschaltet. Sobald es soweit ist, kannst du hier ein Abo abschließen und Credits aufladen.'}
+    else m.textContent=e.message;
+  }
+}
+$('ab_portal').onclick=()=>bill('portal');
+$('ab_out').onclick=async()=>{
+  $('ab_out').disabled=true;
+  try{await CL.req('/auth/logout',{method:'POST'})}catch(e){}
+  ['stok','sexp','suser'].forEach(k=>SUB.ls(k,null));location.hash='#start';location.reload();
+};
+$('ab_plans').onclick=e=>{const b=e.target.closest('button[data-plan]');if(b&&!b.disabled)bill('checkout',{plan:b.dataset.plan})};
+async function renderAbo(){
+  if(!SUB.isOn()||$('ab').hidden)return;
+  const u=SUB.user()||{};
+  $('ab_name').textContent=u.name||u.email||'Angemeldet';$('ab_mail').textContent=u.name?u.email||'':'';
+  const pic=$('ab_pic');if(u.picture){pic.src=u.picture;pic.hidden=false}else pic.hidden=true;
+  $('ab_out').hidden=!SUB.sess();
+  let cr=null,bs=null;
+  if(SUB.sess()){
+    await refreshMe();
+    [cr,bs]=await Promise.all([CL.req('/credits').then(r=>r.json()).catch(()=>null),CL.req('/billing/status').then(r=>r.json()).catch(()=>null)]);
+  }
+  const me=(SUB.me&&SUB.me.user)||SUB.user()||u, admin=me.role==='admin', plan=(bs&&bs.plan)||me.plan||'none';
+  const bal=cr&&cr.balance!=null?cr.balance:bs&&bs.credits!=null?bs.credits:me.credits;
+  $('ab_plan').textContent=admin?'Inhaber':(PNAME[cr&&cr.plan||plan]||plan);
+  $('ab_cred').textContent=admin?'unbegrenzt':(bal==null?'–':nf(bal));
+  const tr=cr&&cr.trial, bl=bs||(SUB.me&&SUB.me.billing)||{}, live=!!(bs&&['active','trialing','past_due'].includes(bs.status));
+  $('ab_trial').hidden=!(plan==='trial'||tr);
+  if(!$('ab_trial').hidden)$('ab_trial').textContent='Testphase: '+(tr&&tr.creditsLeft!=null?nf(tr.creditsLeft):nf(bal))+' Test-Credits übrig'+(tr&&tr.endsAt?', gültig bis '+date(tr.endsAt):'')+'. Danach brauchst du ein Abo.';
+  const pe=bl.currentPeriodEnd||(cr&&cr.periodEnd);
+  $('ab_period').hidden=!pe||admin;
+  if(pe)$('ab_period').textContent=(bl.cancelAtPeriodEnd?'Dein Abo läuft am ':'Dein Abo verlängert sich am ')+date(pe)+(bl.cancelAtPeriodEnd?' aus.':'.');
+  const dc=cr&&cr.dailyCap;$('ab_cap').hidden=!dc;
+  if(dc)$('ab_cap').textContent='Heute verbraucht: '+nf(dc.used)+' von '+nf(dc.limit)+' Credits (Tageslimit).';
+  const PL=bs&&Array.isArray(bs.plans)&&bs.plans.length?[...bs.plans.map(q=>({...(PLANS.find(z=>z.id===q.id)||{}),id:q.id,name:q.name||q.id,eur:q.priceEur,cr:q.credits})),...(bs.topup?[{...PLANS[3],eur:bs.topup.priceEur,cr:bs.topup.credits}]:[PLANS[3]])]:PLANS;
+  const SW=p=>live&&!p.once;
+  $('ab_plans').innerHTML=PL.map(p=>`<div class="plan${p.id===plan?' on':''}"><h3>${p.name}</h3><b>${p.eur} €${p.once?'':' <small class="mut">/ Monat</small>'}</b><p>${nf(p.cr)} Credits</p><p>${esc(p.txt)}</p><button type="button" data-plan="${p.id}"${p.id===plan&&!p.once||SW(p)?' disabled':''}>${p.id===plan&&!p.once?'Aktueller Tarif':SW(p)?'Wechsel über „Abo verwalten“':p.once?'Aufladen':'Wählen'}</button></div>`).join('');
+  $('ab_portal').disabled=admin||(bs?!bs.hasCustomer:plan==='none'||plan==='trial');
+  $('ab_portal').title=$('ab_portal').disabled?'Du hast noch kein Abo, das du verwalten könntest.':'';
+  if(billOff)setBillOff();
+  const led=cr&&Array.isArray(cr.ledger)?cr.ledger:null;
+  $('ab_ledger').innerHTML=led&&led.length?'<tr><th>Zeit</th><th>Buchung</th><th class="n">Credits</th></tr>'+led.slice(0,30).map(l=>`<tr><td>${dt(l.ts)}</td><td>${esc(KIND[l.kind]||l.kind||'')}${l.reason?' · '+esc(l.reason):''}</td><td class="n ${l.delta>0?'pos':''}">${l.delta>0?'+':''}${nf(l.delta)}</td></tr>`).join(''):'';
+  $('ab_lednote').textContent=!cr?'Die Buchungsübersicht ist noch nicht verfügbar.':led&&led.length?'':'Noch keine Buchungen.';
+  $('ab_msg').textContent='';
+}
+addEventListener('hashchange',()=>{const sb=$('subbtn');if(location.hash==='#abo')sb.setAttribute('aria-current','page');else sb.removeAttribute('aria-current');if(location.hash==='#abo'){$('subhint').hidden=true;renderAbo()}});
+
+// ---- Credit-Preise statt Dollar vor dem Erzeugen (nur normale Nutzer)
+const note2=$('cost_note2'), note2Txt=note2.textContent;
+SUB.quoteReset=()=>{note2.textContent=note2Txt;note2.classList.remove('cr');$('cost_ok').disabled=false;$('cost_note').hidden=false};
+SUB.quoteDialog=async function(preview){
+  $('subhint').hidden=true;
+  const x=cur(), scenes=preview?pvChosen().slice(0,PV_MAX):sceneList(), sec=preview?scenes.length*PV_SEC:+$('dur').value;
+  const vo=!preview&&voOn(x)&&x.vo==='auto';
+  let chars=0;
+  if(vo){const tn=topicNarr(x,scenes);chars=tn?String(tn.join(' ')).replace(/\s+/g,' ').trim().length:Math.round(Math.round(sec*(x.lang==='en'?2.4:2.1))*PRICES.charsPerWord)}
+  $('cost_h').textContent=preview?'💰 Credits für diese Vorschau':'💰 Credits für dieses Video';
+  $('cost_tbl').innerHTML='<tr><td>Preis wird berechnet …</td><td></td></tr>';
+  $('cost_note').hidden=true;note2.classList.add('cr');note2.textContent='';
+  $('cost_ok').textContent=preview?'Vorschau erstellen':'Video erstellen';$('cost_ok').disabled=true;
+  costGo=preview;$('costdlg').showModal();
+  const topup=t=>{note2.innerHTML=esc(t)+' <a href="#abo" id="cost_top">Zu Abo und Guthaben →</a>';$('cost_top').onclick=()=>$('costdlg').close()};
+  try{
+    const d=await (await CL.req('/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:vModel(),seconds:sec,voChars:chars,claude:claudeQ(),preview:!!preview})})).json();
+    if(!$('costdlg').open)return;
+    const items=Array.isArray(d.items)?d.items:[], cr=+d.credits||0, bal=+d.balance||0, c=v=>nf(v)+(v===1?' Credit':' Credits');
+    $('cost_tbl').innerHTML=items.map(i=>`<tr><td>${esc(i.label)}</td><td class="n">${c(+i.credits||0)}</td></tr>`).join('')+`<tr class="tot"><td>Gesamt</td><td class="n">${c(cr)}</td></tr><tr><td>Dein Guthaben</td><td class="n">${c(bal)}</td></tr>`;
+    if(d.enough===false||bal<cr){topup(`Dein Guthaben reicht nicht: Dir fehlen ${nf(Math.max(0,cr-bal))} Credits.`)}
+    else{note2.textContent='Nach dem Video bleiben dir '+c(bal-cr)+'. Fehlgeschlagene Videos werden erstattet.';$('cost_ok').disabled=false;$('cost_ok').focus()}
+  }catch(e){
+    if(!$('costdlg').open)return;
+    $('cost_tbl').innerHTML='<tr><td>Der Preis konnte nicht berechnet werden.</td><td></td></tr>';
+    if(e.status===404||e.status===501)note2.textContent='Die Preisabfrage ist noch nicht verfügbar. Bitte versuche es später noch einmal.';
+    else if(e.code==='no_credits'||e.code==='no_plan'||e.status===402)topup(e.message);
+    else note2.textContent=e.message;
+  }
+};
+// Fehler mit Geld oder Limit: Hinweis oben mit Link zum Aufladen
+addEventListener('submoney',ev=>{const e=ev.detail,h=$('subhint'),link=e.code==='no_credits'||e.code==='no_plan'||(!e.code&&e.status===402);h.innerHTML=esc(e.message)+(link?' <a href="#abo">Zu Abo und Guthaben →</a>':'');h.hidden=false});
+// Guthaben aktuell halten
+['cloudsynced','histchanged'].forEach(ev=>addEventListener(ev,()=>{if(SUB.sess()&&Date.now()-lastMe>15000)refreshMe()}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SUB.sess()&&Date.now()-lastMe>15000)refreshMe()});
+
+ui();detect();if(SUB.sess())refreshMe();
+{const q=new URLSearchParams(location.search).get('abo');
+ if(q&&SUB.sess()){history.replaceState(null,'',location.pathname+'#abo');setTimeout(()=>{renderAbo().then(()=>{$('ab_msg').textContent=q==='ok'?'Danke! Deine Zahlung wird verbucht. Das Guthaben erscheint in wenigen Sekunden. Lade die Seite danach neu.':'Der Bezahlvorgang wurde abgebrochen. Es wurde nichts abgebucht.'})},50);dispatchEvent(new HashChangeEvent('hashchange'))}}
 })();
 </script>
 </body>
