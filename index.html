@@ -166,7 +166,7 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.22 · Stand 15.12.2026 11:17 (MEZ)</p>
+<p id="ver">Version 3.23 · Stand 15.12.2026 11:36 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.</div><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
@@ -1240,7 +1240,7 @@ $('f_thumbs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;thum
 
 async function claudeMeta(mode){
   const r=fRec(),p=fPersona();
-  return askClaude('/meta',{mode,persona:{name:p.name,prompt:p.prompt,lang:r?.lang||p.lang},scenes:r?.scenes?.length?r.scenes:sceneList(),seconds:$('f_prev').duration&&isFinite($('f_prev').duration)?$('f_prev').duration:(r?.dur||+$('dur').value)});
+  return askClaude('/meta',{mode,persona:{name:p.name,prompt:p.prompt,lang:r?.lang||p.lang,fmt:r?.fmt||p.fmt},scenes:r?.scenes?.length?r.scenes:sceneList(),seconds:$('f_prev').duration&&isFinite($('f_prev').duration)?$('f_prev').duration:(r?.dur||+$('dur').value)});
 }
 $('f_write').onclick=async()=>{
   if(!CL.ready())return say('Trage zuerst Worker-Adresse und Passwort ein.');
