@@ -106,6 +106,7 @@ fieldset.days label{margin:0;display:inline-flex;gap:6px;align-items:center;padd
 button.ghost2{background:var(--glass-in);color:var(--ink);border:1px solid var(--glass-line);box-shadow:none}
 #scene.flash{animation:flash .6s}@keyframes flash{from{box-shadow:0 0 0 4px rgba(212,0,0,.45)}to{box-shadow:0 0 0 0 rgba(212,0,0,0)}}
 @media(prefers-reduced-motion:reduce){#scene.flash{animation:none}}
+#refinemsg{white-space:pre-line}
 #setbtn{float:right;margin:8px 0;padding:8px 14px;border-radius:16px;text-decoration:none;font-size:1.2rem;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 #setbtn[aria-current=page]{outline:2px solid #d40000}
 #ytbtn{float:right;width:auto;margin:8px 8px 8px 0;padding:8px 12px;border-radius:16px;line-height:0;color:#8a8f98;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
@@ -168,7 +169,7 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.30 · Stand 15.12.2026 12:22 (MEZ)</p>
+<p id="ver">Version 3.31 · Stand 15.12.2026 12:27 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status"></div><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
@@ -186,7 +187,7 @@ header{top:env(safe-area-inset-top,0px)}
 <h2>Video-Generator</h2>
 <p class="hint" id="wmiss" hidden>Für KI-Videos brauchst du Worker-Adresse und Passwort. <a href="#einstellungen">Einstellungen öffnen →</a></p>
 <label for="scene">Szenen (eine pro Zeile, in dieser Reihenfolge)</label>
-<textarea id="scene" rows="5" placeholder="Bruno stößt langsam eine Tasse vom Tisch"></textarea>
+<textarea id="scene" rows="5" placeholder="Bruno stößt langsam eine Tasse vom Tisch&#10;oder ein Thema: Erkläre Zeitdilatation in einem 15-Sekunden-Video"></textarea>
 <button type="button" id="claudebtn">🤖 Neue Szenen von Claude</button>
 <button type="button" id="refinebtn" class="sec">✨ Szenen mit Claude verfeinern</button>
 <button type="button" id="refineundo" class="ghost" hidden>↩️ Vorherige Szenen wiederherstellen</button>
@@ -471,6 +472,7 @@ Object.assign(T_EN,{'Sprecher':'Narrator','Aus (Ton vom Video-Generator)':'Off (
 'Der Sprechertext ist zu lang (höchstens 2500 Zeichen).':'The narration is too long (at most 2500 characters).'});
 Object.assign(T_EN,{"Kommentare": "Comments", "Shares": "Shares", "Abonnenten gesamt": "Total subscribers", "verborgen": "hidden", "neu im Zeitraum": "new in this period", "Deine Videos": "Your videos", "Zahlen": "Numbers", "Im Zeitraum": "In this period", "Insgesamt": "All time", "Sortieren nach": "Sort by", "Neueste": "Newest", "Abos": "Subscribers", "Keine Videos gefunden.": "No videos found.", "Kommentare pro Tag": "Comments per day", "Shares pro Tag": "Shares per day", "⬆️ Vorschau hochladen": "⬆️ Upload preview", "Vorschau hochladen": "Upload preview", "Vorschau ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.": "Preview selected. Check title and settings and tap “Upload video”."});
 Object.assign(T_EN,{'💰 Kosten für dieses Video':'💰 Cost of this video','Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.':'Estimate at current fal.ai and Anthropic prices. Failed attempts not included. Turn off under ⚙️ Settings.','Abbrechen':'Cancel','Video erstellen':'Create video','Kostenübersicht vor dem Erzeugen zeigen':'Show cost overview before generating'});
+Object.assign(T_EN,{'Bruno stößt langsam eine Tasse vom Tisch\noder ein Thema: Erkläre Zeitdilatation in einem 15-Sekunden-Video':'Bruno slowly pushes a mug off the table\nor a topic: Explain time dilation in a 15 second video'});
 Object.assign(T_EN,{"Claude-Modell": "Claude model", "Sparsam: Haiku 5.5 (Standard)": "Economical: Haiku 5.5 (default)", "Kreativ: Sonnet 5.5 (ca. 20× teurer)": "Creative: Sonnet 5.5 (about 20× more expensive)", "Zähler zurücksetzen": "Reset counter", "Noch keine Anfragen an Claude.": "No requests to Claude yet.", "Gespeicherte Vorschläge geladen, ohne neue Anfrage. Tippe erneut für neue.": "Saved suggestions loaded without a new request. Tap again for new ones.", "Gespeicherter Sprechertext eingefügt, ohne neue Anfrage. Tippe erneut für einen neuen.": "Saved narration inserted without a new request. Tap again for a new one."});
 const T_KIND={'KI-Video':'AI video','Textfolien':'Text slides'};
 const T_RULES=[
@@ -1111,6 +1113,7 @@ function rankScenes(cands,x,n,avoid){
   }).sort((a,b)=>b.score-a.score);
 }
 $('claudebtn').onclick=async()=>{
+  {const q=topicReq($('scene').value);if(q)return explainTopic(q)}
   const url=$('wurl').value.trim();
   if(!url||!$('wpw').value)return say('Worker-Adresse und Passwort ausfüllen.');
   keep('wurl',url);keep('wpw',$('wpw').value);
@@ -1137,6 +1140,7 @@ function refineMsg(t){const m=$('refinemsg');m.textContent=t||'';m.hidden=!t;if(
 // Kürzt am letzten Satzende, sonst am letzten Wort, auf höchstens max Zeichen (Kling-Grenze 512).
 function cutText(t,max){t=String(t).replace(/\s+/g,' ').trim();if(t.length<=max)return t;const c=t.slice(0,max),e=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));return e>max/2?c.slice(0,e+1):c.replace(/\s+\S*$/,'').replace(/[,;:\s]+$/,'')}
 $('refinebtn').onclick=async()=>{
+  {const q=topicReq($('scene').value);if(q)return explainTopic(q)}
   const url=$('wurl').value.trim();
   if(!url||!$('wpw').value)return refineMsg('Worker-Adresse und Passwort ausfüllen (Einstellungen).');
   const before=$('scene').value, sc=sceneList();
@@ -1166,6 +1170,54 @@ $('refineundo').onclick=()=>{
   refineMsg('Vorherige Szenen wiederhergestellt.');
 };
 $('scene').addEventListener('input',()=>{refinePrev=null;$('refineundo').hidden=true;$('refinemsg').hidden=true});
+// ---------- Themen-Anfrage → Erklärskript: „Explain time dilation in a 15 seconds video“ / „Erkläre Zeitdilatation in 30 Sekunden“ ----------
+const TOPIC_RX=/^(?:please\s+|bitte\s+)?(?:explain|erkl(?:ä|ae)r\w*|what\s+(?:is|are|was|happens)|what's|why\b|how\s+(?:does|do|is|are|can|did|would)|show\s+(?:me\s+)?(?:how|why|what)|teach|tell\s+me|describe\s+(?:how|why|what)|(?:make|create)\s+(?:me\s+)?an?\s+(?:\w+\s+){0,3}video|was\s+(?:ist|sind|passiert)|warum|wieso|weshalb|wie\s+(?:funktionier\w*|entsteh\w*|wirk\w*|geht|kommt|kann|ist|sind)|zeig\w*\s+(?:mir\s+)?(?:wie|warum|was)|mach\w*\s+(?:mir\s+)?ein\w*\s+(?:\w+\s+){0,3}video)\b/i;
+const TOPIC_SEC=/(\d{1,3})\s*-?\s*(?:s|sek|sec|secs|seconds?|sekunden?)\b/i, TOPIC_MIN=/\b(?:(\d)|one|a|eine?r?)\s*-?\s*(?:min|minutes?|minuten?)\b/i;
+const DUR_OPTS=[10,15,30,45,60];
+// Erkennt eine Anweisung statt fertiger Szenen: eine einzelne Zeile, die mit „Explain/Erkläre/Warum …“ beginnt oder „… Video“ mit Länge nennt.
+function topicReq(text){
+  const t=String(text||'').trim();
+  if(!t||t.includes('\n')||t.length>300)return null;
+  const s=t.match(TOPIC_SEC), m=!s&&t.match(TOPIC_MIN), video=/\b(video|clip|short)s?\b/i.test(t);
+  if(!TOPIC_RX.test(t)&&!((s||m)&&video))return null;
+  const want=s?+s[1]:m?60*(+m[1]||1):0;
+  return {topic:t,want,sec:want?DUR_OPTS.reduce((a,v)=>Math.abs(v-want)<Math.abs(a-want)?v:a):+$('dur').value};
+}
+// Wie viele Szenen ein Erklärvideo bekommt: etwa eine alle 5 bis 7 Sekunden.
+function explainCount(sec){return {10:2,15:3,30:5,45:7,60:9}[sec]||sceneCount(sec)}
+// Der von Claude zum Skript geschriebene Sprechertext, gültig nur für genau diese Szenen und diese Persona.
+const topicKey=(x,sc)=>(x&&x.name)+'\n'+sc.join('\n');
+function topicNarr(x,sc){try{const d=JSON.parse(sessionStorage.getItem('topicNarr'));return d&&d.key===topicKey(x,sc)&&Array.isArray(d.lines)&&d.lines.length?d.lines:null}catch(e){return null}}
+async function explainTopic(q){
+  const url=$('wurl').value.trim(), en=UI==='en', L=(de,e)=>en?e:de;
+  if(!url||!$('wpw').value)return refineMsg('Worker-Adresse und Passwort ausfüllen (Einstellungen).');
+  keep('wurl',url);keep('wpw',$('wpw').value);
+  const before=$('scene').value, x=cur(), vo=voOn(x), b1=$('claudebtn'), b2=$('refinebtn'), lab=b1.textContent;
+  if(q.sec!==+$('dur').value){$('dur').value=String(q.sec);updateCost()}
+  const n=explainCount(q.sec);
+  b1.disabled=b2.disabled=true;b1.textContent=L('🤖 Claude schreibt das Skript …','🤖 Claude is writing the script …');
+  refineMsg(L(`Claude schreibt ein Erklärskript: ${q.sec} Sekunden, ${n} Szenen${vo?' und Sprechertext':''} …`,`Claude is writing an explainer script: ${q.sec} seconds, ${n} scenes${vo?' and narration':''} …`));
+  try{
+    const d=await askClaude('/explain',{persona:{name:x.name,prompt:x.prompt,lang:x.lang,vo},topic:q.topic,seconds:q.sec,count:n,ui:UI});
+    const sc=(Array.isArray(d.scenes)?d.scenes:[]).map(t=>cutText(t,512)).filter(Boolean);
+    if(!sc.length)throw Error(L('Keine Szenen erhalten','No scenes received'));
+    if($('scene').value!==before)return refineMsg(L('Der Text wurde inzwischen geändert. Tippe erneut auf „🤖 Neue Szenen von Claude“.','The text was changed in the meantime. Tap “🤖 New scenes from Claude” again.'));
+    const lines=(d.narration||[]).map(t=>String(t).trim()).filter(Boolean);
+    try{sessionStorage.setItem('topicNarr',JSON.stringify({key:topicKey(x,sc),lines}))}catch(e){}
+    refinePrev=before;flashScenes(sc);$('refineundo').hidden=false;
+    const snap=q.want&&q.want!==q.sec?L(` (${q.want} Sekunden gibt es nicht, Videolänge auf ${q.sec} Sekunden gestellt)`,` (${q.want} seconds isn't available, video length set to ${q.sec} seconds)`):'';
+    const facts=(d.facts||[]).map(t=>'• '+t).join('\n');
+    refineMsg(L(`Erklärskript fertig: ${sc.length} Szenen für ${q.sec} Sekunden${snap}.`,`Explainer script ready: ${sc.length} scenes for ${q.sec} seconds${snap}.`)
+      +(facts?L('\nKernaussagen:\n','\nKey points:\n')+facts:'')
+      +(lines.length?L('\nSprechertext (wird beim Erzeugen verwendet):\n','\nNarration (used when generating):\n')+lines.join(' '):'')
+      +L('\nMit „Vorherige Szenen wiederherstellen“ holst du deine Anfrage zurück.','\nUse “Restore previous scenes” to get your request back.'));
+  }catch(e){
+    const old=e.status===404||(e.status===400&&/Szenen pro Teil/.test(e.message));
+    refineMsg(old?L('Der Worker kennt Erklärskripte noch nicht: Die neue Worker-Version ist noch nicht auf Cloudflare live. Dein Text bleibt unverändert.','The worker doesn\'t know explainer scripts yet: the new worker version isn\'t live on Cloudflare yet. Your text is unchanged.')
+      :e.status===501?'Claude ist im Worker noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt).'
+      :L('Erklärskript fehlgeschlagen: ','Explainer script failed: ')+String(e.message).replace(/\.+$/,'')+L('. Dein Text bleibt unverändert.','. Your text is unchanged.'));
+  }finally{b1.disabled=b2.disabled=false;b1.textContent=lab}
+}
 // ---------- Günstige Vorschau: nur gewählte Szenen, je 3 s, ein Teil ----------
 const PV_SEC=3, PV_MAX=5;
 // Vorschau-Titel in der Sprache der Persona, bezogen auf die gewählte(n) Szene(n).
@@ -1271,12 +1323,13 @@ function estimateCost(preview){
   const best=claudeQ()==='best', [pi,po]=PRICES.claude[best?'sonnet':'haiku'], C=PRICES.claudeCall, call=([i,o])=>(i*pi+o*po)/1e6, vo=!preview&&voOn(x), jobs=[];
   let cc=0;
   if(scenes.length>1&&oneLen(x.prompt)>300){cc+=call(C.short);jobs.push(L('Persona kürzen, meist schon gespeichert','shorten persona, usually cached'))}
-  if(vo){cc+=call(C.narration);jobs.push(L('Sprechertext','narration'))}
+  const tn=vo?topicNarr(x,scenes):null;
+  if(vo&&!tn){cc+=call(C.narration);jobs.push(L('Sprechertext','narration'))}
   if(!preview){cc+=call(C.meta);jobs.push(L('Titel und Beschreibung','title and description'))}
   if(jobs.length)rows.push([L(`🤖 Claude ${best?'Sonnet':'Haiku'} 5.5: ${jobs.length} Anfrage${jobs.length>1?'n':''} (${jobs.join(' · ')})`,`🤖 Claude ${best?'Sonnet':'Haiku'} 5.5: ${jobs.length} request${jobs.length>1?'s':''} (${jobs.join(' · ')})`),cc]);
   let note='';
   if(vo){
-    const chars=Math.round(Math.round(sec*(x.lang==='en'?2.4:2.1))*PRICES.charsPerWord), t=chars*PRICES.tts;
+    const chars=tn?oneLen(tn.join(' ')):Math.round(Math.round(sec*(x.lang==='en'?2.4:2.1))*PRICES.charsPerWord), t=chars*PRICES.tts;
     if(x.vo==='auto'){
       rows.push([L(`🎙️ Stimme ${x.voVoice||''}: ca. ${chars.toLocaleString(LOC())} Zeichen × 0,10 $ pro 1.000`,`🎙️ Voice ${x.voVoice||''}: about ${chars.toLocaleString(LOC())} characters × $0.10 per 1,000`),t]);
       if(x.voSubs)rows.push([L('💬 Untertitel: entstehen in der App','💬 Subtitles: made in the app'),0]);
@@ -1295,6 +1348,7 @@ function genReady(preview){
 let costGo=null;
 function startGen(preview){
   if(genBusy)return;
+  if(topicReq($('scene').value))return refineMsg(UI==='en'?'This looks like a topic, not scenes. Tap “🤖 New scenes from Claude” first: Claude writes the explainer script from it.':'Das sieht nach einem Thema aus, nicht nach Szenen. Tippe zuerst auf „🤖 Neue Szenen von Claude“: Claude schreibt daraus das Erklärskript.');
   if(!costAsk()||typeof HTMLDialogElement==='undefined'||!$('costdlg').showModal)return runGen(preview);
   if(!genReady(preview))return;
   const en=UI==='en', {rows,note,total}=estimateCost(preview), cell=v=>v?(v<0.01?(en?'about ':'ca. '):'')+(en?'$'+usd(v):usd(v)+' $'):(en?'free':'kostenlos');
@@ -1332,7 +1386,8 @@ async function runGen(preview){
     id=histId;
     // Narrator on: Claude writes the narration now, alongside the video, and it is saved with the video.
     let narrP=null;
-    if(vo&&!preview)narrP=askClaude('/meta',{mode:'narration',persona:{name:x.name,prompt:x.prompt,lang:x.lang,fmt:x.fmt},scenes,seconds:dur})
+    const tn=vo&&!preview?topicNarr(x,scenes):null;
+    if(vo&&!preview)narrP=(tn?Promise.resolve({lines:tn}):askClaude('/meta',{mode:'narration',persona:{name:x.name,prompt:x.prompt,lang:x.lang,fmt:x.fmt},scenes,seconds:dur}))
       .then(d=>{const lines=(d.lines||[]).map(t=>String(t).trim()).filter(Boolean);if(!lines.length)return null;const r=updRec(id,{narr:lines});if(r)cloudRec(r);return lines}).catch(()=>null);
     if(!preview)say(`Starte ${pl.length} Teil(e). Du kannst die App jetzt schließen: Das Video landet unter „Videos“.`);
     const jobs=[];
