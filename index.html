@@ -74,13 +74,17 @@ video,canvas{border-radius:18px}
 button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;background:var(--glass-in);color:var(--ink);border:1px solid var(--glass-line);box-shadow:none}
 .vbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vbtns button{width:auto;margin:0;padding:8px 12px;font-size:.85rem}
 #v_player{max-height:70vh;background:#000}
+.store{margin:4px 0 12px}.storehead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.storehead span{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.meter{height:12px;border-radius:99px;background:var(--glass-in);border:1px solid var(--glass-line);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:#d40000;transition:width .4s}:root[data-theme=dark] .meter i{background:#ff4d4d}
+.meter.warn i{background:#d97706}.meter.full i{background:#b91c1c}
 .linkbtn{display:block;margin:12px 0 4px;padding:12px;text-align:center;font-weight:600;color:var(--ink);text-decoration:none;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}
 </style>
 </head>
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.4 · Stand 15.12.2026 02:00 (MEZ)</p>
+<p id="ver">Version 2.6 · Stand 15.12.2026 02:23 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#personas">⚙︎ Personas</a><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">Generator</a><a href="#text">Textfolien</a><a href="#hoch">Hochladen</a><a href="#videos">🎞️ Meine Videos</a><a href="#statistik">📊 Statistik</a></nav></header>
 
 <main>
@@ -162,6 +166,11 @@ Schreib es in die Kommentare</textarea>
 <section id="zahlen">
 <h2>Videos & Statistik</h2>
 <p>Deine gespeicherten Videos, Kanalzahlen und der Vergleich deiner Personas.</p>
+<div class="store" data-store>
+<div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
+<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i></div>
+<p class="mut" data-store-note></p>
+</div>
 <a class="linkbtn" href="#videos">🎞️ Meine Videos</a>
 <a class="linkbtn" href="#statistik">📊 Statistik öffnen</a>
 </section>
@@ -208,9 +217,15 @@ Schreib es in die Kommentare</textarea>
 <h2 style="margin:6px 4px 12px">Meine Videos</h2>
 <a class="linkbtn" href="#ki">← Zurück zur App</a>
 <section>
+<div class="store" data-store>
+<div class="storehead"><b>☁️ Cloud-Speicher</b><span data-store-txt>–</span></div>
+<div class="meter" role="meter" aria-valuemin="0" aria-valuemax="10" aria-label="Belegter Cloud-Speicher in GB"><i data-store-bar></i></div>
+<p class="mut" data-store-note></p>
+</div>
 <p id="v_info" class="mut"></p>
 <div class="row"><label>Persona<select id="v_filter"><option value="">Alle</option></select></label>
 <label>Anzeigen<select id="v_show"><option value="">Alle Videos</option><option value="saved">Mit gespeicherter Datei</option><option value="up">Hochgeladen</option><option value="notup">Nicht hochgeladen</option></select></label></div>
+<button type="button" id="v_sync">☁️ Jetzt synchronisieren</button>
 <button type="button" id="v_stats">Aufrufe und Likes aktualisieren</button>
 </section>
 <section id="v_playwrap" hidden>
@@ -274,7 +289,9 @@ function loadPersonas(){
   try{localStorage.setItem('seeded',JSON.stringify(BASE.map(b=>b.name)))}catch(e){}
   return BASE.map(p=>({...p}));
 }
-function savePersonas(list){try{localStorage.setItem('personas',JSON.stringify(list));return true}catch(e){return false}}
+function savePersonas(list){try{localStorage.setItem('personas',JSON.stringify(list))}catch(e){return false}
+  if(typeof CL!=='undefined'&&CL.on)CL.req('/personas',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(list)}).catch(()=>{});
+  return true}
 function activeIndex(n){let i=0;try{i=+localStorage.getItem('activePersona')||0}catch(e){}return i<n?i:0}
 function setActive(i){try{localStorage.setItem('activePersona',i)}catch(e){}}
 </script>
@@ -286,18 +303,82 @@ function setHist(h){try{localStorage.setItem('history',JSON.stringify(h.slice(0,
 const vdb=new Promise((ok,no)=>{try{const q=indexedDB.open('schnittpult',1);q.onupgradeneeded=()=>q.result.createObjectStore('videos');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
 function idb(mode,fn){return vdb.then(db=>new Promise((ok,no)=>{const t=db.transaction('videos',mode),r=fn(t.objectStore('videos'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}))}
 const putVideo=(id,b)=>idb('readwrite',s=>{s.put(b,id)}), getVideo=id=>idb('readonly',s=>s.get(id)), delVideo=id=>idb('readwrite',s=>{s.delete(id)});
+// ---------- Cloud-Sync über den Worker (R2) ----------
+const CL={on:false,err:'',busy:false,
+  base(){try{return (localStorage.getItem('wurl')||'').trim().replace(/\/+$/,'')}catch(e){return ''}},
+  pw(){try{return localStorage.getItem('wpw')||''}catch(e){return ''}},
+  ready(){return !!(CL.base()&&CL.pw())},
+  async req(path,opt={}){
+    if(!CL.ready())throw Error('Worker-Adresse und Passwort fehlen');
+    const r=await fetch(CL.base()+path,{...opt,headers:{'X-Password':CL.pw(),...(opt.headers||{})}});
+    if(!r.ok){let m='Fehler '+r.status;try{m=(await r.json()).error||m}catch(e){}throw Error(m)}
+    return r;
+  }
+};
+function cloudRec(r){if(CL.on)CL.req('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)}).catch(()=>{})}
+async function cloudVideo(id,file){
+  await CL.req('/video/'+id,{method:'PUT',headers:{'Content-Type':file.type||'video/mp4'},body:file});
+  const h=getHist(),x=h.find(e=>e.id===id);if(x){x.cloud=true;setHist(h);await CL.req('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)})}
+}
+async function syncCloud(quiet){
+  if(!CL.ready()||CL.busy)return;
+  CL.busy=true;
+  try{
+    const d=await (await CL.req('/data')).json();
+    CL.on=!!d.enabled;CL.err=d.enabled?'':(d.error||'');CL.usage=d.usage||null;
+    if(!CL.on)return;
+    const local=getHist(), byId=new Map(local.map(r=>[r.id,r])), dead=new Set(d.deleted||[]);
+    const merged=(d.history||[]).map(r=>({...r,saved:!!byId.get(r.id)?.saved}));
+    const missing=local.filter(r=>!dead.has(r.id)&&!merged.some(m=>m.id===r.id));
+    for(const r of local)if(dead.has(r.id)&&r.saved)delVideo(r.id).catch(()=>{});
+    setHist([...merged,...missing].sort((a,b)=>b.id-a.id));
+    for(const r of missing)await CL.req('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)}).catch(()=>{});
+    if(d.personas?.length){try{localStorage.setItem('personas',JSON.stringify(d.personas))}catch(e){}}
+    else{try{const lp=loadPersonas();if(lp?.length)await CL.req('/personas',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(lp)})}catch(e){}}
+    if(typeof personas!=='undefined'&&typeof show==='function'){const i=+$('pick').value||0;personas=loadPersonas();show(Math.min(i,personas.length-1))}
+    const todo=getHist().filter(r=>r.saved&&!r.cloud);
+    for(let i=0;i<todo.length;i++){
+      if(!quiet)say(`Sichere Video ${i+1} von ${todo.length} in der Cloud …`);
+      const b=await getVideo(todo[i].id).catch(()=>null);if(b)await cloudVideo(todo[i].id,b).catch(()=>{});
+    }
+    if(!quiet)say('Cloud-Sync abgeschlossen.');
+    dispatchEvent(new Event('cloudsynced'));
+  }catch(e){CL.err=e.message;if(!quiet)say('Cloud-Sync fehlgeschlagen: '+e.message)}
+  finally{CL.busy=false;renderStorage()}
+}
+const QUOTA=10*1024**3;
+function gb(n){return (n/1024**3).toLocaleString('de-DE',{minimumFractionDigits:n<1024**3?2:1,maximumFractionDigits:2})+' GB'}
+function renderStorage(){
+  document.querySelectorAll('[data-store]').forEach(w=>{
+    const txt=w.querySelector('[data-store-txt]'),bar=w.querySelector('[data-store-bar]'),note=w.querySelector('[data-store-note]'),m=bar.parentElement;
+    if(!CL.on||!CL.usage){
+      const local=getHist().filter(r=>r.saved).reduce((a,r)=>a+(r.size||0),0);
+      txt.textContent='nicht aktiv';bar.style.width='0';m.className='meter';m.setAttribute('aria-valuenow','0');
+      note.textContent=(CL.ready()?'Cloud-Speicher ist noch nicht eingerichtet'+(CL.err?' ('+CL.err+')':'')+'.':'Trage im Generator Worker-Adresse und Passwort ein.')+` Auf diesem Gerät: ${gb(local)}.`;
+      return;
+    }
+    const u=CL.usage.bytes, pct=Math.min(100,u/QUOTA*100), left=Math.max(0,QUOTA-u);
+    const avg=CL.usage.files?u/CL.usage.files:0;
+    txt.textContent=`${gb(u)} von 10 GB`;bar.style.width=Math.max(pct,u?1:0)+'%';
+    m.className='meter'+(pct>=95?' full':pct>=80?' warn':'');m.setAttribute('aria-valuenow',(u/1024**3).toFixed(2));
+    note.textContent=`${CL.usage.files} ${CL.usage.files===1?'Video':'Videos'} · ${pct.toLocaleString('de-DE',{maximumFractionDigits:1})} % belegt · noch ${gb(left)} frei`+(avg?` (Platz für ca. ${fmtInt(left/avg)} weitere Videos dieser Größe)`:'')+(pct>=95?' · ⛔ Fast voll: Lösche alte Videos, sonst kostet weiterer Speicher Geld.':pct>=80?' · ⚠️ Bald voll.':'');
+  });
+}
+const fmtInt=n=>Math.floor(n).toLocaleString('de-DE');
+addEventListener('cloudsynced',renderStorage);
 async function addHist(r,file){
   const h=getHist();r.id=Date.now();r.created=new Date().toISOString();r.saved=false;
   if(file){r.size=file.size;r.type=file.type}
   h.unshift(r);setHist(h);histId=r.id;
-  if(!file)return;
+  if(!file){cloudRec(r);return}
   try{await putVideo(r.id,file);const h2=getHist(),x=h2.find(e=>e.id===r.id);if(x){x.saved=true;setHist(h2)}navigator.storage?.persist?.().catch(()=>{})}
-  catch(e){say('Video konnte nicht gespeichert werden (Speicher voll?). Lade es über „Video speichern“ herunter.')}
+  catch(e){say('Video konnte nicht im Browser gespeichert werden (Speicher voll?).')}
+  if(CL.on||CL.ready()){cloudRec(r);cloudVideo(r.id,file).then(()=>{say('Video ist auch in der Cloud gesichert.');dispatchEvent(new Event('storagechanged'))}).catch(e=>{if(CL.on)say('Cloud-Sicherung fehlgeschlagen: '+e.message+'. Sie wird beim nächsten Sync wiederholt.')})}
 }
 function markUploaded(videoId){
   const h=getHist();let r=h.find(x=>x.id===histId);
   if(!r){const x=typeof cur==='function'?cur():{};r={id:Date.now(),created:new Date().toISOString(),kind:'datei',persona:x.name||'',emoji:x.emoji||'🎬',scenes:[],dur:0,fmt:''};h.unshift(r);histId=r.id}
-  Object.assign(r,{videoId,title:$('title').value,privacy:$('privacy').value,uploaded:new Date().toISOString()});setHist(h);
+  Object.assign(r,{videoId,title:$('title').value,privacy:$('privacy').value,uploaded:new Date().toISOString()});setHist(h);cloudRec(r);
 }
 try{$('cid').value=localStorage.getItem('cid')||''}catch(e){}
 
@@ -419,6 +500,7 @@ $('papply').onclick=()=>{
   location.hash=x.kind==='textfolien'?'#text':'#ki';
 };
 show(activeIndex(personas.length));
+renderStorage();setTimeout(()=>syncCloud(true),300);
 
 const keep=(k,v)=>{try{v===undefined?0:v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return ''}};
 $('wurl').value=keep('wurl');$('wpw').value=keep('wpw');
@@ -468,7 +550,7 @@ $('gen').onclick=async()=>{
   const url=$('wurl').value.trim(), headers={'X-Password':$('wpw').value,'Content-Type':'application/json'};
   let j=job();
   if(!url||!$('wpw').value) return say('Worker-Adresse und Passwort ausfüllen.');
-  keep('wurl',url);keep('wpw',$('wpw').value);
+  keep('wurl',url);keep('wpw',$('wpw').value);if(!CL.on)syncCloud(true);
   unlockJoin().catch(()=>{});
   $('gen').disabled=true;bar(0);
   try{
@@ -575,6 +657,7 @@ function route(){
   const open=location.hash==='#personas';
   $('pm').hidden=!open;document.querySelector('main').hidden=open||['#statistik','#videos'].includes(location.hash);
   if(open){list=loadPersonas();sel=activeIndex(list.length);render();fill();window.scrollTo(0,0);say('Tippe eine Persona an, um sie zu bearbeiten.')}
+  if(open&&!wasOpen)addEventListener('cloudsynced',()=>{if(!$('pm').hidden){list=loadPersonas();sel=Math.min(sel,list.length-1);render();fill()}},{once:true});
   else if(wasOpen){personas=loadPersonas();show(activeIndex(personas.length))}
   wasOpen=open;
 }
@@ -641,13 +724,17 @@ async function videoInfo(ids){
 }
 const KB=n=>n>1e6?(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':Math.round(n/1e3)+' KB';
 async function storageInfo(){
+  renderStorage();
   const h=getHist(), saved=h.filter(r=>r.saved), used=saved.reduce((a,r)=>a+(r.size||0),0);
-  let txt=`${h.length} ${h.length===1?'Video':'Videos'} im Verlauf, davon ${saved.length} mit gespeicherter Datei (${KB(used)}).`;
-  try{const e=await navigator.storage.estimate();if(e.quota)txt+=` Frei im Browser: ca. ${KB(e.quota-e.usage)}.`}catch(e){}
-  try{if(!(await navigator.storage.persisted()))txt+=' Tipp: Lege die App über „Teilen → Zum Home-Bildschirm“ ab. Safari löscht sonst gespeicherte Videos, wenn du die Seite 7 Tage nicht öffnest.'}catch(e){}
+  const inCloud=h.filter(r=>r.cloud).length;
+  let txt=(CL.on?'☁️ Cloud-Sync aktiv: Verlauf, Personas und Videos sind auf allen Geräten gleich. ':CL.ready()?'⚠️ Cloud-Sync nicht aktiv'+(CL.err?' ('+CL.err+')':'')+'. ':'⚠️ Cloud-Sync aus: Trage im Generator Worker-Adresse und Passwort ein. ')+`${h.length} ${h.length===1?'Video':'Videos'} im Verlauf, ${inCloud} in der Cloud, ${saved.length} auf diesem Gerät (${KB(used)}).`;
+  if(!CL.on)try{if(!(await navigator.storage.persisted()))txt+=' Ohne Cloud löscht Safari gespeicherte Videos, wenn du die Seite 7 Tage nicht öffnest.'}catch(e){}
   $('v_info').textContent=txt;
 }
-async function fileOf(r){const b=await getVideo(r.id);if(!b)throw Error('Datei nicht mehr vorhanden');return new File([b],`${(r.title||r.persona||'video').replace(/[^\w äöüÄÖÜß-]/g,'').trim()||'video'} ${r.created.slice(0,10)}.${String(b.type).includes('webm')?'webm':'mp4'}`,{type:b.type||'video/mp4'})}
+async function fileOf(r){let b=await getVideo(r.id).catch(()=>null);
+  if(!b&&r.cloud){say('Lade Video aus der Cloud …');b=await (await CL.req('/video/'+r.id)).blob();
+    try{await putVideo(r.id,b);const h=getHist(),x=h.find(e=>e.id===r.id);if(x){x.saved=true;setHist(h)}}catch(e){}}
+  if(!b)throw Error('Datei nicht mehr vorhanden');return new File([b],`${(r.title||r.persona||'video').replace(/[^\w äöüÄÖÜß-]/g,'').trim()||'video'} ${r.created.slice(0,10)}.${String(b.type).includes('webm')?'webm':'mp4'}`,{type:b.type||'video/mp4'})}
 function renderHist(){
   storageInfo();
   const all=getHist(), f=$('v_filter').value, sh=$('v_show').value;
@@ -661,13 +748,16 @@ function renderHist(){
     const when=new Date(r.created).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
     const status=r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||'Auf YouTube ansehen')}</a><span class="pill">${{private:'privat',unlisted:'nicht gelistet',public:'öffentlich'}[r.privacy]||'hochgeladen'}</span>`:'<span class="pill">nicht hochgeladen</span>';
     const nums=st?`<p class="mut">${fmt(st.views)} Aufrufe · ${fmt(st.likes)} Likes · ${fmt(st.comments)} Kommentare${rt?` · Ø ${rt.pct.toLocaleString('de-DE',{maximumFractionDigits:1})} % angesehen`:''}</p>`:'';
-    const btns=r.saved?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">Zum Hochladen verwenden</button>`:'<span class="pill">Datei nicht gespeichert</span>';
-    return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}</h3>
+    const btns=(r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">Zum Hochladen verwenden</button>`:'<span class="pill">Datei nicht auf diesem Gerät</span>';
+    return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}${r.cloud?'<span class="pill">☁️ Cloud</span>':''}</h3>
       <p class="mut">${when}${r.scenes?.length?' · '+esc(r.scenes.join(' / ')).slice(0,160):''}</p><p>${status}</p>${nums}
       <div class="vbtns">${btns}<button type="button" class="ghost" data-a="del" data-id="${r.id}">Löschen</button></div></div>`;
   }).join('');
 }
 $('v_filter').onchange=$('v_show').onchange=renderHist;
+addEventListener('storagechanged',()=>syncCloud(true));
+$('v_sync').onclick=async()=>{if(!CL.ready())return say('Trage zuerst im Generator Worker-Adresse und Passwort ein.');$('v_sync').disabled=true;await syncCloud(false);renderHist();$('v_sync').disabled=false};
+addEventListener('cloudsynced',()=>{if(!$('vv').hidden)renderHist();if(!$('sv').hidden){renderPersonas();fillPick();renderPA()}});
 $('v_list').onclick=async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const r=getHist().find(x=>x.id===+b.dataset.id);if(!r)return;
@@ -678,6 +768,7 @@ $('v_list').onclick=async e=>{
     if(b.dataset.a==='use'){const f=await fileOf(r);blob=f;histId=r.id;$('title').value=r.title||$('title').value;$('ai').checked=r.kind==='ki';location.hash='#hoch';say('Video ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.')}
     if(b.dataset.a==='del'){
       if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';setTimeout(()=>{b.dataset.sure='';b.textContent='Löschen'},4000);return}
+      if(CL.on){await CL.req('/history/'+r.id,{method:'DELETE'});dispatchEvent(new Event('storagechanged'))}
       await delVideo(r.id).catch(()=>{});setHist(getHist().filter(x=>x.id!==r.id));$('v_playwrap').hidden=true;renderHist();renderPersonas();say('Video gelöscht.');
     }
   }catch(err){if(err.name!=='AbortError')say('Fehler: '+err.message)}
@@ -766,12 +857,13 @@ S('load').onclick=async()=>{
   }catch(e){say('Zahlen nicht geladen: '+e.message)}
   S('load').disabled=false;
 };
-$('v_clear').onclick=async()=>{if(confirmClear()){await idb('readwrite',s=>{s.clear()}).catch(()=>{});setHist([]);$('v_playwrap').hidden=true;renderHist();renderPersonas();say('Alle Videos gelöscht.')}};
+$('v_clear').onclick=async()=>{if(confirmClear()){if(CL.on)await CL.req('/all',{method:'DELETE'}).catch(e=>say('Cloud: '+e.message));await idb('readwrite',s=>{s.clear()}).catch(()=>{});setHist([]);$('v_playwrap').hidden=true;renderHist();renderPersonas();say('Alle Videos gelöscht.')}};
 let armed=0;function confirmClear(){if(Date.now()-armed<4000)return true;armed=Date.now();say('Tippe innerhalb von 4 Sekunden erneut, um wirklich alle Videos zu löschen.');return false}
 function route(){
   const vids=location.hash==='#videos';
   $('vv').hidden=!vids;if(vids){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderHist();say('Deine gespeicherten Videos.')}
   const open=location.hash==='#statistik';
+  if(vids||open||location.hash==='#personas')syncCloud(true);
   $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderPersonas();fillPick();renderPA();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});say(token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal, dann „Zahlen laden“.')}
 }
 addEventListener('hashchange',route);route();
