@@ -2,6 +2,7 @@
 <!-- Nach dem Domainkauf die Adressen anpassen und in der Google Search Console einreichen. Rechtstexte und die App (index.html) gehören nicht hinein. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://notsosecret.github.io/Schnittpult-/landing.html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://notsosecret.github.io/Schnittpult-/landing-en.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://notsosecret.github.io/Schnittpult-/ratgeber-youtube-shorts-erstellen.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://notsosecret.github.io/Schnittpult-/ratgeber-faceless-youtube-kanal.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://notsosecret.github.io/Schnittpult-/ratgeber-text-zu-video-ki.html</loc><lastmod>2026-12-15</lastmod></url>

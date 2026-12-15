@@ -9,11 +9,15 @@
 <meta name="theme-color" content="#fbf8f3">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Schnittpult – Aus einer Idee wird ein KI-Video">
 <meta property="og:description" content="Kurze vertikale KI-Videos erstellen und mit einem Tipp auf YouTube veröffentlichen. Kosten vorher sehen, Credits statt Überraschungsrechnung.">
 <meta property="og:url" content="https://notsosecret.github.io/Schnittpult-/landing.html">
-<!-- Canonical: nach dem Domainkauf „https://notsosecret.github.io/Schnittpult-/“ in dieser Datei überall durch die neue Adresse ersetzen (auch og:url und JSON-LD). -->
+<!-- Canonical: nach dem Domainkauf „https://notsosecret.github.io/Schnittpult-/“ in dieser Datei überall durch die neue Adresse ersetzen (auch og:url, hreflang und JSON-LD). Genauso in landing-en.html. -->
 <link rel="canonical" href="https://notsosecret.github.io/Schnittpult-/landing.html">
+<link rel="alternate" hreflang="de" href="https://notsosecret.github.io/Schnittpult-/landing.html">
+<link rel="alternate" hreflang="en" href="https://notsosecret.github.io/Schnittpult-/landing-en.html">
+<link rel="alternate" hreflang="x-default" href="https://notsosecret.github.io/Schnittpult-/landing.html">
 <meta property="og:image" content="https://notsosecret.github.io/Schnittpult-/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -21,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171321'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='%23ff8a3d'/%3E%3C/svg%3E">
 <!--
-  Schnittpult Landingpage, Version L1.3 (eigenständig, ändert index.html nicht).
+  Schnittpult Landingpage, Version L1.4 (eigenständig, ändert index.html nicht). Englische Fassung: landing-en.html, Inhalte, Preise und FAQ dort gleich halten.
   WICHTIG: Diese Seite ist noindex und darf NICHT aus der Live-App oder der öffentlichen Navigation verlinkt werden.
   Die Rechtstexte im Footer (impressum, datenschutz, agb, widerruf, kuendigen) sind unveröffentlichte Entwürfe mit Platzhaltern.
   Diese Links müssen aus der öffentlichen Navigation draußen bleiben, bis die Texte geprüft sind.
@@ -178,6 +182,8 @@ nav.main{display:none;gap:26px}
 nav.main a{color:var(--ink2);text-decoration:none;font-weight:600;font-size:.97rem}
 nav.main a:hover{color:var(--ink)}
 .hdr-cta{display:flex;gap:8px;align-items:center}
+.lang{display:inline-flex;align-items:center;min-height:40px;padding:0 10px;border-radius:10px;color:var(--ink2);font-weight:700;font-size:.93rem;text-decoration:none}
+.lang:hover{color:var(--ink);background:rgba(23,19,33,.06)}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:999px;font:inherit;font-weight:700;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;min-height:48px}
@@ -340,6 +346,7 @@ footer .logo{color:#fff}
       <a href="#faq">FAQ</a>
     </nav>
     <div class="hdr-cta">
+      <a class="lang" href="./landing-en.html" hreflang="en" lang="en" title="This page in English">EN</a>
       <a class="btn btn-ghost btn-sm" href="./index.html" data-an="cta_login">Anmelden</a>
       <a class="btn btn-primary btn-sm" href="./index.html" data-an="cta_hero">Kostenlos testen</a>
     </div>
@@ -507,6 +514,7 @@ footer .logo{color:#fff}
       <div>
         <a class="logo" href="#top"><i aria-hidden="true">▶</i>Schnittpult</a>
         <p style="margin:12px 0 0;max-width:26em">Aus einer Idee wird ein kurzes KI-Video, bereit für YouTube.</p>
+        <p style="margin:12px 0 0"><a href="./landing-en.html" hreflang="en" lang="en">This page in English</a></p>
       </div>
       <div>
         <h4>Seite</h4>
