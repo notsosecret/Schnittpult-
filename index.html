@@ -81,6 +81,8 @@ button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;backgro
 .meter.warn i{background:#d97706}.meter.full i{background:#b91c1c}
 .linkbtn{display:block;margin:12px 0 4px;padding:12px;text-align:center;font-weight:600;color:var(--ink);text-decoration:none;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}
 /* NAV */
+#setbtn{float:right;margin:8px 0;padding:8px 14px;border-radius:16px;text-decoration:none;font-size:1.2rem;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#setbtn[aria-current=page]{outline:2px solid #d40000}
 [hidden]{display:none!important}
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 header nav{display:none}
@@ -99,9 +101,10 @@ html{scroll-padding-top:90px}
 </style>
 </head>
 <body>
-<button id="theme" type="button"></button>
+<button id="theme" type="button" hidden></button>
+<a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.8 · Stand 15.12.2026 02:38 (MEZ)</p>
+<p id="ver">Version 2.9 · Stand 15.12.2026 02:47 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
 <main>
@@ -252,6 +255,21 @@ Schreib es in die Kommentare</textarea>
 <a href="#statistik" data-tab="statistik"><span aria-hidden="true">📊</span>Statistik</a>
 <a href="#personas" data-tab="personas"><span aria-hidden="true">🎭</span>Personas</a>
 </nav>
+
+<div id="st" hidden>
+<h2 class="vtitle">⚙️ Einstellungen</h2>
+<section>
+<label>App-Sprache<select id="set_ui"><option value="auto">Automatisch (wie Gerät)</option><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option></select></label>
+<p class="mut">Die App-Sprache ändert nur die Oberfläche. Die Sprache der Videos stellst du pro Persona ein.</p>
+<label>Design<select id="set_theme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
+<label>Standardsprache für neue Personas<select id="set_plang"><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="it">🇮🇹 Italiano</option><option value="tr">🇹🇷 Türkçe</option></select></label>
+<button type="button" id="set_all">Alle Personas auf diese Sprache setzen</button>
+</section>
+<section>
+<h2>Über</h2>
+<p class="mut" id="set_ver"></p>
+</section>
+</div>
 <div id="pm" hidden>
 <h2 class="vtitle">🎭 Personas</h2>
 <div class="grid" id="m_list"></div>
@@ -287,25 +305,113 @@ Schreib es in die Kommentare</textarea>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
+
+// ---------- App language ----------
+const UI=(()=>{let l;try{l=localStorage.getItem('uiLang')}catch(e){}if(!l||l==='auto')l=String(navigator.language||'de').toLowerCase().startsWith('de')?'de':'en';return l})();
+const LOC=()=>UI==='en'?'en-GB':'de-DE';
+function personaLang(){try{return localStorage.getItem('personaLang')||'en'}catch(e){return 'en'}}
+document.documentElement.lang=UI;
+const T_EN={"Erstellen": "Create", "Hochladen": "Upload", "Videos": "Videos", "Statistik": "Stats", "Personas": "Personas", "✨ KI-Generator": "✨ AI generator", "🔤 Textfolien": "🔤 Text slides", "🎞️ Meine Videos": "🎞️ My videos", "📊 Statistik": "📊 Stats", "🎭 Personas": "🎭 Personas", "🎭 Personas verwalten": "🎭 Manage personas", "Meine Videos": "My videos", "Weiter zum Hochladen": "Continue to upload", "Hauptnavigation": "Main navigation", "Art des Videos": "Video type", "Fortschritt": "Progress", "⚙️ Einstellungen": "⚙️ Settings", "Einstellungen": "Settings", "Persona": "Persona", "Persona wählen": "Choose persona", "Persona anwenden": "Apply persona", "Figur-Prompt kopieren": "Copy character prompt", "Video-Generator": "Video generator", "Worker-Adresse": "Worker address", "App-Passwort": "App password", "Szenen (eine pro Zeile, in dieser Reihenfolge)": "Scenes (one per line, in this order)", "Szenenideen der Persona einfügen": "Insert the persona's scene ideas", "Videolänge": "Video length", "10 Sekunden": "10 seconds", "15 Sekunden": "15 seconds", "30 Sekunden": "30 seconds", "45 Sekunden": "45 seconds", "60 Sekunden": "60 seconds", "Fertiges Video erzeugen (kostet Geld)": "Generate finished video (costs money)", "Video speichern": "Save video", "Textfolien (ohne KI)": "Text slides (no AI)", "Leerzeile = neue Szene. Erste Zeile = Überschrift.": "Blank line = new scene. First line = heading.", "Sprachaufnahme (optional)": "Voice recording (optional)", "Sekunden pro Szene ohne Aufnahme": "Seconds per scene without recording", "Video erstellen": "Create video", "Kanal verbinden": "Connect channel", "Google OAuth Client-ID": "Google OAuth client ID", "Mit YouTube verbinden": "Connect with YouTube", "Titel": "Title", "Beschreibung": "Description", "Privat": "Private", "Nicht gelistet": "Unlisted", "Öffentlich": "Public", "Enthält realistisch wirkende KI-Inhalte": "Contains realistic AI-generated content", "Speziell für Kinder": "Made for kids", "Video hochladen": "Upload video", "Bruno stößt langsam eine Tasse vom Tisch": "Bruno slowly pushes a cup off the table", "☁️ Cloud-Speicher": "☁️ Cloud storage", "Belegter Cloud-Speicher in GB": "Used cloud storage in GB", "nicht aktiv": "not active", "Alle": "All", "Anzeigen": "Show", "Alle Videos": "All videos", "Mit gespeicherter Datei": "With saved file", "Hochgeladen": "Uploaded", "Nicht hochgeladen": "Not uploaded", "☁️ Jetzt synchronisieren": "☁️ Sync now", "Aufrufe und Likes aktualisieren": "Refresh views and likes", "Wiedergabe": "Playback", "Alle Videos und den Verlauf löschen": "Delete all videos and history", "▶ Abspielen": "▶ Play", "⬇ Herunterladen": "⬇ Download", "In Fotos/Dateien sichern": "Save to Photos/Files", "Zum Hochladen verwenden": "Use for upload", "Löschen": "Delete", "Wirklich löschen?": "Really delete?", "Status prüfen": "Check status", "Video fertigstellen": "Finish video", "🧩 Alle Teile fertig": "🧩 All parts ready", "⚠️ Fehlgeschlagen": "⚠️ Failed", "nicht hochgeladen": "not uploaded", "privat": "private", "nicht gelistet": "unlisted", "öffentlich": "public", "hochgeladen": "uploaded", "Datei nicht auf diesem Gerät": "File not on this device", "☁️ Cloud": "☁️ Cloud", "KI-Video": "AI video", "Textfolien": "Text slides", "Datei": "File", "Auf YouTube ansehen": "Watch on YouTube", "Ohne Persona": "No persona", "Deine gespeicherten Videos.": "Your saved videos.", "Noch keine Videos. Erzeuge eines im Generator, es wird dann hier gespeichert.": "No videos yet. Generate one and it will be saved here.", "Keine Videos für diese Auswahl.": "No videos for this selection.", "Zeitraum": "Period", "7 Tage": "7 days", "28 Tage": "28 days", "90 Tage": "90 days", "365 Tage": "365 days", "Diagramm": "Chart", "Aufrufe": "Views", "Wiedergabeminuten": "Watch minutes", "Neue Abos": "New subscribers", "Likes": "Likes", "Zahlen laden": "Load numbers", "YouTube Analytics liegt meist 1–2 Tage zurück. „Ø %“ ist der durchschnittlich angesehene Anteil eines Videos.": "YouTube Analytics usually lags 1–2 days. “Ø %” is the average share of a video that was watched.", "Aufrufe pro Tag": "Views per day", "Wiedergabeminuten pro Tag": "Watch minutes per day", "Neue Abos pro Tag": "New subscribers per day", "Likes pro Tag": "Likes per day", "Diagramm pro Tag": "Chart per day", "Als Tabelle anzeigen": "Show as table", "Beste Videos im Zeitraum": "Top videos in this period", "Persona-Analyse": "Persona analysis", "Aufrufe pro Tag dieser Persona": "Views per day for this persona", "Videos dieser Persona": "Videos of this persona", "Personas im Vergleich": "Personas compared", "Nur Videos, die du mit dieser App hochgeladen hast.": "Only videos you uploaded with this app.", "Noch nicht geladen.": "Not loaded yet.", "Keine Daten.": "No data.", "Keine Daten im Zeitraum": "No data in this period", "Wiedergabezeit": "Watch time", "Ø angesehen": "Ø watched", "Ø Wiedergabedauer": "Ø view duration", "Erstellt": "Created", "Aufrufe gesamt": "Total views", "Ø Aufrufe pro Video": "Ø views per video", "Ø Aufrufe": "Ø views", "Ø Likes": "Ø likes", "Video": "Video", "Tag": "Day", "Minuten": "Minutes", "Abos": "Subscribers", "Noch keine Videos.": "No videos yet.", "Noch keine hochgeladenen Videos aus dieser App.": "No videos uploaded from this app yet.", "Keine Videos mit Aufrufen im Zeitraum.": "No videos with views in this period.", "Mit dieser Persona hast du noch keine Videos erstellt.": "You haven't created any videos with this persona yet.", "Verbinde den Kanal und tippe oben auf „Zahlen laden“ für Aufrufe und Wiedergabezeit.": "Connect your channel and tap “Load numbers” above for views and watch time.", "Tippe oben auf „Zahlen laden“.": "Tap “Load numbers” above.", "Tippe auf „Zahlen laden“.": "Tap “Load numbers”.", "Verbinde zuerst deinen Kanal, dann „Zahlen laden“.": "Connect your channel first, then “Load numbers”.", "+ Neue Persona": "+ New persona", "Persona bearbeiten": "Edit persona", "Neue Persona": "New persona", "Emoji": "Emoji", "Name": "Name", "Videotyp": "Video type", "KI-Video (Generator)": "AI video (generator)", "Format": "Format", "9:16 (Shorts)": "9:16 (Shorts)", "16:9 (Video)": "16:9 (Video)", "YouTube-Kanal (Notiz)": "YouTube channel (note)", "z. B. Bruno Shorts": "e.g. Bruno Shorts", "Figur und Stil (für KI-Prompts)": "Character and style (for AI prompts)", "Szenenideen (eine pro Zeile)": "Scene ideas (one per line)", "Titelvorlage": "Title template", "Sprache": "Language", "Sichtbarkeit": "Visibility", "Realistisch wirkende KI-Inhalte": "Realistic AI-generated content", "Speichern": "Save", "Speichern und in der App verwenden": "Save and use in the app", "Persona löschen": "Delete persona", "Sichern": "Backup", "Personas liegen nur in diesem Browser. Kopiere sie als Text, um sie zu sichern oder auf ein anderes Gerät zu übertragen.": "Copy your personas as text to back them up or move them to another device.", "Alle Personas kopieren": "Copy all personas", "Gesicherten Text einfügen": "Paste backup text", "Personas einfügen (ersetzt alle)": "Insert personas (replaces all)", "Tippe eine Persona an, um sie zu bearbeiten.": "Tap a persona to edit it.", "KI-Videos bekommen einen Sprecher in dieser Sprache. Titel und Beschreibung schreibst du selbst in dieser Sprache.": "AI videos get a narrator in this language. Write the title and description in this language yourself.", "Der Video-Generator spricht nur Englisch und Chinesisch. In dieser Sprache entstehen Videos ohne Sprecher, nur mit Geräuschen und Musik. Titel, Beschreibung und die YouTube-Spracheinstellung nutzen die gewählte Sprache.": "The video generator only speaks English and Chinese. In this language, videos have no narrator, only sounds and music. Title, description and the YouTube language setting use the selected language.", "☀️ Hell": "☀️ Light", "🌙 Dunkel": "🌙 Dark", "App-Sprache": "App language", "Automatisch (wie Gerät)": "Automatic (device)", "Design": "Appearance", "Automatisch": "Automatic", "Hell": "Light", "Dunkel": "Dark", "Standardsprache für neue Personas": "Default language for new personas", "Alle Personas auf diese Sprache setzen": "Set all personas to this language", "Die App-Sprache ändert nur die Oberfläche. Die Sprache der Videos stellst du pro Persona ein.": "The app language only changes the interface. Set the video language per persona.", "Über": "About", "Einstellungen gespeichert.": "Settings saved.", "Verbinde zuerst deinen Kanal.": "Connect your channel first.", "Kanal verbunden.": "Channel connected.", "Anmeldung fehlgeschlagen.": "Sign-in failed.", "Client-ID fehlt oder Google-Skript noch nicht geladen.": "Client ID missing or Google script not loaded yet.", "Kanal verbunden. Prüfe Titel und Einstellungen.": "Channel connected. Check title and settings.", "Verbinde zuerst deinen Kanal, dann lade dein Video hoch.": "Connect your channel first, then upload your video.", "Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.": "Choose persona, scenes and length, then “Generate finished video”.", "Worker-Adresse und Passwort ausfüllen.": "Fill in worker address and password.", "Worker-Adresse und Passwort fehlen": "Worker address and password are missing", "Diese Persona hat noch keine Szenenideen.": "This persona has no scene ideas yet.", "Szenenideen eingefügt. Du kannst sie anpassen.": "Scene ideas inserted. You can edit them.", "Fertiges Video bereit und unter „Videos“ gespeichert. Prüfe es und lade es hoch.": "Finished video ready and saved under “Videos”. Check it and upload it.", "Alle Teile sind fertig. Tippe unter „Videos“ auf „Video fertigstellen“.": "All parts are ready. Under “Videos”, tap “Finish video”.", "Alle Teile sind fertig. Tippe auf „Video fertigstellen“.": "All parts are ready. Tap “Finish video”.", "Das dauert ungewöhnlich lange. Das Video erscheint unter „Videos“, sobald es fertig ist.": "This is taking unusually long. The video will appear under “Videos” when it's ready.", "Der Eintrag wurde gelöscht.": "The entry was deleted.", "Setze dein Video zusammen. Display anlassen.": "Assembling your video. Keep the screen on.", "Ein unterbrochenes Video ist fertig und unter „Videos“ gespeichert.": "An interrupted video is finished and saved under “Videos”.", "Video ist fertig und gespeichert.": "Video is finished and saved.", "Noch nicht fertig. Schau in ein paar Minuten wieder.": "Not ready yet. Check again in a few minutes.", "Die Erzeugung ist fehlgeschlagen.": "Generation failed.", "Konnte den Status nicht prüfen. Sind Worker-Adresse und Passwort im Generator eingetragen?": "Couldn't check the status. Are worker address and password entered in the generator?", "Prüfe …": "Checking …", "Gib zuerst einen Text ein.": "Enter some text first.", "Erstelle Video. Display anlassen.": "Creating video. Keep the screen on.", "Video erstellt. Prüfe es und lade es dann hoch.": "Video created. Check it, then upload it.", "Verbinde den Kanal, wähle ein Video und gib einen Titel ein.": "Connect your channel, choose a video and enter a title.", "Lade hoch.": "Uploading.", "Video hochgeladen. Es steht jetzt im Verlauf unter „Statistik“.": "Video uploaded. You can find it under “Videos” and “Stats”.", "Verbindung beim Upload abgebrochen. Versuche es erneut.": "Connection lost during upload. Try again.", "Noch kein Video ausgewählt. Erstelle eines oder wähle es unter „Videos“ aus.": "No video selected yet. Create one or pick one under “Videos”.", "Verbinde zuerst deinen Kanal unter „Kanal“.": "Connect your channel first.", "Lade Zahlen …": "Loading numbers …", "Zahlen geladen.": "Numbers loaded.", "Anmeldung abgelaufen. Verbinde den Kanal erneut.": "Sign-in expired. Connect your channel again.", "Noch keine hochgeladenen Videos im Verlauf.": "No uploaded videos in your history yet.", "Aufrufe und Likes aktualisiert.": "Views and likes refreshed.", "Trage zuerst im Generator Worker-Adresse und Passwort ein.": "Enter worker address and password in the generator first.", "Trage im Generator Worker-Adresse und Passwort ein.": "Enter worker address and password in the generator.", "Lade Video aus der Cloud …": "Loading video from the cloud …", "Datei nicht mehr vorhanden": "File no longer available", "Download gestartet. Du findest das Video in der Dateien-App unter „Downloads“.": "Download started. You'll find the video in the Files app under “Downloads”.", "Video ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.": "Video selected. Check title and settings and tap “Upload video”.", "Video gelöscht.": "Video deleted.", "Alle Videos gelöscht.": "All videos deleted.", "Tippe innerhalb von 4 Sekunden erneut, um wirklich alle Videos zu löschen.": "Tap again within 4 seconds to really delete all videos.", "Cloud-Sync abgeschlossen.": "Cloud sync complete.", "Video ist auch in der Cloud gesichert.": "Video is also backed up in the cloud.", "Video konnte nicht im Browser gespeichert werden (Speicher voll?).": "Video couldn't be saved in the browser (storage full?).", "Gib der Persona einen Namen.": "Give the persona a name.", "Speichern geht in diesem Browser nicht.": "Saving doesn't work in this browser.", "Eine Persona muss bleiben.": "At least one persona must remain.", "Der Text ist keine gültige Persona-Sicherung.": "This text is not a valid persona backup.", "Personas kopiert. Füge den Text z. B. in Notizen ein.": "Personas copied. Paste the text into Notes, for example.", "Kopieren nicht möglich.": "Copying isn't possible.", "Prompt kopiert.": "Prompt copied.", "Cloud-Speicher ist noch nicht eingerichtet": "Cloud storage isn't set up yet", "Teil nicht lesbar": "Part not readable", "⚠️ Cloud-Sync nicht aktiv": "⚠️ Cloud sync not active", "Falsches Passwort": "Wrong password", "Video nicht in der Cloud": "Video not in the cloud", "R2-Speicher ist im Worker nicht eingerichtet": "R2 storage isn't set up in the worker", "APP_PASSWORD fehlt im Worker": "APP_PASSWORD is missing in the worker", "FAL_KEY fehlt im Worker": "FAL_KEY is missing in the worker", "Ungültige ID": "Invalid ID", "Erzeugung fehlgeschlagen": "Generation failed", "1 bis 6 Szenen pro Teil": "1 to 6 scenes per part", "Ein Teil muss 3 bis 15 Sekunden lang sein": "A part must be 3 to 15 seconds long", "Speichern geht nicht.": "Saving failed."};
+const T_KIND={'KI-Video':'AI video','Textfolien':'Text slides'};
+const T_RULES=[
+ [/^Fehler: ([\s\S]*)$/,m=>'Error: '+tr(m[1])],
+ [/^Fehler (\d+)$/,m=>'Error '+m[1]],
+ [/^Zahlen nicht geladen: ([\s\S]*)$/,m=>'Numbers not loaded: '+tr(m[1])],
+ [/^Nicht geladen: ([\s\S]*)$/,m=>'Not loaded: '+tr(m[1])],
+ [/^Erstellen fehlgeschlagen: ([\s\S]*)$/,m=>'Creating failed: '+tr(m[1])],
+ [/^Upload fehlgeschlagen: ([\s\S]*)$/,m=>'Upload failed: '+tr(m[1])],
+ [/^Upload fehlgeschlagen \((\d+)\)\.$/,m=>`Upload failed (${m[1]}).`],
+ [/^Zusammensetzen fehlgeschlagen: ([\s\S]*)$/,m=>'Assembling failed: '+tr(m[1])],
+ [/^Cloud-Sync fehlgeschlagen: ([\s\S]*)$/,m=>'Cloud sync failed: '+tr(m[1])],
+ [/^Cloud-Sicherung fehlgeschlagen: ([\s\S]*)\. Sie wird beim nächsten Sync wiederholt\.$/,m=>'Cloud backup failed: '+tr(m[1])+'. It will be retried at the next sync.'],
+ [/^Cloud: ([\s\S]*)$/,m=>'Cloud: '+tr(m[1])],
+ [/^Lade hoch: (\d+) %$/,m=>`Uploading: ${m[1]} %`],
+ [/^Persona angewendet: (.*?)\. Prüfe, ob du mit dem Kanal „(.*)“ verbunden bist\.$/,m=>`Persona applied: ${m[1]}. Make sure you're connected to the channel “${m[2]}”.`],
+ [/^Persona angewendet: (.*)$/,m=>'Persona applied: '+m[1]],
+ [/^„(.*)“ gespeichert\.$/,m=>`“${m[1]}” saved.`],
+ [/^„(.*)“ gelöscht\.$/,m=>`“${m[1]}” deleted.`],
+ [/^(\d+) Personas eingefügt\.$/,m=>m[1]+' personas inserted.'],
+ [/^(\d+) unterbrochene Videos sind fertig und unter „Videos“ gespeichert\.$/,m=>m[1]+' interrupted videos are finished and saved under “Videos”.'],
+ [/^Starte (\d+) Teil\(e\)\. Du kannst die App jetzt schließen: Das Video landet unter „Videos“\.$/,m=>`Starting ${m[1]} part(s). You can close the app now: the video will appear under “Videos”.`],
+ [/^KI erzeugt dein Video: (\d+) von (\d+) Teil\(en\) fertig \((\d+) s, Fortschritt geschätzt\)\. Du kannst die App schließen\.$/,m=>`AI is generating your video: ${m[1]} of ${m[2]} part(s) ready (${m[3]} s, estimated progress). You can close the app.`],
+ [/^Setze Teil (\d+) von (\d+) zusammen\. Display anlassen\.$/,m=>`Assembling part ${m[1]} of ${m[2]}. Keep the screen on.`],
+ [/^Sichere Video (\d+) von (\d+) in der Cloud …$/,m=>`Backing up video ${m[1]} of ${m[2]} to the cloud …`],
+ [/^Für (\d+) Sekunden brauchst du mindestens (\d+) Szenen \(eine pro Zeile\)\.$/,m=>`For ${m[1]} seconds you need at least ${m[2]} scenes (one per line).`],
+ [/^Höchstens (\d+) Szenen passen in (\d+) Sekunden\. Kürze die Liste oder wähle eine längere Videolänge\.$/,m=>`At most ${m[1]} scenes fit into ${m[2]} seconds. Shorten the list or choose a longer video.`],
+ [/^(\d+) Sekunden in (\d+) Teil\(en\)\. Geschätzte Kosten: ca\. ([\d.,]+)–([\d.,]+) \$, Fehlversuche nicht eingerechnet\.$/,m=>`${m[1]} seconds in ${m[2]} part(s). Estimated cost: about $${m[3]}–${m[4]}, failed attempts not included.`],
+ [/^Aufrufe pro Tag \((\d+) Tage\)$/,m=>`Views per day (${m[1]} days)`],
+ [/^(Aufrufe|Wiedergabeminuten|Neue Abos|Likes) pro Tag$/,m=>tr(m[1])+' per day'],
+ [/^Ausgewählt: (.*?)\.( Verbinde zuerst unten deinen Kanal\.)?$/,m=>`Selected: ${m[1]}.`+(m[2]?' Connect your channel below first.':'')],
+ [/^(.*) Aufrufe · (.*) Likes · (.*) Kommentare(?: · Ø (.*) % angesehen)?$/,m=>`${m[1]} views · ${m[2]} likes · ${m[3]} comments`+(m[4]?` · Ø ${m[4]} % watched`:'')],
+ [/^(\d+) Video\(s\) erstellt \((\d+) s\), aber noch keines hochgeladen\.$/,m=>`${m[1]} video(s) created (${m[2]} s), but none uploaded yet.`],
+ [/^Insgesamt (\d+) s Video erzeugt\.(?: Bestes Video: „(.*)“ mit (.*) Aufrufen\.)?$/,m=>`${m[1]} s of video generated in total.`+(m[2]?` Top video: “${m[2]}” with ${m[3]} views.`:'')],
+ [/^⏳ Wird erzeugt(?: \((\d+)\/(\d+) Teile\))?$/,m=>'⏳ Generating'+(m[1]?` (${m[1]}/${m[2]} parts)`:'')],
+ [/^(.*) von 10 GB$/,m=>m[1]+' of 10 GB'],
+ [/^(\d+) (?:Video|Videos) · (.*) % belegt · noch (.*) frei(?: \(Platz für ca\. (.*) weitere Videos dieser Größe\))?( · ⛔ Fast voll: Lösche alte Videos, sonst kostet weiterer Speicher Geld\.| · ⚠️ Bald voll\.)?$/,
+   m=>`${m[1]} ${m[1]==='1'?'video':'videos'} · ${m[2]} % used · ${m[3]} free`+(m[4]?` (room for about ${m[4]} more videos of this size)`:'')+(m[5]?(m[5].includes('⛔')?' · ⛔ Almost full: delete old videos, otherwise extra storage costs money.':' · ⚠️ Almost full.'):'')],
+ [/^([\s\S]*?) ?Auf diesem Gerät: (.*)\.$/,m=>(m[1]?tr(m[1].trim())+' ':'')+`On this device: ${m[2]}.`],
+ [/^Cloud-Speicher ist noch nicht eingerichtet(?: \((.*)\))?\.$/,m=>'Cloud storage isn\'t set up yet'+(m[1]?` (${tr(m[1])})`:'')+'.'],
+ [/^(☁️ Cloud-Sync aktiv: Verlauf, Personas und Videos sind auf allen Geräten gleich\. |⚠️ Cloud-Sync nicht aktiv(?: \((.*?)\))?\. |⚠️ Cloud-Sync aus: Trage im Generator Worker-Adresse und Passwort ein\. )(\d+) (?:Video|Videos) im Verlauf, (\d+) in der Cloud, (\d+) auf diesem Gerät \((.*)\)\.( Ohne Cloud löscht Safari gespeicherte Videos, wenn du die Seite 7 Tage nicht öffnest\.)?$/,
+   m=>(m[1].startsWith('☁️')?'☁️ Cloud sync active: history, personas and videos are the same on all devices. ':m[1].includes('nicht aktiv')?'⚠️ Cloud sync not active'+(m[2]?` (${tr(m[2])})`:'')+'. ':'⚠️ Cloud sync off: enter worker address and password in the generator. ')+`${m[3]} ${m[3]==='1'?'video':'videos'} in history, ${m[4]} in the cloud, ${m[5]} on this device (${m[6]}).`+(m[7]?' Without the cloud, Safari deletes saved videos if you don\'t open the page for 7 days.':'')],
+ [/^(\S+) (KI-Video|Textfolien) · (Shorts 9:16|Video 16:9)(?: · (\d+) s)?(?: · Kanal: (.*))?$/,m=>`${m[1]} ${T_KIND[m[2]]} · ${m[3]}`+(m[4]?` · ${m[4]} s`:'')+(m[5]?` · Channel: ${m[5]}`:'')],
+ [/^(KI-Video|Textfolien) · (Shorts 9:16|Video 16:9) · (.*)$/,m=>`${T_KIND[m[1]]} · ${m[2]} · ${m[3]}`],
+ [/^(\d+) Szenenideen(?: · (.*))?$/,m=>`${m[1]} scene ideas`+(m[2]?' · '+m[2]:'')],
+ [/^(.*): (.*) (Aufrufe|Wiedergabeminuten|Neue Abos|Likes)$/,m=>`${m[1]}: ${m[2]} ${tr(m[3]).toLowerCase()}`],
+ [/^Version (.*) · Stand (.*) \(MEZ\)$/,m=>`Version ${m[1]} · Updated ${m[2]} (CET)`],
+ [/^(.*) Std\.$/,m=>m[1]+' h'],
+ [/^(\d+) (\d+) s · (.*)$/,m=>m[0]],
+];
+function tr(t){
+  if(UI!=='en'||t==null)return t;
+  const s=String(t), k=s.trim();
+  if(!k)return s;
+  if(Object.prototype.hasOwnProperty.call(T_EN,k))return s.replace(k,T_EN[k]);
+  for(const [rx,fn] of T_RULES){const m=k.match(rx);if(m)return s.replace(k,fn(m))}
+  return s;
+}
+function i18nApply(root){
+  if(UI!=='en')return;
+  const SKIP=/^(TEXTAREA|SCRIPT|STYLE)$/;
+  const walk=n=>{
+    if(n.nodeType===3){if(n.parentNode&&!SKIP.test(n.parentNode.nodeName)){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
+    if(n.nodeType!==1)return;
+    for(const a of ['placeholder','aria-label','title']){const v=n.getAttribute(a);if(v){const t=tr(v);if(t!==v)n.setAttribute(a,t)}}
+    if(SKIP.test(n.nodeName))return;
+    for(const c of n.childNodes)walk(c);
+  };
+  walk(root);
+}
+function i18nStart(){
+  if(UI!=='en')return;
+  i18nApply(document.body);document.title=tr(document.title);
+  new MutationObserver(ms=>{for(const m of ms){
+    if(m.type==='characterData')i18nApply(m.target);
+    else if(m.type==='attributes')i18nApply(m.target);
+    else m.addedNodes.forEach(n=>i18nApply(n));
+  }}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+}
+
 const KINDS={ki:'KI-Video',eigene:'KI-Video',textfolien:'Textfolien'};
 const LENS=['10','15','30','45','60'];
 const LANGS={de:'🇩🇪 Deutsch',en:'🇬🇧 English',zh:'🇨🇳 中文',es:'🇪🇸 Español',fr:'🇫🇷 Français',it:'🇮🇹 Italiano',tr:'🇹🇷 Türkçe'};
 // Kling speaks English and Chinese; for other languages the video gets no narration.
 function langHint(l){return l==='en'?' Any narration or speech is in English.':l==='zh'?' Any narration or speech is in Mandarin Chinese.':' No narration, no speech, no dialogue: only natural sounds and music.'}
 const BASE=[
- {name:'Bruno',emoji:'🐱',lang:'de',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',ideas:'Bruno stößt langsam eine Tasse vom Tisch\nBruno verhandelt mit einem Saugroboter\nBruno als Koch, der die Zutaten aufisst',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',privacy:'private',ai:true,kids:false},
- {name:'Natur',emoji:'🏔️',lang:'de',kind:'ki',fmt:'16:9',dur:'30',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Slow drone flight over a misty alpine valley at sunrise, birdsong\nWaves rolling onto a rocky coast in golden evening light\nSlow glide through a colorful autumn forest, leaves falling, soft wind',title:'Entspannende Natur',desc:'Ruhige Naturaufnahmen. #natur',privacy:'private',ai:true,kids:false},
- {name:'Wissen kompakt',emoji:'💡',lang:'en',kind:'ki',fmt:'16:9',dur:'45',channel:'',prompt:'Documentary-style explainer footage for an educational channel. A calm, friendly narrator explains the topic in simple English. Realistic, detailed visuals and close-ups that show exactly what is being explained, soft background music, no on-screen text.',ideas:'Close-up of a honeybee landing on a flower and collecting nectar; the narrator explains that bees collect nectar, not honey\nInside the beehive, bees pass the nectar from mouth to mouth and fan it with their wings; the narrator explains how water evaporates\nBees seal the full honeycomb cells with wax; the narrator explains that the honey is now ready and keeps for years',title:'Wie Bienen Honig machen – in 45 Sekunden erklärt',desc:'Wissen kompakt: kurze Erklärvideos zu Natur und Alltag. #wissen #bienen',privacy:'private',ai:true,kids:false},
- {name:'Traumwelten',emoji:'🍄',lang:'de',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'Surreal, breathtaking fantasy nature from another world. Photorealistic cinematic quality, vivid saturated colors, magical glowing light, smooth slow camera movement, epic ambient soundscape with soft ethereal music. No people, no text.',ideas:'The camera glides past floating islands in the sky, waterfalls pour upward into the clouds, glowing birds circle around them\nA giant ancient turtle walks slowly along the seabed, carrying an entire blooming forest with tiny waterfalls on its shell\nNight in a forest of giant bioluminescent mushrooms, glowing spores drift upward like fireflies, translucent jellyfish float between the trees\nCrystal trees on a frozen lake shimmer in rainbow colors while the northern lights dance above and the crystals chime softly',title:'Diese Welt gibt es nicht 🍄✨',desc:'Fantastische Natur aus einer anderen Welt. KI-generiert. #fantasy #ainature #shorts',privacy:'private',ai:true,kids:false},
- {name:'KI-Tools',emoji:'🧠',lang:'de',kind:'textfolien',fmt:'16:9',dur:'15',channel:'',prompt:'',ideas:'5 kostenlose KI-Tools\nKI für E-Mails\nBilder mit KI erstellen',title:'5 kostenlose KI-Tools',desc:'Tools, die ich selbst nutze.',privacy:'private',ai:false,kids:false}
+ {name:'Bruno',emoji:'🐱',lang:'en',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',ideas:'Bruno slowly pushes a coffee mug off the table and looks proud\nBruno negotiates with a robot vacuum\nBruno as a chef who keeps eating the ingredients',title:'Bruno is in a bad mood',desc:'More from Bruno. #cat #shorts',privacy:'private',ai:true,kids:false},
+ {name:'Natur',emoji:'🏔️',lang:'en',kind:'ki',fmt:'16:9',dur:'30',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Slow drone flight over a misty alpine valley at sunrise, birdsong\nWaves rolling onto a rocky coast in golden evening light\nSlow glide through a colorful autumn forest, leaves falling, soft wind',title:'Relaxing nature',desc:'Calm nature footage. #nature #relax',privacy:'private',ai:true,kids:false},
+ {name:'Wissen kompakt',emoji:'💡',lang:'en',kind:'ki',fmt:'16:9',dur:'45',channel:'',prompt:'Documentary-style explainer footage for an educational channel. A calm, friendly narrator explains the topic in simple English. Realistic, detailed visuals and close-ups that show exactly what is being explained, soft background music, no on-screen text.',ideas:'Close-up of a honeybee landing on a flower and collecting nectar; the narrator explains that bees collect nectar, not honey\nInside the beehive, bees pass the nectar from mouth to mouth and fan it with their wings; the narrator explains how water evaporates\nBees seal the full honeycomb cells with wax; the narrator explains that the honey is now ready and keeps for years',title:'How bees make honey – explained in 45 seconds',desc:'Quick explainer videos about nature and everyday life. #learning #bees',privacy:'private',ai:true,kids:false},
+ {name:'Traumwelten',emoji:'🍄',lang:'en',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'Surreal, breathtaking fantasy nature from another world. Photorealistic cinematic quality, vivid saturated colors, magical glowing light, smooth slow camera movement, epic ambient soundscape with soft ethereal music. No people, no text.',ideas:'The camera glides past floating islands in the sky, waterfalls pour upward into the clouds, glowing birds circle around them\nA giant ancient turtle walks slowly along the seabed, carrying an entire blooming forest with tiny waterfalls on its shell\nNight in a forest of giant bioluminescent mushrooms, glowing spores drift upward like fireflies, translucent jellyfish float between the trees\nCrystal trees on a frozen lake shimmer in rainbow colors while the northern lights dance above and the crystals chime softly',title:'This world does not exist 🍄✨',desc:'Fantastic nature from another world. AI-generated. #fantasy #ainature #shorts',privacy:'private',ai:true,kids:false},
+ {name:'KI-Tools',emoji:'🧠',lang:'en',kind:'textfolien',fmt:'16:9',dur:'15',channel:'',prompt:'',ideas:'5 free AI tools\nAI for emails\nCreate images with AI',title:'5 free AI tools',desc:'Tools I actually use.',privacy:'private',ai:false,kids:false}
 ];
 function loadPersonas(){
   try{let x=JSON.parse(localStorage.getItem('personas'));
+    if(x&&x.length&&!localStorage.getItem('langMigr1')){const OLD={"Bruno": {"title": "Bruno hat schlechte Laune", "desc": "Neues von Bruno. #katze #shorts", "ideas": "Bruno stößt langsam eine Tasse vom Tisch\nBruno verhandelt mit einem Saugroboter\nBruno als Koch, der die Zutaten aufisst"}, "Natur": {"title": "Entspannende Natur", "desc": "Ruhige Naturaufnahmen. #natur"}, "Wissen kompakt": {"title": "Wie Bienen Honig machen – in 45 Sekunden erklärt", "desc": "Wissen kompakt: kurze Erklärvideos zu Natur und Alltag. #wissen #bienen"}, "Traumwelten": {"title": "Diese Welt gibt es nicht 🍄✨", "desc": "Fantastische Natur aus einer anderen Welt. KI-generiert. #fantasy #ainature #shorts"}, "KI-Tools": {"title": "5 kostenlose KI-Tools", "desc": "Tools, die ich selbst nutze.", "ideas": "5 kostenlose KI-Tools\nKI für E-Mails\nBilder mit KI erstellen"}},NEW={"Bruno": {"title": "Bruno is in a bad mood", "desc": "More from Bruno. #cat #shorts", "ideas": "Bruno slowly pushes a coffee mug off the table and looks proud\nBruno negotiates with a robot vacuum\nBruno as a chef who keeps eating the ingredients"}, "Natur": {"title": "Relaxing nature", "desc": "Calm nature footage. #nature #relax"}, "Wissen kompakt": {"title": "How bees make honey – explained in 45 seconds", "desc": "Quick explainer videos about nature and everyday life. #learning #bees"}, "Traumwelten": {"title": "This world does not exist 🍄✨", "desc": "Fantastic nature from another world. AI-generated. #fantasy #ainature #shorts"}, "KI-Tools": {"title": "5 free AI tools", "desc": "Tools I actually use.", "ideas": "5 free AI tools\nAI for emails\nCreate images with AI"}};
+      x.forEach(p=>{p.lang='en';const o=OLD[p.name];if(o)for(const k in o)if(p[k]===o[k])p[k]=NEW[p.name][k]});localStorage.setItem('personas',JSON.stringify(x));localStorage.setItem('langMigr1','1')}
     if(x&&x.length){let done;try{done=JSON.parse(localStorage.getItem('seeded'))}catch(e){}if(!Array.isArray(done))done=localStorage.getItem('seed')==='2'?['Natur','Wissen kompakt']:[];
       const add=BASE.filter(b=>b.name!=='Bruno'&&b.name!=='KI-Tools'&&!done.includes(b.name));
       if(add.length){add.forEach(b=>{if(!x.some(p=>p.name===b.name))x.push({...b})});localStorage.setItem('personas',JSON.stringify(x));localStorage.setItem('seeded',JSON.stringify([...done,...add.map(b=>b.name)]))}}
-    if(x&&x.length)return x.map(p=>{const q={...BASE[0],emoji:'🎬',kind:'ki',ideas:'',channel:'',privacy:'private',lang:'de',...p};if(!LANGS[q.lang])q.lang='de';if(!LENS.includes(String(q.dur)))q.dur='15';if(q.kind==='eigene')q.kind='ki';return q})}catch(e){}
-  try{localStorage.setItem('seeded',JSON.stringify(BASE.map(b=>b.name)))}catch(e){}
+    if(x&&x.length)return x.map(p=>{const q={...BASE[0],emoji:'🎬',kind:'ki',ideas:'',channel:'',privacy:'private',lang:personaLang(),...p};if(!LANGS[q.lang])q.lang=personaLang();if(!LENS.includes(String(q.dur)))q.dur='15';if(q.kind==='eigene')q.kind='ki';return q})}catch(e){}
+  try{localStorage.setItem('seeded',JSON.stringify(BASE.map(b=>b.name)));localStorage.setItem('langMigr1','1')}catch(e){}
   return BASE.map(p=>({...p}));
 }
 function savePersonas(list){try{localStorage.setItem('personas',JSON.stringify(list))}catch(e){return false}
@@ -366,7 +472,7 @@ async function syncCloud(quiet){
   finally{CL.busy=false;renderStorage()}
 }
 const QUOTA=10*1024**3;
-function gb(n){return (n/1024**3).toLocaleString('de-DE',{minimumFractionDigits:n<1024**3?2:1,maximumFractionDigits:2})+' GB'}
+function gb(n){return (n/1024**3).toLocaleString(LOC(),{minimumFractionDigits:n<1024**3?2:1,maximumFractionDigits:2})+' GB'}
 function renderStorage(){
   document.querySelectorAll('[data-store]').forEach(w=>{
     const txt=w.querySelector('[data-store-txt]'),bar=w.querySelector('[data-store-bar]'),note=w.querySelector('[data-store-note]'),m=bar.parentElement;
@@ -380,10 +486,10 @@ function renderStorage(){
     const avg=CL.usage.files?u/CL.usage.files:0;
     txt.textContent=`${gb(u)} von 10 GB`;bar.style.width=Math.max(pct,u?1:0)+'%';
     m.className='meter'+(pct>=95?' full':pct>=80?' warn':'');m.setAttribute('aria-valuenow',(u/1024**3).toFixed(2));
-    note.textContent=`${CL.usage.files} ${CL.usage.files===1?'Video':'Videos'} · ${pct.toLocaleString('de-DE',{maximumFractionDigits:1})} % belegt · noch ${gb(left)} frei`+(avg?` (Platz für ca. ${fmtInt(left/avg)} weitere Videos dieser Größe)`:'')+(pct>=95?' · ⛔ Fast voll: Lösche alte Videos, sonst kostet weiterer Speicher Geld.':pct>=80?' · ⚠️ Bald voll.':'');
+    note.textContent=`${CL.usage.files} ${CL.usage.files===1?'Video':'Videos'} · ${pct.toLocaleString(LOC(),{maximumFractionDigits:1})} % belegt · noch ${gb(left)} frei`+(avg?` (Platz für ca. ${fmtInt(left/avg)} weitere Videos dieser Größe)`:'')+(pct>=95?' · ⛔ Fast voll: Lösche alte Videos, sonst kostet weiterer Speicher Geld.':pct>=80?' · ⚠️ Bald voll.':'');
   });
 }
-const fmtInt=n=>Math.floor(n).toLocaleString('de-DE');
+const fmtInt=n=>Math.floor(n).toLocaleString(LOC());
 addEventListener('cloudsynced',renderStorage);
 async function addHist(r,file){
   const h=getHist();r.id=Date.now();r.created=new Date().toISOString();r.saved=false;
@@ -684,7 +790,7 @@ function render(){
 function fill(){
   const p=list[sel]||{};
   F.forEach(k=>{const el=M(k);if(el.type==='checkbox')el.checked=!!p[k];else el.value=p[k]??''});
-  M('etitle').textContent=list[sel]?'Persona bearbeiten':'Neue Persona';if(!M('lang').value)M('lang').value='de';langNote();
+  M('etitle').textContent=list[sel]?'Persona bearbeiten':'Neue Persona';if(!M('lang').value)M('lang').value=personaLang();langNote();
 }
 const read=()=>Object.fromEntries(F.map(k=>{const el=M(k);return[k,el.type==='checkbox'?el.checked:el.value.trim()]}));
 function save(){
@@ -693,7 +799,7 @@ function save(){
   if(!savePersonas(list)){say('Speichern geht in diesem Browser nicht.');return false}
   render();say('„'+p.name+'“ gespeichert.');return true;
 }
-M('add').onclick=()=>{sel=list.length;render();fill();M('lang').value='de';langNote();M('kind').value='ki';M('fmt').value='9:16';M('dur').value='15';M('privacy').value='private';M('ai').checked=true;M('edit').scrollIntoView({behavior:'smooth'});M('name').focus()};
+M('add').onclick=()=>{sel=list.length;render();fill();M('lang').value=personaLang();langNote();M('kind').value='ki';M('fmt').value='9:16';M('dur').value='15';M('privacy').value='private';M('ai').checked=true;M('edit').scrollIntoView({behavior:'smooth'});M('name').focus()};
 function langNote(){const l=M('lang').value;M('langnote').textContent=['en','zh'].includes(l)?'KI-Videos bekommen einen Sprecher in dieser Sprache. Titel und Beschreibung schreibst du selbst in dieser Sprache.':'Der Video-Generator spricht nur Englisch und Chinesisch. In dieser Sprache entstehen Videos ohne Sprecher, nur mit Geräuschen und Musik. Titel, Beschreibung und die YouTube-Spracheinstellung nutzen die gewählte Sprache.'}
 M('lang').onchange=langNote;
 M('save').onclick=save;
@@ -723,7 +829,7 @@ addEventListener('hashchange',route);route();
 </script>
 <script>
 (()=>{
-const S=id=>$('s_'+id), fmt=n=>Math.round(n).toLocaleString('de-DE'), esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S=id=>$('s_'+id), fmt=n=>Math.round(n).toLocaleString(LOC()), esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MET=[null,'Aufrufe','Wiedergabeminuten','Neue Abos','Likes'];
 let days=[], vidStats={}, retention={}, life={}, pDays={}, pDaysKey='';
 const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
@@ -734,7 +840,7 @@ async function api(url){
 }
 const AN='https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE';
 function tiles(t){
-  const list=[['Aufrufe',fmt(t.views)],['Wiedergabezeit',(t.min/60).toLocaleString('de-DE',{maximumFractionDigits:1})+' Std.'],['Ø angesehen',t.pct?t.pct.toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'],['Ø Wiedergabedauer',t.avd?Math.floor(t.avd/60)+':'+String(Math.round(t.avd%60)).padStart(2,'0'):'–'],['Neue Abos',fmt(t.subs)],['Likes',fmt(t.likes)]];
+  const list=[['Aufrufe',fmt(t.views)],['Wiedergabezeit',(t.min/60).toLocaleString(LOC(),{maximumFractionDigits:1})+' Std.'],['Ø angesehen',t.pct?t.pct.toLocaleString(LOC(),{maximumFractionDigits:1})+' %':'–'],['Ø Wiedergabedauer',t.avd?Math.floor(t.avd/60)+':'+String(Math.round(t.avd%60)).padStart(2,'0'):'–'],['Neue Abos',fmt(t.subs)],['Likes',fmt(t.likes)]];
   S('tiles').innerHTML=list.map(([l,v])=>`<section class="tile"><b>${v}</b><span>${l}</span></section>`).join('');
 }
 function barChart(c,rows,val,tipText,axis){
@@ -762,7 +868,7 @@ function hookTip(c,t){
     if(!b){t.hidden=true;return}t.hidden=false;t.textContent=c._tipText(b.d);t.style.left=Math.min(Math.max(0,x-60),r.width-180)+'px';t.style.top='0px'};
   c.addEventListener('pointermove',f);c.addEventListener('touchstart',f,{passive:true});c.addEventListener('pointerleave',()=>t.hidden=true);
 }
-const dLong=d=>new Date(d+'T00:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}), dShort=d=>new Date(d+'T00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'});
+const dLong=d=>new Date(d+'T00:00').toLocaleDateString(LOC(),{weekday:'short',day:'numeric',month:'short'}), dShort=d=>new Date(d+'T00:00').toLocaleDateString(LOC(),{day:'2-digit',month:'2-digit'});
 function drawChart(){
   const m=+S('metric').value;S('ctitle').textContent=MET[m]+' pro Tag';
   barChart(S('chart'),days,d=>d[m],d=>dLong(d[0])+': '+fmt(d[m])+' '+MET[m],d=>dShort(d[0]));
@@ -779,7 +885,7 @@ async function videoInfo(ids){
   }
   return out;
 }
-const KB=n=>n>1e6?(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':Math.round(n/1e3)+' KB';
+const KB=n=>n>1e6?(n/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+' MB':Math.round(n/1e3)+' KB';
 async function storageInfo(){
   renderStorage();
   const h=getHist(), saved=h.filter(r=>r.saved), used=saved.reduce((a,r)=>a+(r.size||0),0);
@@ -802,9 +908,9 @@ function renderHist(){
   const share=!!navigator.canShare&&navigator.canShare({files:[new File([''],'t.mp4',{type:'video/mp4'})]});
   $('v_list').innerHTML=h.map(r=>{
     const st=r.videoId&&vidStats[r.videoId], rt=r.videoId&&retention[r.videoId];
-    const when=new Date(r.created).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
+    const when=new Date(r.created).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'});
     const status=r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||'Auf YouTube ansehen')}</a><span class="pill">${{private:'privat',unlisted:'nicht gelistet',public:'öffentlich'}[r.privacy]||'hochgeladen'}</span>`:'<span class="pill">nicht hochgeladen</span>';
-    const nums=st?`<p class="mut">${fmt(st.views)} Aufrufe · ${fmt(st.likes)} Likes · ${fmt(st.comments)} Kommentare${rt?` · Ø ${rt.pct.toLocaleString('de-DE',{maximumFractionDigits:1})} % angesehen`:''}</p>`:'';
+    const nums=st?`<p class="mut">${fmt(st.views)} Aufrufe · ${fmt(st.likes)} Likes · ${fmt(st.comments)} Kommentare${rt?` · Ø ${rt.pct.toLocaleString(LOC(),{maximumFractionDigits:1})} % angesehen`:''}</p>`:'';
     const st2=r.status==='generating'?`<span class="pill">⏳ Wird erzeugt${r.parts>1?` (${r.ready||0}/${r.parts} Teile)`:''}</span><button type="button" data-a="check" data-id="${r.id}">Status prüfen</button>`:r.status==='parts'?`<span class="pill">🧩 Alle Teile fertig</span><button type="button" data-a="finish" data-id="${r.id}">Video fertigstellen</button>`:r.status==='failed'?`<span class="pill">⚠️ Fehlgeschlagen</span><span class="mut" style="font-size:.85rem">${esc(r.error||'')}</span>`:'';
     const btns=st2||((r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">Zum Hochladen verwenden</button>`:'<span class="pill">Datei nicht auf diesem Gerät</span>');
     return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}${r.cloud?'<span class="pill">☁️ Cloud</span>':''}</h3>
@@ -858,7 +964,7 @@ function renderPersonas(){
   if(!rows.length){S('pers').innerHTML='<p class="mut">Noch keine hochgeladenen Videos aus dieser App.</p>';return}
   const max=Math.max(1,...rows.map(([,a])=>a.views/a.n));
   S('pers').innerHTML=table([['Persona'],['Videos','n'],['Ø Aufrufe','n'],['Ø Likes','n'],['Ø %','n']],rows.map(([k,a])=>
-    `<tr><td>${esc(a.emoji||'')} ${esc(k)}<div class="hbar" style="width:${Math.max(2,100*(a.views/a.n)/max)}%"></div></td><td class="n">${a.n}</td><td class="n">${fmt(a.views/a.n)}</td><td class="n">${fmt(a.likes/a.n)}</td><td class="n">${a.pctN?(a.pctSum/a.pctN).toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'}</td></tr>`));
+    `<tr><td>${esc(a.emoji||'')} ${esc(k)}<div class="hbar" style="width:${Math.max(2,100*(a.views/a.n)/max)}%"></div></td><td class="n">${a.n}</td><td class="n">${fmt(a.views/a.n)}</td><td class="n">${fmt(a.likes/a.n)}</td><td class="n">${a.pctN?(a.pctSum/a.pctN).toLocaleString(LOC(),{maximumFractionDigits:1})+' %':'–'}</td></tr>`));
 }
 function paNames(){
   const n=[...loadPersonas().map(p=>p.name),...getHist().map(r=>r.persona||'Ohne Persona')];return [...new Set(n)];
@@ -880,13 +986,13 @@ async function renderPA(){
   const likes=up.reduce((a,r)=>a+(vidStats[r.videoId]?.likes??life[r.videoId]?.likes??0),0);
   const pcts=up.map(r=>life[r.videoId]?.pct).filter(v=>v!=null);
   const secs=h.reduce((a,r)=>a+(+r.dur||0),0), have=up.some(r=>vidStats[r.videoId]||life[r.videoId]);
-  const T=[['Erstellt',fmt(h.length)],['Hochgeladen',fmt(up.length)],['Aufrufe gesamt',have?fmt(views):'–'],['Ø Aufrufe pro Video',have&&up.length?fmt(views/up.length):'–'],['Ø angesehen',pcts.length?(pcts.reduce((a,b)=>a+b,0)/pcts.length).toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'],['Wiedergabezeit',have?(sum('min')/60).toLocaleString('de-DE',{maximumFractionDigits:1})+' Std.':'–'],['Likes',have?fmt(likes):'–'],['Neue Abos',have?fmt(sum('subs')):'–']];
+  const T=[['Erstellt',fmt(h.length)],['Hochgeladen',fmt(up.length)],['Aufrufe gesamt',have?fmt(views):'–'],['Ø Aufrufe pro Video',have&&up.length?fmt(views/up.length):'–'],['Ø angesehen',pcts.length?(pcts.reduce((a,b)=>a+b,0)/pcts.length).toLocaleString(LOC(),{maximumFractionDigits:1})+' %':'–'],['Wiedergabezeit',have?(sum('min')/60).toLocaleString(LOC(),{maximumFractionDigits:1})+' Std.':'–'],['Likes',have?fmt(likes):'–'],['Neue Abos',have?fmt(sum('subs')):'–']];
   S('ptiles').innerHTML=T.map(([l,v])=>`<section class="tile"><b>${v}</b><span>${l}</span></section>`).join('');
   const best=[...up].sort((a,b)=>(vidStats[b.videoId]?.views||0)-(vidStats[a.videoId]?.views||0))[0];
   S('pnote').textContent=!h.length?'Mit dieser Persona hast du noch keine Videos erstellt.':!up.length?`${h.length} Video(s) erstellt (${secs} s), aber noch keines hochgeladen.`:!token?'Verbinde den Kanal und tippe oben auf „Zahlen laden“ für Aufrufe und Wiedergabezeit.':!have?'Tippe oben auf „Zahlen laden“.':`Insgesamt ${secs} s Video erzeugt.${best&&vidStats[best.videoId]?' Bestes Video: „'+(best.title||vidStats[best.videoId].title)+'“ mit '+fmt(vidStats[best.videoId].views)+' Aufrufen.':''}`;
   S('pvids').innerHTML=h.length?table([['Video'],['Aufrufe','n'],['Ø %','n'],['Likes','n']],h.map(r=>{
     const st=vidStats[r.videoId], lf=life[r.videoId];
-    return `<tr><td>${r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||st?.title||'Video')}</a>`:esc(r.title||'Nicht hochgeladen')+' <span class="pill">nicht hochgeladen</span>'}<div class="mut" style="font-size:.8rem">${new Date(r.created).toLocaleDateString('de-DE')}</div></td><td class="n">${st||lf?fmt(st?.views??lf.views):'–'}</td><td class="n">${lf?lf.pct.toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–'}</td><td class="n">${st||lf?fmt(st?.likes??lf.likes):'–'}</td></tr>`;
+    return `<tr><td>${r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||st?.title||'Video')}</a>`:esc(r.title||'Nicht hochgeladen')+' <span class="pill">nicht hochgeladen</span>'}<div class="mut" style="font-size:.8rem">${new Date(r.created).toLocaleDateString(LOC())}</div></td><td class="n">${st||lf?fmt(st?.views??lf.views):'–'}</td><td class="n">${lf?lf.pct.toLocaleString(LOC(),{maximumFractionDigits:1})+' %':'–'}</td><td class="n">${st||lf?fmt(st?.likes??lf.likes):'–'}</td></tr>`;
   })):'<p class="mut">Noch keine Videos.</p>';
   const n=+S('range').value; S('pctitle').textContent=`Aufrufe pro Tag (${n} Tage)`;
   pDaysKey=name+'|'+n;
@@ -908,7 +1014,7 @@ S('load').onclick=async()=>{
     tiles({views:t[0],min:t[1],avd:t[2],pct:t[3],subs:t[4],likes:t[5]});
     const d=await api(AN+range+'&dimensions=day&sort=day&metrics=views,estimatedMinutesWatched,subscribersGained,likes');
     days=d.rows||[];drawChart();
-    S('days').innerHTML=days.length?table([['Tag'],['Aufrufe','n'],['Minuten','n'],['Abos','n'],['Likes','n']],[...days].reverse().map(r=>`<tr><td>${new Date(r[0]+'T00:00').toLocaleDateString('de-DE')}</td>${r.slice(1).map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>`)):'<p class="mut">Keine Daten.</p>';
+    S('days').innerHTML=days.length?table([['Tag'],['Aufrufe','n'],['Minuten','n'],['Abos','n'],['Likes','n']],[...days].reverse().map(r=>`<tr><td>${new Date(r[0]+'T00:00').toLocaleDateString(LOC())}</td>${r.slice(1).map(v=>`<td class="n">${fmt(v)}</td>`).join('')}</tr>`)):'<p class="mut">Keine Daten.</p>';
     const top=await api(AN+range+'&dimensions=video&sort=-views&maxResults=25&metrics=views,estimatedMinutesWatched,averageViewPercentage,likes,subscribersGained');
     const tr=top.rows||[];
     const histIds=getHist().filter(r=>r.videoId).map(r=>r.videoId);
@@ -918,7 +1024,7 @@ S('load').onclick=async()=>{
       (h.rows||[]).forEach(r=>{retention[r[0]]={pct:r[3]};life[r[0]]={views:r[1],min:r[2],pct:r[3],likes:r[4],subs:r[5]}});
     }
     vidStats=await videoInfo([...new Set([...tr.map(r=>r[0]),...histIds])]);
-    S('top').innerHTML=tr.length?table([['Video'],['Aufrufe','n'],['Ø %','n'],['Minuten','n'],['Likes','n']],tr.map(r=>`<tr><td><a href="https://youtu.be/${esc(r[0])}" target="_blank" rel="noopener">${esc(vidStats[r[0]]?.title||r[0])}</a></td><td class="n">${fmt(r[1])}</td><td class="n">${r[3].toLocaleString('de-DE',{maximumFractionDigits:1})} %</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[4])}</td></tr>`)):'<p class="mut">Keine Videos mit Aufrufen im Zeitraum.</p>';
+    S('top').innerHTML=tr.length?table([['Video'],['Aufrufe','n'],['Ø %','n'],['Minuten','n'],['Likes','n']],tr.map(r=>`<tr><td><a href="https://youtu.be/${esc(r[0])}" target="_blank" rel="noopener">${esc(vidStats[r[0]]?.title||r[0])}</a></td><td class="n">${fmt(r[1])}</td><td class="n">${r[3].toLocaleString(LOC(),{maximumFractionDigits:1})} %</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[4])}</td></tr>`)):'<p class="mut">Keine Videos mit Aufrufen im Zeitraum.</p>';
     pDays={};renderPersonas();await renderPA();say('Zahlen geladen.');
   }catch(e){say('Zahlen nicht geladen: '+e.message)}
   S('load').disabled=false;
@@ -937,28 +1043,45 @@ addEventListener('hashchange',route);route();
 </script>
 <script>
 (()=>{
-const ALIAS={'':'ki','#':'ki','#erstellen':'ki','#persona':'ki','#ki':'ki','#text':'text','#hochladen':'hochladen','#hoch':'hochladen','#kanal':'hochladen','#videos':'videos','#statistik':'statistik','#personas':'personas'};
-const TAB={ki:'erstellen',text:'erstellen',hochladen:'hochladen',videos:'videos',statistik:'statistik',personas:'personas'};
+const ALIAS={'#einstellungen':'einstellungen','':'ki','#':'ki','#erstellen':'ki','#persona':'ki','#ki':'ki','#text':'text','#hochladen':'hochladen','#hoch':'hochladen','#kanal':'hochladen','#videos':'videos','#statistik':'statistik','#personas':'personas'};
+const TAB={einstellungen:'einstellungen',ki:'erstellen',text:'erstellen',hochladen:'hochladen',videos:'videos',statistik:'statistik',personas:'personas'};
 const SECT={ki:['sec-persona','sec-ki'],text:['sec-persona','sec-text'],hochladen:['sec-hoch','sec-kanal']};
-const TITLE={erstellen:'Erstellen',hochladen:'Hochladen',videos:'Meine Videos',statistik:'Statistik',personas:'Personas'};
+const TITLE={einstellungen:'Einstellungen',erstellen:'Erstellen',hochladen:'Hochladen',videos:'Meine Videos',statistik:'Statistik',personas:'Personas'};
 let last='';
 function nav(){
   const v=ALIAS[location.hash]??'ki', tab=TAB[v], inMain=!!SECT[v];
   document.querySelector('main').hidden=!inMain;
-  $('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';
+  $('vv').hidden=v!=='videos';$('sv').hidden=v!=='statistik';$('pm').hidden=v!=='personas';$('st').hidden=v!=='einstellungen';
+  if(v==='einstellungen')$('setbtn').setAttribute('aria-current','page');else $('setbtn').removeAttribute('aria-current');
   document.querySelectorAll('main > section, main > .seg').forEach(el=>{el.hidden=inMain&&!(el.classList.contains('seg')?v!=='hochladen':SECT[v].includes(el.id))});
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.querySelectorAll('.seg a').forEach(a=>a.setAttribute('aria-selected',String(a.dataset.seg===v)));
   if(v==='hochladen'){
-    const n=blob?(blob.name||'Video')+' ('+(blob.size/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB)':'';
+    const n=blob?(blob.name||'Video')+' ('+(blob.size/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+' MB)':'';
     $('upinfo').textContent=n?'Ausgewählt: '+n+'.'+(token?'':' Verbinde zuerst unten deinen Kanal.'):'Noch kein Video ausgewählt. Erstelle eines oder wähle es unter „Videos“ aus.';
   }
-  if(v!==last){const top=()=>window.scrollTo(0,0);top();requestAnimationFrame(top);setTimeout(top,60);document.title=TITLE[tab]+' · Schnittpult';
-    if(last&&TAB[last]!==tab){if(tab==='erstellen')say('Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.');if(tab==='hochladen')say(token?'Kanal verbunden. Prüfe Titel und Einstellungen.':'Verbinde zuerst deinen Kanal, dann lade dein Video hoch.')}}
+  if(v!==last){const top=()=>window.scrollTo(0,0);top();requestAnimationFrame(top);setTimeout(top,60);document.title=tr(TITLE[tab])+' · Schnittpult';
+    if(last&&TAB[last]!==tab){if(tab==='erstellen')say('Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.');if(tab==='einstellungen')say('Wähle App-Sprache und Design.');if(tab==='hochladen')say(token?'Kanal verbunden. Prüfe Titel und Einstellungen.':'Verbinde zuerst deinen Kanal, dann lade dein Video hoch.')}}
   last=v;
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 addEventListener('hashchange',nav);nav();
+})();
+</script>
+<script>
+(()=>{
+  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+  $('set_ui').value=get('uiLang')||'auto';
+  $('set_theme').value=get('theme')||'auto';
+  $('set_plang').value=personaLang();
+  $('set_ver').textContent=$('ver').textContent;
+  $('set_ui').onchange=()=>{set('uiLang',$('set_ui').value);location.reload()};
+  $('set_theme').onchange=()=>{const v=$('set_theme').value;set('theme',v==='auto'?null:v);document.documentElement.dataset.theme=v==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):v;dispatchEvent(new Event('resize'));say('Einstellungen gespeichert.')};
+  $('set_plang').onchange=()=>{set('personaLang',$('set_plang').value);say('Einstellungen gespeichert.')};
+  $('set_all').onclick=()=>{const l=$('set_plang').value,list=loadPersonas().map(p=>({...p,lang:l}));savePersonas(list);if(typeof personas!=='undefined'){personas=loadPersonas();show(+$('pick').value||0)}say('„'+(LANGS[l]||l)+'“ gespeichert.')};
+  // English sample text for the text-slides editor
+  const sc=$('script');if(UI==='en'&&sc.value.startsWith('5 kostenlose KI-Tools'))sc.value='5 free AI tools\nthat save you time\n\n1. Claude\nDrafts for emails and texts\n\n2. DeepL\nTranslate texts quickly\n\n3. Canva\nGraphics from templates\n\n4. NotebookLM\nAsk questions about your own documents\n\n5. Otter\nLet meetings be transcribed\n\nWhich one will you try first?\nTell me in the comments';
+  i18nStart();
 })();
 </script>
 <script>
