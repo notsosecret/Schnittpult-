@@ -33,7 +33,7 @@ Die großen Verzeichnisse sind englisch. Felder heißen je nach Seite etwas ande
 | Feld | Text |
 |---|---|
 | Name | Clipwork |
-| URL | https://clipwerk.online/landing.html |
+| URL | https://clipwerk.online/ |
 | Tagline (≤ 60 Zeichen) | Turn one idea into a finished YouTube Short with AI |
 | Kurzbeschreibung (≤ 160 Zeichen) | AI video generator for YouTube Shorts: script, AI clips, voice-over and captions from one idea, with the cost shown before you generate. |
 | Kategorie | Video Generator, Text to Video, Social Media / YouTube |

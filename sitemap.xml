@@ -2,7 +2,7 @@
 <!-- In der Google Search Console einreichen (https://clipwerk.online/sitemap.xml). Rechtstexte und die App (index.html) gehören nicht hinein. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://clipwerk.online/landing.html</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://clipwerk.online/landing-en.html</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://clipwerk.online/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clipwerk.online/ratgeber-youtube-shorts-erstellen.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clipwerk.online/ratgeber-faceless-youtube-kanal.html</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://clipwerk.online/ratgeber-text-zu-video-ki.html</loc><lastmod>2026-12-15</lastmod></url>

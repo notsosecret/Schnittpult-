@@ -14,11 +14,11 @@ button{padding:10px 16px;font:inherit;cursor:pointer}.err{color:#b00020;font-wei
 <body>
 <main id="m"><h1>TESTMODUS: Clipwork gegen den Test-Worker</h1><p>Wird geladen …</p></main>
 <script>
-/* Testseite: lädt die echte App (../index.html) unverändert, aber
+/* Testseite: lädt die echte App (../app/index.html) unverändert, aber
    1. mit eigenem Speicher (alle Schlüssel von localStorage/sessionStorage bekommen das Präfix "TEST:", die Live-App bleibt unberührt),
    2. nur mit einer Test-Worker-Adresse (https, Name enthält "test", nicht die Live-Adresse),
    3. mit gut sichtbarem Banner "TESTMODUS", noindex und geändertem Titel.
-   Die Live-App (index.html) wird dafür nicht verändert. Keine Schlüssel in dieser Datei. Anleitung: docs/test-setup.md */
+   Die Live-App (app/index.html) wird dafür nicht verändert. Keine Schlüssel in dieser Datei. Anleitung: docs/test-setup.md */
 (()=>{
 const NS='TEST:', m=document.getElementById('m');
 const real=window.localStorage;
@@ -54,7 +54,7 @@ async function start(){
   if(!w)return ask('');
   const e=check(w);if(e)return ask(e);
   let html;
-  try{const r=await fetch(new URL('../index.html',location.href),{cache:'no-store'});if(!r.ok)throw Error('Status '+r.status);html=await r.text()}
+  try{const r=await fetch(new URL('../app/index.html',location.href),{cache:'no-store'});if(!r.ok)throw Error('Status '+r.status);html=await r.text()}
   catch(x){m.innerHTML='<h1>TESTMODUS</h1><p class="err">Die App konnte nicht geladen werden: '+esc(x.message)+'</p>';return}
   const ver=(html.match(/<p id="ver">([^<]*)</)||[])[1];
   if(!ver||!/<head>/.test(html)||!/<body>/.test(html)||!/<title>[^<]*<\/title>/.test(html)){m.innerHTML='<h1>TESTMODUS</h1><p class="err">Die Struktur der App hat sich geändert. Diese Testseite muss angepasst werden.</p>';return}
