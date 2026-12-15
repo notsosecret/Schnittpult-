@@ -80,7 +80,7 @@ button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;backgro
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.3 · Stand 15.12.2026 01:42 (MEZ)</p>
+<p id="ver">Version 2.4 · Stand 15.12.2026 02:00 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#personas">⚙︎ Personas</a><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">Generator</a><a href="#text">Textfolien</a><a href="#hoch">Hochladen</a><a href="#videos">🎞️ Meine Videos</a><a href="#statistik">📊 Statistik</a></nav></header>
 
 <main>
@@ -262,13 +262,16 @@ const BASE=[
  {name:'Bruno',emoji:'🐱',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',ideas:'Bruno stößt langsam eine Tasse vom Tisch\nBruno verhandelt mit einem Saugroboter\nBruno als Koch, der die Zutaten aufisst',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',privacy:'private',ai:true,kids:false},
  {name:'Natur',emoji:'🏔️',kind:'ki',fmt:'16:9',dur:'30',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Slow drone flight over a misty alpine valley at sunrise, birdsong\nWaves rolling onto a rocky coast in golden evening light\nSlow glide through a colorful autumn forest, leaves falling, soft wind',title:'Entspannende Natur',desc:'Ruhige Naturaufnahmen. #natur',privacy:'private',ai:true,kids:false},
  {name:'Wissen kompakt',emoji:'💡',kind:'ki',fmt:'16:9',dur:'45',channel:'',prompt:'Documentary-style explainer footage for an educational channel. A calm, friendly narrator explains the topic in simple English. Realistic, detailed visuals and close-ups that show exactly what is being explained, soft background music, no on-screen text.',ideas:'Close-up of a honeybee landing on a flower and collecting nectar; the narrator explains that bees collect nectar, not honey\nInside the beehive, bees pass the nectar from mouth to mouth and fan it with their wings; the narrator explains how water evaporates\nBees seal the full honeycomb cells with wax; the narrator explains that the honey is now ready and keeps for years',title:'Wie Bienen Honig machen – in 45 Sekunden erklärt',desc:'Wissen kompakt: kurze Erklärvideos zu Natur und Alltag. #wissen #bienen',privacy:'private',ai:true,kids:false},
+ {name:'Traumwelten',emoji:'🍄',kind:'ki',fmt:'9:16',dur:'15',channel:'',prompt:'Surreal, breathtaking fantasy nature from another world. Photorealistic cinematic quality, vivid saturated colors, magical glowing light, smooth slow camera movement, epic ambient soundscape with soft ethereal music. No people, no text.',ideas:'The camera glides past floating islands in the sky, waterfalls pour upward into the clouds, glowing birds circle around them\nA giant ancient turtle walks slowly along the seabed, carrying an entire blooming forest with tiny waterfalls on its shell\nNight in a forest of giant bioluminescent mushrooms, glowing spores drift upward like fireflies, translucent jellyfish float between the trees\nCrystal trees on a frozen lake shimmer in rainbow colors while the northern lights dance above and the crystals chime softly',title:'Diese Welt gibt es nicht 🍄✨',desc:'Fantastische Natur aus einer anderen Welt. KI-generiert. #fantasy #ainature #shorts',privacy:'private',ai:true,kids:false},
  {name:'KI-Tools',emoji:'🧠',kind:'textfolien',fmt:'16:9',dur:'15',channel:'',prompt:'',ideas:'5 kostenlose KI-Tools\nKI für E-Mails\nBilder mit KI erstellen',title:'5 kostenlose KI-Tools',desc:'Tools, die ich selbst nutze.',privacy:'private',ai:false,kids:false}
 ];
 function loadPersonas(){
   try{let x=JSON.parse(localStorage.getItem('personas'));
-    if(x&&x.length&&localStorage.getItem('seed')!=='2'){BASE.filter(b=>b.name!=='Bruno'&&b.name!=='KI-Tools'&&!x.some(p=>p.name===b.name)).forEach(b=>x.push({...b}));localStorage.setItem('personas',JSON.stringify(x));localStorage.setItem('seed','2')}
+    if(x&&x.length){let done;try{done=JSON.parse(localStorage.getItem('seeded'))}catch(e){}if(!Array.isArray(done))done=localStorage.getItem('seed')==='2'?['Natur','Wissen kompakt']:[];
+      const add=BASE.filter(b=>b.name!=='Bruno'&&b.name!=='KI-Tools'&&!done.includes(b.name));
+      if(add.length){add.forEach(b=>{if(!x.some(p=>p.name===b.name))x.push({...b})});localStorage.setItem('personas',JSON.stringify(x));localStorage.setItem('seeded',JSON.stringify([...done,...add.map(b=>b.name)]))}}
     if(x&&x.length)return x.map(p=>{const q={...BASE[0],emoji:'🎬',kind:'ki',ideas:'',channel:'',privacy:'private',...p};if(!LENS.includes(String(q.dur)))q.dur='15';if(q.kind==='eigene')q.kind='ki';return q})}catch(e){}
-  try{localStorage.setItem('seed','2')}catch(e){}
+  try{localStorage.setItem('seeded',JSON.stringify(BASE.map(b=>b.name)))}catch(e){}
   return BASE.map(p=>({...p}));
 }
 function savePersonas(list){try{localStorage.setItem('personas',JSON.stringify(list));return true}catch(e){return false}}
