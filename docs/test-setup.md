@@ -11,7 +11,7 @@ Stand 15.12.2026. Alles hier ist **vorbereitet, nichts ist angelegt**: Es gibt k
 | Speicher (R2) | `schnittpult-videos` | `schnittpult-videos-test` |
 | Secrets und Variablen | die bestehenden | eigene, nur für den Test-Worker (`SUBSCRIPTIONS_ENABLED=1` fest in `wrangler.test.jsonc`) |
 | Stripe | nicht angeschlossen | nur **Testmodus** (der Worker lehnt Live-Schlüssel ohnehin ab) |
-| App | `https://notsosecret.github.io/Schnittpult-/` | `https://notsosecret.github.io/Schnittpult-/test/` (lädt dieselbe `index.html`, aber mit eigenem Browser-Speicher, Banner **TESTMODUS** und `noindex`; nirgends verlinkt) |
+| App | `https://clipwerk.online/` | `https://clipwerk.online/test/` (lädt dieselbe `index.html`, aber mit eigenem Browser-Speicher, Banner **TESTMODUS** und `noindex`; nirgends verlinkt) |
 
 Warum die Live-Seite unberührt bleibt:
 - `wrangler.jsonc` ist **unverändert**. Der Cloudflare-Build liest nur diese Datei. Ein Probelauf `wrangler deploy --dry-run` mit ihr klappt wie vorher.
@@ -71,7 +71,7 @@ Oben im Stripe-Dashboard den **Testmodus** einschalten (ein Live-Schlüssel wird
 
 ## Teil D: Test-Seite öffnen
 
-1. `https://notsosecret.github.io/Schnittpult-/test/` öffnen (erst, wenn die Test-Seite auf `main` veröffentlicht ist; das ist der Fall, sobald du den Merge freigegeben hast).
+1. `https://clipwerk.online/test/` öffnen (erst, wenn die Test-Seite auf `main` veröffentlicht ist; das ist der Fall, sobald du den Merge freigegeben hast).
 2. Die Adresse des Test-Workers eintragen, „Testmodus starten“. Oben erscheint der gelb-schwarze Streifen **TESTMODUS**. Alternativ einmalig `…/test/?worker=https://<test-worker>`.
 3. Test-Daten löschen: Knopf „Zurücksetzen“ im Streifen. Die Live-App bleibt unberührt.
 

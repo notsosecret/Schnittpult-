@@ -1,4 +1,4 @@
-# Schnittpult
+# Clipwork
 
 Single-file web app: everything lives in `index.html`.
 

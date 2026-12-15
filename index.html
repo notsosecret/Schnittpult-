@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d40000">
-<title>Schnittpult</title>
+<title>Clipwork</title>
 <script>
 /* Design before the first paint: saved choice, else the system preference (first visit). */
 (()=>{
@@ -272,8 +272,8 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
-<h1>Schnittpult</h1>
-<p id="ver">Version 3.54 · Stand 15.12.2026 16:45</p>
+<h1>Clipwork</h1>
+<p id="ver">Version 3.55 · Stand 15.12.2026 17:13</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -510,7 +510,7 @@ Schreib es in die Kommentare</textarea>
 
 <div id="ab" hidden>
 <h2 class="vtitle">💳 Abo und Guthaben</h2>
-<section id="ab_wall" hidden><h2>🔒 Abo erforderlich</h2><p>Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif. Danach schaltet sich die App frei, ohne dass du etwas neu laden musst.</p></section>
+<section id="ab_wall" hidden><h2>🔒 Abo erforderlich</h2><p>Für Clipwork brauchst du ein Abo. Wähle unten einen Tarif. Danach schaltet sich die App frei, ohne dass du etwas neu laden musst.</p></section>
 <section id="ab_acct"><div class="acct"><img id="ab_pic" alt="" hidden><div><b id="ab_name">–</b><br><span class="mut" id="ab_mail"></span></div></div>
 <div class="dk"><div><span class="mut">Tarif</span><b id="ab_plan">–</b></div><div><span class="mut">Credits übrig</span><b id="ab_cred">–</b></div></div>
 <p class="mut" id="ab_trial" hidden></p><p class="mut" id="ab_period" hidden></p><p class="mut" id="ab_cap" hidden></p>
@@ -523,7 +523,7 @@ Schreib es in die Kommentare</textarea>
 <p class="mut legal" id="ab_legal"></p>
 </div>
 <div id="loginscr" hidden role="dialog" aria-modal="true" aria-labelledby="lg_h"><div class="lgbox">
-<h2 id="lg_h">🎬 Schnittpult</h2>
+<h2 id="lg_h">🎬 Clipwork</h2>
 <p>Erstelle KI-Videos und lade sie auf YouTube hoch. Melde dich mit deinem Google-Konto an.</p>
 <div id="gbtn" class="gbtn"></div>
 <p class="mut" id="lg_msg" role="status"></p>
@@ -2612,7 +2612,7 @@ const SEO_TODO=[
  ['yt',DL('In jeder YouTube-Kanal- und Videobeschreibung auf die Landingpage verlinken','Link the landing page in every YouTube channel and video description')],
  ['blog',DL('Drei Ratgeber-Seiten zu den Info-Keywords schreiben (z. B. „YouTube Shorts erstellen: Anleitung“)','Write three guide pages for the info keywords (e.g. “How to make YouTube Shorts”)')],
  ['dirs',DL('In KI-Tool-Verzeichnissen eintragen (z. B. There’s An AI For That, Futurepedia, Product Hunt)','List the app in AI tool directories (e.g. There’s An AI For That, Futurepedia, Product Hunt)')],
- ['cmp',DL('Vergleichsseite „Schnittpult vs. …“ für Such-Vergleiche anlegen','Create a “Schnittpult vs. …” comparison page')],
+ ['cmp',DL('Vergleichsseite „Clipwork vs. …“ für Such-Vergleiche anlegen','Create a “Clipwork vs. …” comparison page')],
  ['demo',DL('Öffentliches Demo-Video auf YouTube mit Link zur Landingpage','Public demo video on YouTube linking to the landing page')]];
 async function seoHead(u){try{const x=new URL(u);x.searchParams.set('_',Date.now());const r=await fetch(x.href,{cache:'no-store'});return r.ok?await r.text():null}catch(e){return null}}
 async function seoLoad(force){
@@ -2662,7 +2662,7 @@ function seoAudit(){
   add('robots',1,SEO.files.robots!=null?1:0,'robots.txt',SEO.files.robots!=null?DL('vorhanden','present'):DL('fehlt auf ','missing at ')+location.origin,ghp?DL('Auf github.io-Projektseiten geht robots.txt nicht, sie muss im Hauptverzeichnis der Domain liegen. Mit eigener Domain lösbar.','robots.txt cannot work on a github.io project site, it must sit at the domain root. Fixed by your own domain.'):DL('robots.txt mit Verweis auf die Sitemap anlegen.','Create robots.txt pointing to the sitemap.'));
   add('domain',2,ghp?0:1,DL('Eigene Domain','Own domain'),location.hostname,DL('Eine eigene Domain wirkt vertrauenswürdiger, bündelt Links und wird für Google-Verifizierung ohnehin gebraucht.','An own domain looks more trustworthy, gathers links and is needed for Google verification anyway.'));
   const gs=(SEO.files.guides||[]).length;
-  add('guides',2,gs>=SEO_GUIDES.length?1:gs?.5:0,DL('Ratgeber-Seiten für Info-Keywords','Guide pages for info keywords'),`${gs}/${SEO_GUIDES.length} ${DL('vorhanden','present')}`,DL('Ratgeber zu Info-Keywords holen Besucher, die noch nicht nach Schnittpult suchen.','Guides for info keywords bring visitors who are not yet searching for Schnittpult.'));
+  add('guides',2,gs>=SEO_GUIDES.length?1:gs?.5:0,DL('Ratgeber-Seiten für Info-Keywords','Guide pages for info keywords'),`${gs}/${SEO_GUIDES.length} ${DL('vorhanden','present')}`,DL('Ratgeber zu Info-Keywords holen Besucher, die noch nicht nach Clipwork suchen.','Guides for info keywords bring visitors who are not yet searching for Clipwork.'));
   const W=C.reduce((a,c)=>a+c.w,0), score=Math.round(C.reduce((a,c)=>a+c.w*c.ok,0)/W*100);
   return {C,score,title,desc,fk};
 }
@@ -2776,7 +2776,7 @@ function nav(){
     const n=blob?(blob.name||'Video')+' ('+(blob.size/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+' MB)':'';
     $('upinfo').textContent=n?'Ausgewählt: '+n+'.'+(token?'':' Verbinde zuerst oben deinen Kanal.'):'Noch kein Video ausgewählt. Erstelle eines oder wähle es unter „Videos“ aus.';
   }
-  if(v!==last){const top=()=>window.scrollTo(0,0);top();requestAnimationFrame(top);setTimeout(top,60);document.title=(v==='seo'?'SEO':tr(TITLE[tab]))+' · Schnittpult';
+  if(v!==last){const top=()=>window.scrollTo(0,0);top();requestAnimationFrame(top);setTimeout(top,60);document.title=(v==='seo'?'SEO':tr(TITLE[tab]))+' · Clipwork';
     if(last&&TAB[last]!==tab){if(tab==='erstellen')say('Wähle Persona, Szenen und Länge, dann „Fertiges Video erzeugen“.');if(tab==='einstellungen')say('Richte hier YouTube, Generator, Sprache und Design ein.');if(tab==='hochladen')sayConn(!!token,token?'Kanal verbunden. Prüfe Titel und Einstellungen.':'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben, dann lade dein Video hoch.')}}
   last=v;
 }
@@ -2960,8 +2960,8 @@ const lgMsg=t=>{$('lg_msg').textContent=t||''};
 function ui(redo){
   const on=SUB.isOn(), sess=SUB.sess(), normal=SUB.normal();
   document.body.classList.toggle('normal',normal);
-  const wall=SUB.paywalled();document.body.classList.toggle('paywall',wall);$('ab_wall').hidden=!wall;if(wall)$('ab_wall').querySelector('p').textContent=SUB.why==='subscription_expired'?'Dein Abo ist abgelaufen. Erneuere es mit einem der Tarife unten. Danach schaltet sich die App wieder frei, ohne dass du etwas neu laden musst.':'Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif. Danach schaltet sich die App frei, ohne dass du etwas neu laden musst.';
-  if(wall&&location.hash!=='#abo'){location.hash='#abo';if(!document.hidden)say('Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif.')}
+  const wall=SUB.paywalled();document.body.classList.toggle('paywall',wall);$('ab_wall').hidden=!wall;if(wall)$('ab_wall').querySelector('p').textContent=SUB.why==='subscription_expired'?'Dein Abo ist abgelaufen. Erneuere es mit einem der Tarife unten. Danach schaltet sich die App wieder frei, ohne dass du etwas neu laden musst.':'Für Clipwork brauchst du ein Abo. Wähle unten einen Tarif. Danach schaltet sich die App frei, ohne dass du etwas neu laden musst.';
+  if(wall&&location.hash!=='#abo'){location.hash='#abo';if(!document.hidden)say('Für Clipwork brauchst du ein Abo. Wähle unten einen Tarif.')}
   $('legal').hidden=!on; if(on)$('legal').innerHTML=legalHTML();
   $('lg_legal').innerHTML=on?legalHTML():'';$('ab_legal').innerHTML=on?legalHTML():'';
   $('own_yt').hidden=!normal;$('ai_note').hidden=!on;
@@ -3064,7 +3064,7 @@ async function renderAbo(){
   $('ab_name').textContent=u.name||u.email||'Angemeldet';$('ab_mail').textContent=u.name?u.email||'':'';
   const pic=$('ab_pic');if(u.picture){pic.src=u.picture;pic.hidden=false}else pic.hidden=true;
   $('ab_out').hidden=!SUB.sess();
-  if(SUB.paywalled())say('Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif.');
+  if(SUB.paywalled())say('Für Clipwork brauchst du ein Abo. Wähle unten einen Tarif.');
   let cr=null,bs=null;
   if(SUB.sess()){
     await refreshMe();
@@ -3135,7 +3135,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SUB.sess(
 // Nach der Zahlung: alle 3 s nachsehen, bis der Tarif aktiv ist, dann ohne Neuladen freischalten.
 async function unlockPoll(n=0){
   await refreshMe();
-  if(!SUB.paywalled()){await renderAbo();$('ab_msg').textContent='Dein Abo ist aktiv. Viel Spaß mit Schnittpult!';say('Dein Abo ist aktiv. Die App ist freigeschaltet.');return}
+  if(!SUB.paywalled()){await renderAbo();$('ab_msg').textContent='Dein Abo ist aktiv. Viel Spaß mit Clipwork!';say('Dein Abo ist aktiv. Die App ist freigeschaltet.');return}
   if(n<12)setTimeout(()=>unlockPoll(n+1),3000);else $('ab_msg').textContent='Die Zahlung ist noch nicht eingetroffen. Das kann einige Minuten dauern. Tippe auf „Abo und Guthaben“, um erneut zu prüfen.'
 }
 ui();detect();if(SUB.sess())refreshMe();
