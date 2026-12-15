@@ -155,7 +155,7 @@ header{top:env(safe-area-inset-top,0px)}
 <button id="theme" type="button" hidden></button>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.14 · Stand 15.12.2026 10:44 (MEZ)</p>
+<p id="ver">Version 3.15 · Stand 15.12.2026 10:54 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
@@ -1129,7 +1129,7 @@ async function runGen(preview){
     if(!preview)say(`Starte ${pl.length} Teil(e). Du kannst die App jetzt schließen: Das Video landet unter „Videos“.`);
     const jobs=[];
     for(let i=0;i<pl.length;i++){
-      const r=await CL.req('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({character:x.prompt+langHint(x.lang),format:x.fmt,shots:pl[i].shots,hist:id,part:i,parts:pl.length})});
+      const r=await CL.req('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({character:x.prompt,sound:langHint(x.lang).trim(),format:x.fmt,shots:pl[i].shots,hist:id,part:i,parts:pl.length})});
       jobs.push((await r.json()).id);cloudRec(updRec(id,{jobs:[...jobs]}));
     }
     const t0=Date.now();
