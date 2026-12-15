@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nur Seiten, die in Google erscheinen sollen. Die App (index.html) und die Rechtstexte-Entwürfe gehören nicht hinein.
+     Nach dem Domainkauf die Adresse in <loc> durch die neue ersetzen. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://notsosecret.github.io/Schnittpult-/landing.html</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+</urlset>
