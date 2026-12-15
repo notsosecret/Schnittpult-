@@ -269,7 +269,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.46 · Stand 15.12.2026 15:35</p>
+<p id="ver">Version 3.47 · Stand 15.12.2026 16:11</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -977,8 +977,9 @@ async function syncCloud(quiet){
     CL.on=!!d.enabled;CL.err=d.enabled?'':(d.error||'');CL.usage=d.usage||null;
     if(!CL.on)return;
     const local=getHist(), byId=new Map(local.map(r=>[r.id,r])), dead=new Set(d.deleted||[]);
-    const merged=(d.history||[]).map(r=>({...byId.get(r.id),...r,saved:!!byId.get(r.id)?.saved}));
-    const ahead=merged.filter(m=>m.videoId&&!(d.history||[]).find(c=>c.id===m.id)?.videoId);
+    const rh=(d.history||[]).filter(r=>r&&Number.isFinite(+r.id)).map(r=>({...r,id:+r.id}));
+    const merged=rh.map(r=>({...byId.get(r.id),...r,saved:!!byId.get(r.id)?.saved}));
+    const ahead=merged.filter(m=>m.videoId&&!rh.find(c=>c.id===m.id)?.videoId);
     const missing=local.filter(r=>!dead.has(r.id)&&!merged.some(m=>m.id===r.id));
     for(const r of local)if(dead.has(r.id)&&r.saved)delVideo(r.id).catch(()=>{});
     setHist([...merged,...missing].sort((a,b)=>b.id-a.id));
@@ -1483,7 +1484,7 @@ function pvTitle(lang,scenes){
   return (PV_WORD[lang]||PV_WORD.en)+': '+t+(scenes.length>1?` (+${scenes.length-1})`:'');
 }
 let pvPick=new Set();
-const pvEsc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const pvEsc=t=>String(t).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
 function pvChosen(){const sc=sceneList();return sc.filter((t,i)=>pvPick.has(t))}
 function renderPv(){
   const sc=sceneList();
@@ -1744,7 +1745,7 @@ renderPv();
 
 
 // ---------- Feinschliff: Vorschau, Thumbnail, Stimme, Untertitel ----------
-const hx=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const hx=t=>String(t??'').replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
 let fUrl='', fFor=null, thumbs=[], thumbSel=-1;
 function fRec(){return getHist().find(e=>e.id===histId)||null}
 function fPersona(){const r=fRec();return loadPersonas().find(p=>p.name===r?.persona)||cur()}
@@ -2641,7 +2642,7 @@ addEventListener('hashchange',nav);nav();
   $('set_claude').value=claudeQ();
   $('set_claude').onchange=()=>{set('claudeQ',$('set_claude').value);say('Einstellungen gespeichert.')};
   // ---------- Video-Modell und „Grok einrichten“: prüft Worker und fal.ai-Schlüssel, dann ein bestätigter Mini-Test ----------
-  const L=(de,e)=>UI==='en'?e:de, gEsc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  const L=(de,e)=>UI==='en'?e:de, gEsc=t=>String(t).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
   const vmSync=()=>{
     const ok=grokOk(), k=usd(KLING_SEC()), g=usd(PRICES.grok[GROK_RES]);
     $('set_vmodel').querySelector('option[value="grok"]').disabled=!ok;
@@ -2783,7 +2784,7 @@ addEventListener('hashchange',nav);nav();
 <script>
 // ---------- Abo-Modus: Anmeldung, Abo-Seite, Credit-Preise (alles aus, solange der Worker den Abo-Modus nicht meldet) ----------
 (()=>{
-const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const esc=t=>String(t==null?'':t).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';');
 const nf=n=>(+n||0).toLocaleString('de-DE');
 const PLANS=[
  {id:'starter',name:'Starter',eur:12,cr:120,txt:'z. B. 8 Grok-Videos mit 15 s oder 1 Kling-Video'},
@@ -2885,7 +2886,7 @@ async function bill(kind,body){
   try{
     const r=await CL.req('/billing/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
     const d=await r.json();
-    if(d&&d.url){location.href=d.url;return}
+    if(d&&d.url){let u=null;try{u=new URL(d.url)}catch(e){}if(u&&u.protocol==='https:'&&/^(checkout|billing)\.stripe\.com$/.test(u.hostname)){location.href=u.href;return}throw Error('Ungültige Weiterleitung')}
     m.textContent='Die Bezahlseite ist gerade nicht erreichbar. Versuche es später noch einmal.';
   }catch(e){
     if(kind==='portal'&&e.status===404)m.textContent=e.message;

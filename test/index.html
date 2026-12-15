@@ -28,7 +28,7 @@ const liveUrl=clean(real.getItem('wurl'));   // Worker-Adresse der Live-App in d
 function check(u){
   let x;try{x=new URL(u)}catch(e){return 'Das ist keine gültige Adresse.'}
   if(x.protocol!=='https:')return 'Die Adresse muss mit https:// beginnen.';
-  if(!/test/i.test(x.hostname))return 'Sicherheitsabfrage: Der Name des Test-Workers muss "test" enthalten (zum Beispiel bruno-worker-test.….workers.dev).';
+  if(!/^bruno-worker-test\.[a-z0-9-]+\.workers\.dev$/i.test(x.hostname))return 'Sicherheitsabfrage: Erlaubt ist nur die Adresse des Test-Workers, also bruno-worker-test.<dein-konto>.workers.dev.';
   if(liveUrl&&x.origin===clean(new URL(liveUrl,'https://x.invalid').origin))return 'Das ist die Adresse des Live-Workers. Der Testmodus verweigert sie.';
   return '';
 }
