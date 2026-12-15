@@ -230,7 +230,11 @@ header{top:env(safe-area-inset-top,0px)}
 /* Abo-Modus (nur sichtbar, wenn der Worker ihn meldet) */
 #subbtn{float:right;margin:8px 8px 8px 0;padding:0 12px;height:47px;display:flex;align-items:center;border-radius:16px;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--ink);background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);font-variant-numeric:tabular-nums}
 #subbtn[hidden],#loginscr[hidden],#legal[hidden]{display:none!important}
+#subbtn{min-width:54px;justify-content:center}
 #subbtn[aria-current=page]{outline:2px solid var(--acc-ink)}
+#subbtn.low{color:#92400e;border-color:#f59e0b;background:#fef3c7}#subbtn.zero{color:#991b1b;border-color:#ef4444;background:#fee2e2}
+:root[data-theme=dark] #subbtn.low,:root[data-theme=neon] #subbtn.low{color:#fbbf24;background:rgba(245,158,11,.18)}
+:root[data-theme=dark] #subbtn.zero,:root[data-theme=neon] #subbtn.zero{color:#fca5a5;background:rgba(239,68,68,.22)}
 body.normal [data-own],body.normal #d_bal,body.normal #set_bal,body.normal #set_usage,body.normal #set_usage_reset,body.normal #grok_setup,body.normal #grok_box,body.normal label:has(#set_costask){display:none!important}
 #loginscr{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;background:var(--bg)}
 .lgbox{width:min(420px,100%);padding:22px;border-radius:26px;background:var(--glass);border:1px solid var(--glass-line);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
@@ -244,6 +248,8 @@ footer.legal{margin:18px 0 70px}
 .plan h3{margin:0;font-size:1.05rem}.plan b{display:block;font-size:1.25rem;color:var(--ink)}.plan p{margin:4px 0 0;font-size:.85rem}.plan button{margin-top:10px}
 #ab .tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #ab .tbl td.pos{color:var(--ok-ink)}
+body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywall #pm,body.paywall #st,body.paywall #tabs,body.paywall #setbtn,body.paywall #ytbtn{display:none!important}
+#ab_wall[hidden]{display:none}
 #cost_note2.cr{color:var(--ink);font-weight:600}
 </style>
 </head>
@@ -260,7 +266,7 @@ footer.legal{margin:18px 0 70px}
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.41 · Stand 15.12.2026 14:16</p>
+<p id="ver">Version 3.42 · Stand 15.12.2026 14:26</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -484,6 +490,7 @@ Schreib es in die Kommentare</textarea>
 
 <div id="ab" hidden>
 <h2 class="vtitle">💳 Abo und Guthaben</h2>
+<section id="ab_wall" hidden><h2>🔒 Abo erforderlich</h2><p>Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif. Danach schaltet sich die App frei, ohne dass du etwas neu laden musst.</p></section>
 <section id="ab_acct"><div class="acct"><img id="ab_pic" alt="" hidden><div><b id="ab_name">–</b><br><span class="mut" id="ab_mail"></span></div></div>
 <div class="dk"><div><span class="mut">Tarif</span><b id="ab_plan">–</b></div><div><span class="mut">Credits übrig</span><b id="ab_cred">–</b></div></div>
 <p class="mut" id="ab_trial" hidden></p><p class="mut" id="ab_period" hidden></p><p class="mut" id="ab_cap" hidden></p>
@@ -895,6 +902,9 @@ const SUB={
     if(status===429)return 'Zu viele Anfragen in kurzer Zeit. Warte einen Moment und versuche es erneut.';
     return m;
   },
+  // Paywall: normale Nutzer ohne aktiven Tarif (plan 'none') kommen nur auf die Abo-Seite.
+  paywalled(){const u=SUB.user();return SUB.normal()&&!!u&&(u.plan||'none')==='none'},
+  wall(){const u=SUB.user();if(!u)return;u.plan='none';if(SUB.me&&SUB.me.user)SUB.me.user.plan='none';SUB.ls('suser',JSON.stringify(u));dispatchEvent(new Event('subwall'))},
   money(err){return SUB.sess()&&(err.status===402||!!SUB.TXT[err.code])},
   expired(){SUB.ls('stok',null);SUB.ls('sexp',null);SUB.ls('suser',null);dispatchEvent(new Event('subexpired'))}
 };
@@ -908,6 +918,7 @@ const CL={on:false,err:'',busy:false,
     const r=await fetch(CL.base()+path,{...opt,headers:{...CL.hdr(),...(opt.headers||{})}});
     if(!r.ok){let m='Fehler '+r.status,code='';try{const j=await r.json();m=j.error||m;code=j.code||''}catch(e){}
       if(r.status===401&&SUB.sess())SUB.expired();
+      if(r.status===402&&SUB.sess()&&(code==='subscription_required'||code==='no_plan'||(!code&&/abo/i.test(m))))SUB.wall();
       const err=Error(SUB.errText(r.status,code,m));err.status=r.status;err.code=code;if(SUB.money(err))dispatchEvent(new CustomEvent('submoney',{detail:err}));throw err}
     return r;
   }
@@ -2746,12 +2757,17 @@ const lgMsg=t=>{$('lg_msg').textContent=t||''};
 function ui(redo){
   const on=SUB.isOn(), sess=SUB.sess(), normal=SUB.normal();
   document.body.classList.toggle('normal',normal);
+  const wall=SUB.paywalled();document.body.classList.toggle('paywall',wall);$('ab_wall').hidden=!wall;
+  if(wall&&location.hash!=='#abo'){location.hash='#abo';if(!document.hidden)say('Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif.')}
   $('legal').hidden=!on; if(on)$('legal').innerHTML=legalHTML();
   $('lg_legal').innerHTML=on?legalHTML():'';$('ab_legal').innerHTML=on?legalHTML():'';
   $('own_yt').hidden=!normal;$('ai_note').hidden=!on;
   if(normal&&!SUB.aiSet){SUB.aiSet=1;$('ai').checked=true}
   const b=$('subbtn');b.hidden=!sess;
   const u=SUB.user();b.textContent=normal?'💳 '+nf(u&&u.credits):'💳';
+  const cn=normal&&u&&u.credits!=null?+u.credits:null;
+  b.classList.toggle('zero',cn===0);b.classList.toggle('low',cn!=null&&cn>0&&cn<=15);
+  b.title=normal?'Guthaben: '+nf(cn)+' Credits. Tippen für Abo und Guthaben.':'Abo und Guthaben';
   const showLogin=on&&!sess&&!CL.pw();
   $('loginscr').hidden=!showLogin;
   if(showLogin)initGoogle();
@@ -2803,6 +2819,7 @@ $('lg_ok').onclick=async()=>{
     SUB.ls('wpw',pw);SUB.ls('suidLast','owner');location.hash='#start';location.reload();
   }catch(e){lgMsg('Der Worker ist nicht erreichbar.')}
 };
+addEventListener('subwall',()=>ui(true));
 addEventListener('subexpired',()=>{gInit=false;ui(true);lgMsg('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.')});
 
 async function refreshMe(){
@@ -2841,6 +2858,7 @@ async function renderAbo(){
   $('ab_name').textContent=u.name||u.email||'Angemeldet';$('ab_mail').textContent=u.name?u.email||'':'';
   const pic=$('ab_pic');if(u.picture){pic.src=u.picture;pic.hidden=false}else pic.hidden=true;
   $('ab_out').hidden=!SUB.sess();
+  if(SUB.paywalled())say('Für Schnittpult brauchst du ein Abo. Wähle unten einen Tarif.');
   let cr=null,bs=null;
   if(SUB.sess()){
     await refreshMe();
@@ -2859,8 +2877,8 @@ async function renderAbo(){
   const dc=cr&&cr.dailyCap;$('ab_cap').hidden=!dc;
   if(dc)$('ab_cap').textContent='Heute verbraucht: '+nf(dc.used)+' von '+nf(dc.limit)+' Credits (Tageslimit).';
   const PL=bs&&Array.isArray(bs.plans)&&bs.plans.length?[...bs.plans.map(q=>({...(PLANS.find(z=>z.id===q.id)||{}),id:q.id,name:q.name||q.id,eur:q.priceEur,cr:q.credits})),...(bs.topup?[{...PLANS[3],eur:bs.topup.priceEur,cr:bs.topup.credits}]:[PLANS[3]])]:PLANS;
-  const SW=p=>live&&!p.once;
-  $('ab_plans').innerHTML=PL.map(p=>`<div class="plan${p.id===plan?' on':''}"><h3>${p.name}</h3><b>${p.eur} €${p.once?'':' <small class="mut">/ Monat</small>'}</b><p>${nf(p.cr)} Credits</p><p>${esc(p.txt)}</p><button type="button" data-plan="${p.id}"${p.id===plan&&!p.once||SW(p)?' disabled':''}>${p.id===plan&&!p.once?'Aktueller Tarif':SW(p)?'Wechsel über „Abo verwalten“':p.once?'Aufladen':'Wählen'}</button></div>`).join('');
+  const SW=p=>live&&!p.once, PLW=SUB.paywalled()?PL.filter(p=>!p.once):PL;
+  $('ab_plans').innerHTML=PLW.map(p=>`<div class="plan${p.id===plan?' on':''}"><h3>${p.name}</h3><b>${p.eur} €${p.once?'':' <small class="mut">/ Monat</small>'}</b><p>${nf(p.cr)} Credits</p><p>${esc(p.txt)}</p><button type="button" data-plan="${p.id}"${p.id===plan&&!p.once||SW(p)?' disabled':''}>${p.id===plan&&!p.once?'Aktueller Tarif':SW(p)?'Wechsel über „Abo verwalten“':p.once?'Aufladen':'Wählen'}</button></div>`).join('');
   $('ab_portal').disabled=admin||(bs?!bs.hasCustomer:plan==='none'||plan==='trial');
   $('ab_portal').title=$('ab_portal').disabled?'Du hast noch kein Abo, das du verwalten könntest.':'';
   if(billOff)setBillOff();
@@ -2869,7 +2887,7 @@ async function renderAbo(){
   $('ab_lednote').textContent=!cr?'Die Buchungsübersicht ist noch nicht verfügbar.':led&&led.length?'':'Noch keine Buchungen.';
   $('ab_msg').textContent='';
 }
-addEventListener('hashchange',()=>{const sb=$('subbtn');if(location.hash==='#abo')sb.setAttribute('aria-current','page');else sb.removeAttribute('aria-current');if(location.hash==='#abo'){$('subhint').hidden=true;renderAbo()}});
+addEventListener('hashchange',()=>{if(SUB.paywalled()&&location.hash!=='#abo'){location.hash='#abo';return}const sb=$('subbtn');if(location.hash==='#abo')sb.setAttribute('aria-current','page');else sb.removeAttribute('aria-current');if(location.hash==='#abo'){$('subhint').hidden=true;renderAbo()}});
 
 // ---- Credit-Preise statt Dollar vor dem Erzeugen (nur normale Nutzer)
 const note2=$('cost_note2'), note2Txt=note2.textContent;
@@ -2904,12 +2922,19 @@ SUB.quoteDialog=async function(preview){
 // Fehler mit Geld oder Limit: Hinweis oben mit Link zum Aufladen
 addEventListener('submoney',ev=>{const e=ev.detail,h=$('subhint'),link=e.code==='no_credits'||e.code==='no_plan'||(!e.code&&e.status===402);h.innerHTML=esc(e.message)+(link?' <a href="#abo">Zu Abo und Guthaben →</a>':'');h.hidden=false});
 // Guthaben aktuell halten
-['cloudsynced','histchanged'].forEach(ev=>addEventListener(ev,()=>{if(SUB.sess()&&Date.now()-lastMe>15000)refreshMe()}));
+['cloudsynced','histchanged'].forEach(ev=>addEventListener(ev,()=>{if(SUB.sess()&&Date.now()-lastMe>5000)refreshMe()}));
+setInterval(()=>{if(!document.hidden&&SUB.sess())refreshMe()},180000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SUB.sess()&&Date.now()-lastMe>15000)refreshMe()});
 
+// Nach der Zahlung: alle 3 s nachsehen, bis der Tarif aktiv ist, dann ohne Neuladen freischalten.
+async function unlockPoll(n=0){
+  await refreshMe();
+  if(!SUB.paywalled()){await renderAbo();$('ab_msg').textContent='Dein Abo ist aktiv. Viel Spaß mit Schnittpult!';say('Dein Abo ist aktiv. Die App ist freigeschaltet.');return}
+  if(n<12)setTimeout(()=>unlockPoll(n+1),3000);else $('ab_msg').textContent='Die Zahlung ist noch nicht eingetroffen. Das kann einige Minuten dauern. Tippe auf „Abo und Guthaben“, um erneut zu prüfen.'
+}
 ui();detect();if(SUB.sess())refreshMe();
 {const q=new URLSearchParams(location.search).get('abo');
- if(q&&SUB.sess()){history.replaceState(null,'',location.pathname+'#abo');setTimeout(()=>{renderAbo().then(()=>{$('ab_msg').textContent=q==='ok'?'Danke! Deine Zahlung wird verbucht. Das Guthaben erscheint in wenigen Sekunden. Lade die Seite danach neu.':'Der Bezahlvorgang wurde abgebrochen. Es wurde nichts abgebucht.'})},50);dispatchEvent(new HashChangeEvent('hashchange'))}}
+ if(q&&SUB.sess()){history.replaceState(null,'',location.pathname+'#abo');setTimeout(()=>{renderAbo().then(()=>{$('ab_msg').textContent=q==='ok'?'Danke! Deine Zahlung wird verbucht. Das dauert ein paar Sekunden.':'Der Bezahlvorgang wurde abgebrochen. Es wurde nichts abgebucht.'});if(q==='ok')unlockPoll()},50);dispatchEvent(new HashChangeEvent('hashchange'))}}
 })();
 </script>
 </body>
