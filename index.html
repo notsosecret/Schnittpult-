@@ -6,6 +6,9 @@
 <meta name="description" content="Clipwork app: turn an idea into a finished YouTube Short with script, AI video, voiceover and subtitles, then schedule the upload to your channel.">
 <meta name="theme-color" content="#d40000">
 <title>Clipwork</title>
+<!-- Verbindung zum Worker früh aufbauen (Anmeldung, /auth/config). GitHub nur als DNS-Hinweis: die Uptime-Abfrage läuft erst nach dem Laden. -->
+<link rel="preconnect" href="https://bruno-worker.andi-eisenberger1.workers.dev" crossorigin>
+<link rel="dns-prefetch" href="https://api.github.com">
 <script>
 /* Design before the first paint: saved choice, else the system preference (first visit). */
 (()=>{
@@ -278,7 +281,7 @@ body.paywall #ed,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywall
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Clipwork</h1>
-<p id="ver">Version 3.71 · Stand 15.12.2026 18:46</p>
+<p id="ver">Version 3.72 · Stand 15.12.2026 18:48</p>
 <p id="uptime" aria-live="off">&nbsp;</p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -991,20 +994,25 @@ const CL={on:false,err:'',busy:false,
   }
 };
 // ---------- Uptime seit dem letzten Git-Commit (Fallback: Deploy des Workers) ----------
-(async()=>{
-  const el=$('uptime');let t0=0,label=UI==='de'?'Uptime seit Commit: ':'Uptime since commit: ';
-  try{
-    const r=await fetch('https://api.github.com/repos/notsosecret/schnittpult-/commits/main',{headers:{Accept:'application/vnd.github+json'}});
-    if(r.ok){const j=await r.json();t0=Date.parse(j.commit&&(j.commit.committer||j.commit.author).date)}
-  }catch(e){}
-  if(!t0){
-    const base=CL.base();if(!base)return;
-    try{const r=await fetch(base+'/uptime');if(!r.ok)return;t0=Date.parse((await r.json()).deployedAt);label=UI==='de'?'Uptime seit Deploy: ':'Uptime since deploy: '}catch(e){return}
-  }
-  if(!t0)return;
-  const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-t0)/1000));
-    el.textContent=label+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};
-  el.hidden=false;tick();setInterval(tick,1000);
+// Nicht im kritischen Pfad: läuft erst nach dem Laden der Seite (im Leerlauf). Ergebnis 10 Minuten im Speicher, damit nicht jeder Aufruf GitHub fragt.
+(()=>{
+  const el=$('uptime'), K='uptimeC', TTL=6e5;let t0=0,label='',iv=0;
+  const show=()=>{if(!t0)return;const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-t0)/1000));
+    el.textContent=label+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};el.hidden=false;tick();if(!iv)iv=setInterval(tick,1000)};
+  let c=null;try{c=JSON.parse(localStorage.getItem(K))}catch(e){}
+  if(c&&c.t0){t0=c.t0;label=c.dep?(UI==='de'?'Uptime seit Deploy: ':'Uptime since deploy: '):(UI==='de'?'Uptime seit Commit: ':'Uptime since commit: ');show()}
+  if(c&&Date.now()-c.at<TTL)return;
+  const run=async()=>{
+    let t=0,dep=false;
+    try{const r=await fetch('https://api.github.com/repos/notsosecret/schnittpult-/commits/main',{headers:{Accept:'application/vnd.github+json'}});
+      if(r.ok){const j=await r.json();t=Date.parse(j.commit&&(j.commit.committer||j.commit.author).date)}}catch(e){}
+    if(!t){const base=CL.base();if(base){try{const r=await fetch(base+'/uptime');if(r.ok){t=Date.parse((await r.json()).deployedAt);dep=true}}catch(e){}}}
+    if(!t)return;
+    try{localStorage.setItem(K,JSON.stringify({t0:t,dep,at:Date.now()}))}catch(e){}
+    t0=t;label=dep?(UI==='de'?'Uptime seit Deploy: ':'Uptime since deploy: '):(UI==='de'?'Uptime seit Commit: ':'Uptime since commit: ');show();
+  };
+  const later=()=>('requestIdleCallback' in window)?requestIdleCallback(run,{timeout:4000}):setTimeout(run,1500);
+  if(document.readyState==='complete')later();else addEventListener('load',later,{once:true});
 })();
 // ---------- Claude: model choice and usage counter ----------
 function claudeQ(){try{return localStorage.getItem('claudeQ')||'eco'}catch(e){return 'eco'}}
@@ -3106,9 +3114,14 @@ function ui(redo){
 }
 async function detect(){
   const b=CL.base();
-  const cfgP=b?fetch(b+'/auth/config').then(r=>r.ok?r.json():null).then(c=>{if(c){SUB.cfg=c;$('cid').placeholder=ytId()||$('cid').placeholder}return c}).catch(()=>null):Promise.resolve(null);
+  // /auth/config aus dem Speicher sofort verwenden, im Hintergrund auffrischen (eine Stunde gültig, ändert sich selten)
+  let cached=null;try{const x=JSON.parse(localStorage.getItem('authCfg'));if(x&&x.b===b&&Date.now()-x.at<36e5)cached=x.c}catch(e){}
+  const apply=c=>{SUB.cfg=c;$('cid').placeholder=ytId()||$('cid').placeholder};
+  if(cached)apply(cached);
+  const cfgP=b?fetch(b+'/auth/config').then(r=>r.ok?r.json():null).then(c=>{if(c){apply(c);try{localStorage.setItem('authCfg',JSON.stringify({b,c,at:Date.now()}))}catch(e){}}return c}).catch(()=>null):Promise.resolve(null);
   if(SUB.sess()){SUB.on=true;ui(true);return}
   if(!b)return;
+  if(cached){SUB.on=!!cached.enabled;if(SUB.on)ui(true);const c=await cfgP;if(c&&!!c.enabled!==SUB.on){SUB.on=!!c.enabled;ui(true)}return}
   const c=await cfgP;if(!c)return;SUB.on=!!c.enabled;
   if(SUB.on)ui(true);
 }
