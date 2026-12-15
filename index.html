@@ -181,7 +181,7 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.34 · Stand 15.12.2026 12:57 (MEZ)</p>
+<p id="ver">Version 3.35 · Stand 15.12.2026 12:59 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
@@ -327,6 +327,10 @@ Schreib es in die Kommentare</textarea>
 <div id="d_cost"></div>
 </section>
 <section>
+<h2>💳 Guthaben</h2>
+<div id="d_bal"></div>
+</section>
+<section>
 <h2>🔌 Verbindungen</h2>
 <ul class="dconn" id="d_conn"></ul>
 </section>
@@ -449,6 +453,17 @@ Schreib es in die Kommentare</textarea>
 <button type="button" id="set_all" class="sec">Alle Personas auf diese Sprache setzen</button>
 </section>
 <section>
+<h2>💳 Guthaben</h2>
+<div id="set_bal"></div>
+<label>Claude-Guthaben in $<input id="set_bal_claude" type="number" min="0" step="0.01" inputmode="decimal" placeholder="z. B. 20"></label>
+<button type="button" id="set_bal_claude_save" class="sec">Claude-Guthaben übernehmen</button>
+<p class="mut" id="set_bal_claude_hint"></p>
+<label>fal.ai-Guthaben in $<input id="set_bal_fal" type="number" min="0" step="0.01" inputmode="decimal" placeholder="z. B. 50"></label>
+<button type="button" id="set_bal_fal_save" class="sec">fal.ai-Guthaben übernehmen</button>
+<p class="mut" id="set_bal_fal_hint"></p>
+<label>Warnen, wenn weniger als ($)<input id="set_bal_warn" type="number" min="0" step="1" inputmode="decimal"></label>
+</section>
+<section>
 <h2>Über</h2>
 <p class="mut" id="set_ver"></p>
 </section>
@@ -531,9 +546,12 @@ Object.assign(T_EN,{'🎬 Video-Modell':'🎬 Video model','Video-Modell':'Video
 Object.assign(T_EN,{'💰 Kosten für dieses Video':'💰 Cost of this video','Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.':'Estimate at current fal.ai and Anthropic prices. Failed attempts not included. Turn off under ⚙️ Settings.','Abbrechen':'Cancel','Video erstellen':'Create video','Kostenübersicht vor dem Erzeugen zeigen':'Show cost overview before generating'});
 Object.assign(T_EN,{'Bruno stößt langsam eine Tasse vom Tisch\noder ein Thema: Erkläre Zeitdilatation in einem 15-Sekunden-Video':'Bruno slowly pushes a mug off the table\nor a topic: Explain time dilation in a 15 second video'});
 Object.assign(T_EN,{"Claude-Modell": "Claude model", "Sparsam: Haiku 5.5 (Standard)": "Economical: Haiku 5.5 (default)", "Kreativ: Sonnet 5.5 (ca. 20× teurer)": "Creative: Sonnet 5.5 (about 20× more expensive)", "Zähler zurücksetzen": "Reset counter", "Noch keine Anfragen an Claude.": "No requests to Claude yet.", "Gespeicherte Vorschläge geladen, ohne neue Anfrage. Tippe erneut für neue.": "Saved suggestions loaded without a new request. Tap again for new ones.", "Gespeicherter Sprechertext eingefügt, ohne neue Anfrage. Tippe erneut für einen neuen.": "Saved narration inserted without a new request. Tap again for a new one."});
+Object.assign(T_EN,{'Der Worker kennt die Guthaben-Abfrage noch nicht. Ist er aktuell?':'The worker does not know the balance query yet. Is it up to date?','FAL_BILLING_KEY darf das Guthaben nicht lesen':'FAL_BILLING_KEY is not allowed to read the balance','Kein fal-Schlüssel mit Abrechnungsrecht (FAL_BILLING_KEY) im Worker':'No fal key with billing permission (FAL_BILLING_KEY) in the worker','fal.ai nicht erreichbar':'fal.ai not reachable','Unbekannter Fehler':'Unknown error'});
+Object.assign(T_EN,{'💳 Guthaben':'💳 Balance','Claude-Guthaben in $':'Claude balance in $','fal.ai-Guthaben in $':'fal.ai balance in $','Claude-Guthaben übernehmen':'Set Claude balance','fal.ai-Guthaben übernehmen':'Set fal.ai balance','Warnen, wenn weniger als ($)':'Warn below ($)','z. B. 20':'e.g. 20','z. B. 50':'e.g. 50'});
 Object.assign(T_EN,{'Start':'Home','Übersicht':'Overview','🏠 Übersicht':'🏠 Overview','Neues Video erstellen':'Create new video','🎬 Neues Video erstellen':'🎬 Create new video','📅 Nächste geplante Uploads':'📅 Next scheduled uploads','🎞️ Neueste Videos':'🎞️ Latest videos','Alle Videos ansehen':'See all videos','📊 YouTube':'📊 YouTube','💰 Ausgaben':'💰 Spending','🔌 Verbindungen':'🔌 Connections','Bereit zum Hochladen':'Ready to upload'});
 const T_KIND={'KI-Video':'AI video','Textfolien':'Text slides'};
 const T_RULES=[
+ [/^fal\.ai antwortet mit Fehler (\d+)$/,m=>"fal.ai answered with error "+m[1]],
  [/^Fehler: ([\s\S]*)$/,m=>'Error: '+tr(m[1])],
  [/^Fehler (\d+)$/,m=>'Error '+m[1]],
  [/^Claude-Verbrauch auf diesem Gerät seit (.*): (.*) Anfragen · (.*) Tokens · ca\. (.*) \$$/,m=>`Claude usage on this device since ${m[1]}: ${m[2]} requests · ${m[3]} tokens · about $${m[4]}`],
@@ -2169,6 +2187,70 @@ const ALIAS_START=['','#','#start','#uebersicht'], isStart=()=>ALIAS_START.inclu
 function isReady(r){return !r.videoId&&!r.preview&&!!(r.saved||r.cloud)&&!['generating','parts','failed'].includes(r.status)}
 function isPlanned(r){return !!r.publishAt&&new Date(r.publishAt)>new Date()}
 const money=v=>DL(usd(v)+' $','$'+usd(v));
+// ---------- Guthaben: fal.ai echt über den Worker (/balance, kostenlos, nur auf Tippen), Claude nur geschätzt ----------
+// Anthropic hat keine Guthaben-API. Eingetragener Stand minus eigener Verbrauch der App seither = Schätzung.
+const BAL_LINK={claude:'https://platform.claude.com/settings/billing',fal:'https://fal.ai/dashboard/billing'};
+function balGet(){try{return JSON.parse(localStorage.getItem('balance'))||{}}catch(e){return {}}}
+function balSet(b){try{localStorage.setItem('balance',JSON.stringify(b))}catch(e){}dispatchEvent(new Event('balancechanged'))}
+function balWarn(){const w=parseFloat(balGet().warn);return Number.isFinite(w)&&w>=0?w:5}
+// fal.ai-Kosten der App seit t (ms): KI-Videos (Kling und Grok) und Vorschauen, Stimmen; Verlauf aller Geräte, gelöschte nicht
+function falSpentSince(t){let s=0;getHist().forEach(r=>{
+  if((Date.parse(r.created)||r.id||0)<t)return;
+  if(r.kind==='ki'&&!r.basedOn&&r.status!=='failed')s+=(+r.dur||0)*VID_SEC(r.model==='grok'?'grok':'kling');
+  if(r.voice&&r.narration)s+=String([].concat(r.narration).join(' ')).replace(/\s+/g,' ').trim().length*PRICES.tts;
+});return s}
+// Claude-Kosten seit dem Eintragen, aus dem Zähler dieses Geräts (base = Zählerstand beim Eintragen)
+function claudeSpentSince(c){let u=null;try{u=JSON.parse(localStorage.getItem('claudeUsage'))}catch(e){}
+  if(!u||!u.n)return 0;
+  return Date.parse(u.since)>c.at?(u.cost||0):Math.max(0,(u.cost||0)-(c.base||0))}
+// {v, spent, at, src:'api'|'manual', cur} oder null
+function balState(k){
+  const b=balGet(), m=b[k], l=k==='fal'&&b.live&&b.live.fal;
+  if(l&&(!m||l.at>=m.at)){const spent=falSpentSince(l.at);return {v:l.balance-spent,spent,at:l.at,base:l.balance,src:'api',cur:l.currency||'USD'}}
+  if(!m)return null;
+  const spent=k==='claude'?claudeSpentSince(m):falSpentSince(m.at);
+  return {v:m.amt-spent,spent,at:m.at,base:m.amt,src:'manual',cur:'USD'};
+}
+function balSave(k,amt){
+  const b=balGet(), a=parseFloat(String(amt).replace(',','.'));
+  if(!Number.isFinite(a)||a<0)return false;
+  let u=null;try{u=JSON.parse(localStorage.getItem('claudeUsage'))}catch(e){}
+  b[k]={amt:a,at:Date.now(),...(k==='claude'?{base:u&&u.n?u.cost||0:0}:{})};
+  balSet(b);return true;
+}
+let balBusy=false;
+async function balRefresh(){
+  if(balBusy)return;balBusy=true;dispatchEvent(new Event('balancechanged'));
+  let d=null,err='';
+  try{d=await (await CL.req('/balance')).json()}catch(e){err=e.status===404?'Der Worker kennt die Guthaben-Abfrage noch nicht. Ist er aktuell?':e.message}
+  const b=balGet();b.checked=Date.now();
+  if(d&&d.fal&&d.fal.ok){b.live={fal:{balance:+d.fal.balance,currency:d.fal.currency||'USD',at:Date.now()}};delete b.falErr}
+  else b.falErr=err||(d&&d.fal&&d.fal.error)||'Unbekannter Fehler';
+  balBusy=false;balSet(b);
+}
+function renderBal(el,short){
+  if(!el)return;
+  const b=balGet(), w=balWarn(), when=t=>new Date(t).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'});
+  const amt=(v,cur)=>cur&&cur!=='USD'?usd(v)+' '+cur:money(v);
+  const row=(k,name)=>{
+    const s=balState(k);
+    if(!s)return `<tr><td>${name}</td><td class="n mut">${DL('nicht eingetragen','not set')}</td></tr>`
+      +`<tr><td colspan="2" class="mut" style="font-size:.8rem">${short?`<a href="#einstellungen">${DL('In ⚙️ Einstellungen eintragen','Enter it in ⚙️ Settings')}</a>`:''}</td></tr>`;
+    const low=s.v<=0?'⛔ ':s.v<w?'⚠️ ':'', est=s.src==='manual'||s.spent>0;
+    const how=s.src==='api'
+      ?DL(`${amt(s.base,s.cur)} laut fal.ai, abgerufen ${when(s.at)}`,`${amt(s.base,s.cur)} according to fal.ai, fetched ${when(s.at)}`)+(s.spent>0?DL(`, seitdem ca. ${amt(s.spent,s.cur)} in der App ausgegeben`,`, about ${amt(s.spent,s.cur)} spent in the app since`):'')
+      :DL(`${money(s.base)} eingetragen am ${when(s.at)}, seitdem ca. ${money(s.spent)} in der App ausgegeben`,`${money(s.base)} entered on ${when(s.at)}, about ${money(s.spent)} spent in the app since`)+(k==='claude'?DL(' (nur dieses Gerät)',' (this device only)'):'');
+    return `<tr><td>${name}</td><td class="n"><b>${low}${est?DL('ca. ','about '):''}${amt(Math.max(0,s.v),s.cur)}</b></td></tr><tr><td colspan="2" class="mut" style="font-size:.8rem">${esc(how)}</td></tr>`;
+  };
+  const anyLow=['claude','fal'].some(k=>{const s=balState(k);return s&&s.v<w});
+  el.innerHTML=`<div class="tbl dcost"><table>${row('claude','🤖 Claude (Anthropic)')}${row('fal',DL('🎬 fal.ai (Videos, Stimmen)','🎬 fal.ai (videos, voices)'))}</table></div>`
+    +(anyLow?`<p class="hint">${DL(`⚠️ Weniger als ${money(w)} übrig. Lade rechtzeitig auf, sonst bricht die nächste Erzeugung ab.`,`⚠️ Less than ${money(w)} left. Top up in time, or the next generation will fail.`)} <a href="${BAL_LINK.claude}" target="_blank" rel="noopener">Claude</a> · <a href="${BAL_LINK.fal}" target="_blank" rel="noopener">fal.ai</a></p>`:'')
+    +(b.falErr?`<p class="mut" style="font-size:.8rem">${DL('fal.ai-Abruf fehlgeschlagen','fal.ai fetch failed')}: ${esc(tr(b.falErr))}.${short?'':' '+DL('Lege auf fal.ai unter Keys einen Schlüssel mit der Vorgabe „BILLING“ an und speichere ihn im Worker als Secret FAL_BILLING_KEY. Bis dahin trage das Guthaben unten selbst ein.','Create a key with the “BILLING” preset under Keys on fal.ai and save it in the worker as the secret FAL_BILLING_KEY. Until then, enter the balance below yourself.')}</p>`:'')
+    +`<div class="btnrow"><button type="button" class="sec" data-bal-refresh${balBusy||!CL.ready()?' disabled':''}>${balBusy?DL('Frage ab …','Checking …'):'🔄 '+DL('fal.ai-Guthaben abrufen','Fetch fal.ai balance')}</button></div>`
+    +`<p class="mut" style="font-size:.8rem">${DL('Claude: Anthropic bietet keine Guthaben-Abfrage, deshalb eine Schätzung aus deinem Eintrag und dem Verbrauch dieser App. Andere Nutzung deiner Schlüssel und Fehlversuche sieht die App nicht.','Claude: Anthropic offers no balance query, so this is an estimate from your entry and this app\'s usage. The app can\'t see other use of your keys or failed attempts.')}${b.checked?' '+DL('Zuletzt abgerufen','Last fetched')+': '+when(b.checked)+'.':''}</p>`;
+}
+addEventListener('click',e=>{if(e.target.closest('[data-bal-refresh]'))balRefresh()});
+Object.assign(window,{BAL_LINK,DL,balGet,balSet,balWarn,balSave,renderBal});
 // Kurze Zusammenfassung der zuletzt geladenen YouTube-Zahlen, damit die Übersicht sie ohne neue Abfrage zeigen kann.
 function saveDash(t,n){
   const g={};
@@ -2248,6 +2330,7 @@ function renderDash(){
   rows.push([DL(`🤖 Claude: ${u&&u.n?u.n:0} Anfragen`,`🤖 Claude: ${u&&u.n?u.n:0} requests`),cC]);
   $('d_cost').innerHTML=`<div class="tbl dcost"><table>${rows.map(([l,v])=>`<tr><td>${l}</td><td class="n">${money(v)}</td></tr>`).join('')}<tr class="tot"><td>${DL('Gesamt, ca.','Total, about')}</td><td class="n">${money(kC+vC+cC)}</td></tr></table></div>`
     +`<p class="mut" style="font-size:.8rem">${DL(`Schätzung zu aktuellen Preisen. Videos und Stimmen aus dem Verlauf aller Geräte, gelöschte und fehlgeschlagene nicht eingerechnet. Claude zählt nur dieses Gerät${since?', seit '+since:''}.`,`Estimate at current prices. Videos and voices from the history of all devices, deleted and failed ones not included. Claude counts this device only${since?', since '+since:''}.`)}</p>`;
+  renderBal($('d_bal'),true);
   // Verbindungen
   const row=(ok,name,txt,link)=>`<li><span aria-hidden="true">${ok===true?'✅':ok===false?'⚠️':'⏳'}</span><b>${name}</b><span class="mut">${esc(txt)}</span>${link?`<a href="${link}">${DL('Einrichten','Set up')}</a>`:''}</li>`;
   const ready2=CL.ready(), err=CL.err?` (${tr(CL.err)})`:'';
@@ -2289,7 +2372,7 @@ function dRoute(){
   dWas=on;dRoute.done=true;
 }
 addEventListener('hashchange',dRoute);
-['cloudsynced','cloudchecked','histchanged','claudeused','dashstats','storagechanged'].forEach(ev=>addEventListener(ev,()=>{if(isStart())renderDash()}));
+['cloudsynced','cloudchecked','histchanged','claudeused','dashstats','storagechanged','balancechanged'].forEach(ev=>addEventListener(ev,()=>{if(isStart())renderDash()}));
 dRoute();
 let armed=0;function confirmClear(){if(Date.now()-armed<4000)return true;armed=Date.now();say('Tippe innerhalb von 4 Sekunden erneut, um wirklich alle Videos zu löschen.');return false}
 function route(){
@@ -2426,6 +2509,16 @@ addEventListener('hashchange',nav);nav();
   const showUsage=()=>{let u=null;try{u=JSON.parse(get('claudeUsage'))}catch(e){}
     $('set_usage').textContent=u&&u.n?`Claude-Verbrauch auf diesem Gerät seit ${new Date(u.since).toLocaleDateString(LOC())}: ${u.n} Anfragen · ${(u.in+u.out).toLocaleString(LOC())} Tokens · ca. ${u.cost.toLocaleString(LOC(),{minimumFractionDigits:u.cost<0.01?4:2,maximumFractionDigits:u.cost<0.01?4:2})} $`:'Noch keine Anfragen an Claude.'};
   showUsage();addEventListener('claudeused',showUsage);
+  // Guthaben
+  const balUI=()=>{renderBal($('set_bal'),false);
+    $('set_bal_claude_hint').innerHTML=DL(`Steht in der <a href="${BAL_LINK.claude}" target="_blank" rel="noopener">Claude Console unter Billing</a>. Trage es nach dem Aufladen neu ein.`,`Shown in the <a href="${BAL_LINK.claude}" target="_blank" rel="noopener">Claude Console under Billing</a>. Enter it again after topping up.`);
+    $('set_bal_fal_hint').innerHTML=DL(`Steht auf <a href="${BAL_LINK.fal}" target="_blank" rel="noopener">fal.ai unter Billing</a>. Nur nötig, solange der Worker das Guthaben nicht selbst abrufen kann.`,`Shown on <a href="${BAL_LINK.fal}" target="_blank" rel="noopener">fal.ai under Billing</a>. Only needed while the worker can't fetch the balance itself.`)};
+  $('set_bal_warn').value=balWarn();
+  const balIn=k=>{const i=$('set_bal_'+k);if(!balSave(k,i.value)){say(DL('Gib einen Betrag ab 0 ein.','Enter an amount of 0 or more.'));return}i.value='';say('Einstellungen gespeichert.')};
+  $('set_bal_claude_save').onclick=()=>balIn('claude');
+  $('set_bal_fal_save').onclick=()=>balIn('fal');
+  $('set_bal_warn').onchange=()=>{const v=parseFloat(String($('set_bal_warn').value).replace(',','.')),b=balGet();if(Number.isFinite(v)&&v>=0){b.warn=v;balSet(b);say('Einstellungen gespeichert.')}else $('set_bal_warn').value=balWarn()};
+  balUI();['balancechanged','claudeused','histchanged','cloudsynced'].forEach(ev=>addEventListener(ev,balUI));
   $('set_usage_reset').onclick=()=>{set('claudeUsage',null);showUsage();say('Einstellungen gespeichert.')};
   $('set_plang').onchange=()=>{set('personaLang',$('set_plang').value);say('Einstellungen gespeichert.')};
   $('set_all').onclick=()=>{const l=$('set_plang').value,list=loadPersonas().map(p=>({...p,lang:l}));savePersonas(list);if(typeof personas!=='undefined'){personas=loadPersonas();show(+$('pick').value||0)}say('„'+(LANGS[l]||l)+'“ gespeichert.')};
