@@ -42,13 +42,35 @@ main section{break-inside:avoid;margin:0 0 14px}
 html{scroll-padding-top:110px}
 }
 #jc{display:none}
+/* GLASS */
+:root{--glass:rgba(255,255,255,.52);--glass-line:rgba(255,255,255,.75);--glass-in:rgba(255,255,255,.55);--shadow:0 8px 32px rgba(31,38,135,.14);--blob1:#ff9aa2;--blob2:#a5c8ff;--blob3:#d9b8ff;--bgbase:#eef2fb}
+:root[data-theme=dark]{--glass:rgba(40,44,60,.45);--glass-line:rgba(255,255,255,.14);--glass-in:rgba(255,255,255,.08);--shadow:0 8px 32px rgba(0,0,0,.45);--blob1:#7a0f1a;--blob2:#14307a;--blob3:#3a1a6e;--bgbase:#0b0d16}
+html{min-height:100%;background:radial-gradient(60vmax 60vmax at 5% 0%,var(--blob1),transparent 60%),radial-gradient(55vmax 55vmax at 100% 20%,var(--blob2),transparent 60%),radial-gradient(60vmax 60vmax at 30% 100%,var(--blob3),transparent 60%),var(--bgbase);background-attachment:fixed}
+body{background:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
+h1{font-weight:700;letter-spacing:-.03em}
+section,header,nav a,#theme,#status{-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+section{background:var(--glass);border:1px solid var(--glass-line);border-radius:26px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35)}
+header{background:var(--glass);border:1px solid var(--glass-line);border-radius:26px;padding:10px;margin:6px 0 10px;box-shadow:var(--shadow)}
+nav{padding-top:8px}
+nav a{background:var(--glass-in);border:1px solid var(--glass-line);color:var(--ink)}
+nav a:active{transform:scale(.96)}
+#status{background:linear-gradient(180deg,rgba(238,28,28,.85),rgba(190,0,0,.85));border:1px solid rgba(255,255,255,.3);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+input,textarea,select{background:var(--glass-in);border:1px solid var(--glass-line);border-radius:16px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+button,a[download]{background:linear-gradient(180deg,#f02020,#c40000);border-radius:16px;box-shadow:0 4px 14px rgba(212,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .12s}
+button:active,a[download]:active{transform:scale(.98)}
+#theme{background:var(--glass);border:1px solid var(--glass-line);color:var(--ink);box-shadow:var(--shadow)}
+video,canvas{border-radius:18px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:rgba(255,255,255,.92);--glass-in:#f1f5f9}:root[data-theme=dark]{--glass:rgba(30,41,59,.96);--glass-in:#0f172a}}
+@media(prefers-reduced-transparency:reduce){:root{--glass:rgba(255,255,255,.95)}:root[data-theme=dark]{--glass:rgba(30,35,50,.97)}}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.card{margin:0;cursor:pointer}.card.on{outline:3px solid #d40000}.card h3{margin:0 0 4px;font-size:1.15rem}.emoji{font-size:2rem}.row{display:flex;gap:8px}.row>*{flex:1}.mut{color:var(--mut);margin:2px 0}
+.linkbtn{display:block;margin:12px 0 4px;padding:12px;text-align:center;font-weight:600;color:var(--ink);text-decoration:none;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}
 </style>
 </head>
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 1.1 · Stand 15.12.2026 01:05 (MEZ)</p>
-<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">KI-Video</a><a href="#text">Textfolien</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
+<p id="ver">Version 1.4 · Stand 15.12.2026 01:17 (MEZ)</p>
+<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#personas">⚙︎ Personas</a><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">KI-Video</a><a href="#text">Textfolien</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
 
 <main>
 <section id="kanal">
@@ -58,25 +80,19 @@ html{scroll-padding-top:110px}
 </section>
 
 <section id="persona">
-<h2>Personas</h2>
+<h2>Persona</h2>
 <select id="pick" aria-label="Persona wählen"></select>
-<label>Name<input id="pname"></label>
-<label>Figur und Stil (für Flow)<textarea id="pprompt" rows="4"></textarea></label>
-<button type="button" id="pcopy">Prompt kopieren</button>
-<label>Titelvorlage<input id="ptitle" maxlength="100"></label>
-<label>Beschreibung<textarea id="pdesc" rows="3"></textarea></label>
-<label>Format<select id="pfmt"><option value="9:16">9:16 (Shorts)</option><option value="16:9">16:9 (Video)</option></select></label>
-<label><input type="checkbox" id="pai"> Realistisch wirkende KI-Inhalte</label><br>
-<label><input type="checkbox" id="pkids"> Speziell für Kinder</label>
+<p id="pinfo"></p>
 <button type="button" id="papply">Persona anwenden</button>
-<button type="button" id="psave">Speichern</button>
-<button type="button" id="pdel">Persona löschen</button>
+<button type="button" id="pcopy">Figur-Prompt kopieren</button>
+<a class="linkbtn" href="#personas">Personas verwalten</a>
 </section>
 
 <section id="ki">
 <h2>KI-Video erzeugen</h2>
 <label>Worker-Adresse<input id="wurl" type="url" placeholder="https://….workers.dev"></label>
 <label>App-Passwort<input id="wpw" type="password"></label>
+<label>Szenenidee<select id="ideas"><option value="">Eigene Szene eingeben</option></select></label>
 <label>Szene<textarea id="scene" rows="3" placeholder="Bruno stößt langsam eine Tasse vom Tisch"></textarea></label>
 <label>Länge<select id="dur"><option value="5">5 Sekunden</option><option value="8">8 Sekunden</option><option value="10">10 Sekunden</option></select></label>
 <button type="button" id="gen">KI-Clip erzeugen (kostet Geld)</button>
@@ -168,8 +184,54 @@ Schreib es in die Kommentare</textarea>
 <canvas id="chart" width="680" height="200" aria-label="Aufrufe pro Tag"></canvas>
 </section>
 </main>
+<div id="pm" hidden>
+<h2 style="margin:6px 4px 12px">Personas verwalten</h2>
+<a class="linkbtn" href="#persona">← Zurück zur App</a>
+<div class="grid" id="m_list"></div>
+<button type="button" id="m_add">+ Neue Persona</button>
+<section id="m_edit">
+<h2 id="m_etitle">Persona bearbeiten</h2>
+<div class="row"><label style="flex:0 0 90px">Emoji<input id="m_emoji" maxlength="4"></label><label>Name<input id="m_name" maxlength="40"></label></div>
+<label>Videotyp<select id="m_kind"><option value="ki">KI-Clips (KI-Video erzeugen)</option><option value="eigene">Eigene Aufnahmen (Clips verbinden)</option><option value="textfolien">Textfolien (ohne KI)</option></select></label>
+<div class="row"><label>Format<select id="m_fmt"><option value="9:16">9:16 (Shorts)</option><option value="16:9">16:9 (Video)</option></select></label>
+<label>Cliplänge<select id="m_dur"><option value="5">5 Sekunden</option><option value="8">8 Sekunden</option><option value="10">10 Sekunden</option></select></label></div>
+<label>YouTube-Kanal (Notiz)<input id="m_channel" placeholder="z. B. Bruno Shorts"></label>
+<label>Figur und Stil (für KI-Prompts)<textarea id="m_prompt" rows="4"></textarea></label>
+<label>Szenenideen (eine pro Zeile)<textarea id="m_ideas" rows="4"></textarea></label>
+<label>Titelvorlage<input id="m_title" maxlength="100"></label>
+<label>Beschreibung<textarea id="m_desc" rows="3"></textarea></label>
+<label>Sichtbarkeit<select id="m_privacy"><option value="private">Privat</option><option value="unlisted">Nicht gelistet</option><option value="public">Öffentlich</option></select></label>
+<label><input type="checkbox" id="m_ai"> Realistisch wirkende KI-Inhalte</label><br>
+<label><input type="checkbox" id="m_kids"> Speziell für Kinder</label>
+<button type="button" id="m_save">Speichern</button>
+<button type="button" id="m_use">Speichern und in der App verwenden</button>
+<button type="button" id="m_del">Persona löschen</button>
+</section>
+<section>
+<h2>Sichern</h2>
+<p>Personas liegen nur in diesem Browser. Kopiere sie als Text, um sie zu sichern oder auf ein anderes Gerät zu übertragen.</p>
+<button type="button" id="m_exp">Alle Personas kopieren</button>
+<label>Gesicherten Text einfügen<textarea id="m_imptext" rows="3"></textarea></label>
+<button type="button" id="m_imp">Personas einfügen (ersetzt alle)</button>
+</section>
+</div>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+const KINDS={ki:'KI-Clips',eigene:'Eigene Aufnahmen',textfolien:'Textfolien'};
+const BASE=[
+ {name:'Bruno',emoji:'🐱',kind:'ki',fmt:'9:16',dur:'5',channel:'',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',ideas:'Bruno stößt langsam eine Tasse vom Tisch\nBruno verhandelt mit einem Saugroboter\nBruno als Koch, der die Zutaten aufisst',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',privacy:'private',ai:true,kids:false},
+ {name:'Natur',emoji:'🏔️',kind:'ki',fmt:'16:9',dur:'10',channel:'',prompt:'Photorealistic cinematic nature footage, slow smooth camera movement, natural ambient sound, no people, no text.',ideas:'Drohnenflug über ein nebliges Alpental bei Sonnenaufgang\nWellen an einer Felsküste im goldenen Licht\nLangsamer Flug durch einen Herbstwald',title:'Entspannende Natur',desc:'Ruhige Naturaufnahmen. #natur',privacy:'private',ai:true,kids:false},
+ {name:'KI-Tools',emoji:'🧠',kind:'textfolien',fmt:'16:9',dur:'5',channel:'',prompt:'',ideas:'5 kostenlose KI-Tools\nKI für E-Mails\nBilder mit KI erstellen',title:'5 kostenlose KI-Tools',desc:'Tools, die ich selbst nutze.',privacy:'private',ai:false,kids:false}
+];
+function loadPersonas(){
+  try{const x=JSON.parse(localStorage.getItem('personas'));if(x&&x.length)return x.map(p=>({...BASE[0],emoji:'🎬',kind:'ki',dur:'5',ideas:'',channel:'',privacy:'private',...p}))}catch(e){}
+  return BASE.map(p=>({...p}));
+}
+function savePersonas(list){try{localStorage.setItem('personas',JSON.stringify(list));return true}catch(e){return false}}
+function activeIndex(n){let i=0;try{i=+localStorage.getItem('activePersona')||0}catch(e){}return i<n?i:0}
+function setActive(i){try{localStorage.setItem('activePersona',i)}catch(e){}}
+</script>
 <script>
 const $=id=>document.getElementById(id), say=t=>$('status').textContent=t, bar=v=>{$('bar').hidden=v==null;if(v!=null)$('bar').value=Math.max(0,Math.min(1,v))};
 let token, blob;
@@ -347,39 +409,30 @@ $('join').onclick=async()=>{
   $('join').disabled=false;
 };
 
-const base={name:'Bruno (Katze)',prompt:'A chubby orange tabby cat named Bruno with a tiny red tie, takes everything far too seriously. Photorealistic, static camera, funny sounds, no text.',title:'Bruno hat schlechte Laune',desc:'Neues von Bruno. #katze #shorts',fmt:'9:16',ai:true,kids:false};
-let personas=[base];
-try{const x=JSON.parse(localStorage.getItem('personas'));if(x&&x.length)personas=x}catch(e){}
-const fields=['name','prompt','title','desc','fmt','ai','kids'];
-const form=()=>Object.fromEntries(fields.map(k=>{const el=$('p'+k);return[k,el.type==='checkbox'?el.checked:el.value.trim()]}));
+let personas=loadPersonas();
+const cur=()=>personas[+$('pick').value]||personas[0];
 function show(i){
-  $('pick').replaceChildren(...personas.map((x,n)=>new Option(x.name,n)),new Option('+ Neue Persona',personas.length));
+  $('pick').replaceChildren(...personas.map((x,n)=>new Option(x.emoji+' '+x.name,n)));
   $('pick').value=i;
-  const x=personas[i]||{fmt:'9:16',ai:true};
-  fields.forEach(k=>{const el=$('p'+k);if(el.type==='checkbox')el.checked=!!x[k];else el.value=x[k]||''});
+  const x=cur();
+  $('pinfo').textContent=`${KINDS[x.kind]||''} · ${x.fmt==='9:16'?'Shorts 9:16':'Video 16:9'}${x.kind==='ki'?' · '+x.dur+' s':''}${x.channel?' · Kanal: '+x.channel:''}`;
+  $('ideas').replaceChildren(new Option('Eigene Szene eingeben',''),...String(x.ideas||'').split('\n').map(t=>t.trim()).filter(Boolean).map(t=>new Option(t,t)));
 }
-function store(){try{localStorage.setItem('personas',JSON.stringify(personas));return true}catch(e){return false}}
-$('pick').onchange=()=>show(+$('pick').value);
-$('psave').onclick=()=>{
-  const x=form(), i=+$('pick').value;
-  if(!x.name) return say('Gib der Persona einen Namen.');
-  personas[i]=x;show(i);say(store()?'Persona gespeichert.':'Speichern geht in diesem Browser nicht.');
-};
-$('pdel').onclick=()=>{
-  const i=+$('pick').value;
-  if(i>=personas.length||personas.length<2) return say('Eine Persona muss bleiben.');
-  personas.splice(i,1);store();show(0);say('Persona gelöscht.');
-};
-$('pcopy').onclick=()=>navigator.clipboard.writeText($('pprompt').value).then(()=>say('Prompt kopiert.'),()=>say('Kopieren nicht möglich.'));
-$('papply').onclick=()=>{
-  const x=form();
-  $('title').value=x.title;$('desc').value=x.desc;$('ai').checked=x.ai;$('kids').checked=x.kids;
-  $('fmt').value=$('jfmt').value=x.fmt;setJoinSize();out=null;
-  say('Persona angewendet: '+x.name);
-};
 function setJoinSize(){const t=$('jfmt').value==='9:16';$('jc').width=t?1080:1920;$('jc').height=t?1920:1080}
 $('jfmt').onchange=setJoinSize;
-show(0);
+$('pick').onchange=()=>{setActive(+$('pick').value);show(+$('pick').value)};
+$('ideas').onchange=()=>{if($('ideas').value)$('scene').value=$('ideas').value};
+$('pcopy').onclick=()=>navigator.clipboard.writeText(cur().prompt).then(()=>say('Prompt kopiert.'),()=>say('Kopieren nicht möglich.'));
+$('papply').onclick=()=>{
+  const x=cur();
+  $('title').value=x.title;$('desc').value=x.desc;$('ai').checked=x.ai;$('kids').checked=x.kids;
+  if(x.privacy)$('privacy').value=x.privacy;
+  if(['5','8','10'].includes(x.dur))$('dur').value=x.dur;
+  $('fmt').value=$('jfmt').value=x.fmt;setJoinSize();out=null;
+  say('Persona angewendet: '+x.name+(x.channel?'. Prüfe, ob du mit dem Kanal „'+x.channel+'“ verbunden bist.':''));
+  location.hash={ki:'#ki',eigene:'#verbinden',textfolien:'#text'}[x.kind]||'#ki';
+};
+show(activeIndex(personas.length));
 
 const keep=(k,v)=>{try{v===undefined?0:v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return localStorage.getItem(k)||''}catch(e){return ''}};
 $('wurl').value=keep('wurl');$('wpw').value=keep('wpw');
@@ -391,7 +444,7 @@ $('gen').onclick=async()=>{
   keep('wurl',url);keep('wpw',$('wpw').value);$('gen').disabled=true;
   try{
     if(!job){
-      const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({prompt:$('pprompt').value+' Scene: '+$('scene').value,format:$('pfmt').value,seconds:$('dur').value})});
+      const r=await fetch(url,{method:'POST',headers,body:JSON.stringify({prompt:cur().prompt+' Scene: '+$('scene').value,format:cur().fmt,seconds:$('dur').value})});
       const d=await r.json();if(!r.ok) throw Error(d.error);
       job=d.id;keep('job',job);
     }
@@ -408,7 +461,7 @@ $('gen').onclick=async()=>{
       const file=new File([await r.blob()],'ki-clip-'+(clips.length+1)+'.mp4',{type:'video/mp4'});
       keep('job',null);clips.push(file);showClips();blob=file;out=null;
       $('gres').src=$('gsave').href=URL.createObjectURL(file);$('gres').hidden=$('gsave').hidden=false;
-      $('jfmt').value=$('pfmt').value;setJoinSize();$('ai').checked=true;
+      $('jfmt').value=cur().fmt;setJoinSize();$('ai').checked=true;
       bar(1);say('Clip fertig und unter „Clips verbinden“ eingefügt.');break;
     }
   }catch(e){say('Fehler: '+e.message)}
@@ -452,6 +505,60 @@ $('stats').onclick=async()=>{
     say('Statistiken geladen.');
   }catch(e){say('Statistiken nicht geladen: '+e.message)}
 };
+</script>
+<script>
+(()=>{
+const M=id=>$('m_'+id);
+const F=['emoji','name','kind','fmt','dur','channel','prompt','ideas','title','desc','privacy','ai','kids'];
+let list=loadPersonas(), sel=activeIndex(list.length);
+function render(){
+  M('list').replaceChildren(...list.map((p,i)=>{
+    const c=document.createElement('section');c.className='card'+(i===sel?' on':'');c.tabIndex=0;
+    const n=String(p.ideas||'').split('\n').filter(t=>t.trim()).length;
+    c.innerHTML='<div class="emoji"></div><h3></h3><p class="mut"></p><p class="mut"></p>';
+    c.children[0].textContent=p.emoji||'🎬';c.children[1].textContent=p.name;
+    c.children[2].textContent=(KINDS[p.kind]||'')+' · '+(p.fmt==='9:16'?'Shorts 9:16':'Video 16:9');
+    c.children[3].textContent=n+' Szenenideen'+(p.channel?' · '+p.channel:'');
+    c.onclick=c.onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;sel=i;render();fill();M('edit').scrollIntoView({behavior:'smooth'})};
+    return c;
+  }));
+}
+function fill(){
+  const p=list[sel]||{};
+  F.forEach(k=>{const el=M(k);if(el.type==='checkbox')el.checked=!!p[k];else el.value=p[k]??''});
+  M('etitle').textContent=list[sel]?'Persona bearbeiten':'Neue Persona';
+}
+const read=()=>Object.fromEntries(F.map(k=>{const el=M(k);return[k,el.type==='checkbox'?el.checked:el.value.trim()]}));
+function save(){
+  const p=read();if(!p.name){say('Gib der Persona einen Namen.');return false}
+  if(!p.emoji)p.emoji='🎬';list[sel]=p;
+  if(!savePersonas(list)){say('Speichern geht in diesem Browser nicht.');return false}
+  render();say('„'+p.name+'“ gespeichert.');return true;
+}
+M('add').onclick=()=>{sel=list.length;render();fill();M('kind').value='ki';M('fmt').value='9:16';M('dur').value='5';M('privacy').value='private';M('ai').checked=true;M('edit').scrollIntoView({behavior:'smooth'});M('name').focus()};
+M('save').onclick=save;
+M('use').onclick=()=>{if(save()){setActive(sel);location.hash='#persona'}};
+M('del').onclick=()=>{
+  if(!list[sel])return fill();
+  if(list.length<2)return say('Eine Persona muss bleiben.');
+  const n=list[sel].name;list.splice(sel,1);sel=0;savePersonas(list);setActive(0);render();fill();say('„'+n+'“ gelöscht.');
+};
+M('exp').onclick=()=>navigator.clipboard.writeText(JSON.stringify(list)).then(()=>say('Personas kopiert. Füge den Text z. B. in Notizen ein.'),()=>say('Kopieren nicht möglich.'));
+M('imp').onclick=()=>{
+  try{const x=JSON.parse(M('imptext').value);if(!Array.isArray(x)||!x.length||!x.every(p=>p&&p.name))throw 0;
+    savePersonas(x);list=loadPersonas();sel=0;setActive(0);render();fill();M('imptext').value='';say(list.length+' Personas eingefügt.')}
+  catch(e){say('Der Text ist keine gültige Persona-Sicherung.')}
+};
+let wasOpen=false;
+function route(){
+  const open=location.hash==='#personas';
+  $('pm').hidden=!open;document.querySelector('main').hidden=open;
+  if(open){list=loadPersonas();sel=activeIndex(list.length);render();fill();window.scrollTo(0,0);say('Tippe eine Persona an, um sie zu bearbeiten.')}
+  else if(wasOpen){personas=loadPersonas();show(activeIndex(personas.length))}
+  wasOpen=open;
+}
+addEventListener('hashchange',route);route();
+})();
 </script>
 <script>
 (()=>{
