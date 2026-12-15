@@ -15,12 +15,130 @@
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171321'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='%23ff8a3d'/%3E%3C/svg%3E">
 <!--
-  Schnittpult Landingpage, Version L1.0 (eigenständig, ändert index.html nicht).
+  Schnittpult Landingpage, Version L1.1 (eigenständig, ändert index.html nicht).
   WICHTIG: Diese Seite ist noindex und darf NICHT aus der Live-App oder der öffentlichen Navigation verlinkt werden.
   Die Rechtstexte im Footer (impressum, datenschutz, agb, widerruf, kuendigen) sind unveröffentlichte Entwürfe mit Platzhaltern.
   Diese Links müssen aus der öffentlichen Navigation draußen bleiben, bis die Texte geprüft sind.
   Keine externen Schriften, Skripte oder Tracker: kein Cookie-Banner nötig.
 -->
+<!-- Strukturierte Daten (Schema.org). Werte identisch zu Preisen und FAQ im Seitentext halten. -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Schnittpult",
+ "applicationCategory": "MultimediaApplication",
+ "operatingSystem": "Web",
+ "inLanguage": "de",
+ "url": "https://notsosecret.github.io/Schnittpult-/landing.html",
+ "description": "Schnittpult macht aus einer Idee kurze vertikale KI-Videos und veröffentlicht sie auf YouTube. Mit Personas, Skript, Sprecher, Untertiteln und Credits statt Überraschungsrechnung.",
+ "offers": [
+  {
+   "@type": "Offer",
+   "name": "Starter",
+   "price": "12",
+   "priceCurrency": "EUR",
+   "description": "120 Credits pro Monat",
+   "url": "https://notsosecret.github.io/Schnittpult-/landing.html#preise",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "12",
+    "priceCurrency": "EUR",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 1,
+     "unitCode": "MON"
+    }
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "Creator",
+   "price": "29",
+   "priceCurrency": "EUR",
+   "description": "300 Credits pro Monat",
+   "url": "https://notsosecret.github.io/Schnittpult-/landing.html#preise",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "29",
+    "priceCurrency": "EUR",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 1,
+     "unitCode": "MON"
+    }
+   }
+  },
+  {
+   "@type": "Offer",
+   "name": "Pro",
+   "price": "59",
+   "priceCurrency": "EUR",
+   "description": "600 Credits pro Monat",
+   "url": "https://notsosecret.github.io/Schnittpult-/landing.html#preise",
+   "priceSpecification": {
+    "@type": "UnitPriceSpecification",
+    "price": "59",
+    "priceCurrency": "EUR",
+    "referenceQuantity": {
+     "@type": "QuantitativeValue",
+     "value": 1,
+     "unitCode": "MON"
+    }
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "inLanguage": "de",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Was sind Credits?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Credits sind das Guthaben für die Videoerzeugung. Jede Aktion kostet eine bestimmte Zahl davon, und du siehst sie vor dem Start. Grob: etwa 15 Sekunden Grok-Video kosten rund 15 Credits, Kling kostet mehr."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Brauche ich einen YouTube-Account?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Ja, zum Veröffentlichen verbindest du deinen eigenen YouTube-Kanal."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Muss ich KI-Inhalte kennzeichnen?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Ja. YouTube verlangt bei realistisch wirkenden KI-Inhalten eine Kennzeichnung. Die Verantwortung für die Angabe bleibt bei dir als Kanalbetreiber, prüfe dazu die aktuellen Richtlinien von YouTube."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Kann ich jederzeit kündigen?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Ja, du kannst jederzeit kündigen. Details stehen in den Vertragsbedingungen, sobald sie final sind."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Wie viel kostet der Einstieg?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Nichts. Du bekommst 20 Grok-Credits zum Ausprobieren."
+   }
+  }
+ ]
+}
+</script>
 <style>
 :root{
   --bg:#fbf8f3; --ink:#171321; --ink2:#4a4458; --line:#e7e0d5; --card:#ffffff;
