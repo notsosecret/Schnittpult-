@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>TESTMODUS · Schnittpult</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#fff8e1;color:#222;padding:24px}
+main{max-width:520px;margin:0 auto}h1{font-size:20px}input{width:100%;box-sizing:border-box;padding:10px;font:inherit;margin:6px 0 12px}
+button{padding:10px 16px;font:inherit;cursor:pointer}.err{color:#b00020;font-weight:600}
+</style>
+</head>
+<body>
+<main id="m"><h1>TESTMODUS: Schnittpult gegen den Test-Worker</h1><p>Wird geladen …</p></main>
+<script>
+/* Testseite: lädt die echte App (../index.html) unverändert, aber
+   1. mit eigenem Speicher (alle Schlüssel von localStorage/sessionStorage bekommen das Präfix "TEST:", die Live-App bleibt unberührt),
+   2. nur mit einer Test-Worker-Adresse (https, Name enthält "test", nicht die Live-Adresse),
+   3. mit gut sichtbarem Banner "TESTMODUS", noindex und geändertem Titel.
+   Die Live-App (index.html) wird dafür nicht verändert. Keine Schlüssel in dieser Datei. Anleitung: docs/test-setup.md */
+(()=>{
+const NS='TEST:', m=document.getElementById('m');
+const real=window.localStorage;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clean=u=>String(u||'').trim().replace(/\/+$/,'');
+const liveUrl=clean(real.getItem('wurl'));   // Worker-Adresse der Live-App in diesem Browser (ungeprägt)
+function check(u){
+  let x;try{x=new URL(u)}catch(e){return 'Das ist keine gültige Adresse.'}
+  if(x.protocol!=='https:')return 'Die Adresse muss mit https:// beginnen.';
+  if(!/test/i.test(x.hostname))return 'Sicherheitsabfrage: Der Name des Test-Workers muss "test" enthalten (zum Beispiel bruno-worker-test.….workers.dev).';
+  if(liveUrl&&x.origin===clean(new URL(liveUrl,'https://x.invalid').origin))return 'Das ist die Adresse des Live-Workers. Der Testmodus verweigert sie.';
+  return '';
+}
+function ask(msg){
+  m.innerHTML='<h1>TESTMODUS: Schnittpult gegen den Test-Worker</h1><p>Trage die Adresse deines <b>Test-Workers</b> ein (nicht die des Live-Workers). Sie wird nur in diesem Testmodus gespeichert.</p>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<input id="u" type="url" placeholder="https://bruno-worker-test.….workers.dev" autocomplete="off"><button id="go">Testmodus starten</button>';
+  document.getElementById('go').onclick=()=>{const v=clean(document.getElementById('u').value),e=check(v);if(e)return ask(e);real.setItem(NS+'wurl',v);start()};
+}
+// ?worker=https://… als Abkürzung (wird danach aus der Adresszeile entfernt)
+{const q=new URLSearchParams(location.search),w=q.get('worker');
+ if(w){const e=check(clean(w));if(!e)real.setItem(NS+'wurl',clean(w));q.delete('worker');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}
+
+const SHIM=`<script>(()=>{const P=${JSON.stringify(NS)};
+const mk=r=>{const ks=()=>Object.keys(r).filter(k=>k.startsWith(P));return{
+ getItem:k=>r.getItem(P+k),setItem:(k,v)=>r.setItem(P+k,String(v)),removeItem:k=>r.removeItem(P+k),
+ clear:()=>ks().forEach(k=>r.removeItem(k)),key:i=>{const a=ks();return i<a.length?a[i].slice(P.length):null},get length(){return ks().length}}};
+const L=mk(window.localStorage),S=mk(window.sessionStorage);
+Object.defineProperty(window,'localStorage',{configurable:true,get:()=>L});
+Object.defineProperty(window,'sessionStorage',{configurable:true,get:()=>S});
+})();<\/script>`;
+
+async function start(){
+  const w=clean(real.getItem(NS+'wurl'));
+  if(!w)return ask('');
+  const e=check(w);if(e)return ask(e);
+  let html;
+  try{const r=await fetch(new URL('../index.html',location.href),{cache:'no-store'});if(!r.ok)throw Error('Status '+r.status);html=await r.text()}
+  catch(x){m.innerHTML='<h1>TESTMODUS</h1><p class="err">Die App konnte nicht geladen werden: '+esc(x.message)+'</p>';return}
+  const ver=(html.match(/<p id="ver">([^<]*)</)||[])[1];
+  if(!ver||!/<head>/.test(html)||!/<body>/.test(html)||!/<title>[^<]*<\/title>/.test(html)){m.innerHTML='<h1>TESTMODUS</h1><p class="err">Die Struktur der App hat sich geändert. Diese Testseite muss angepasst werden.</p>';return}
+  const host=new URL(w).host;
+  const banner='<style>body{padding-top:30px!important}header{top:30px!important}#loginscr{top:30px!important}'+
+    '#tmb{position:fixed;top:0;left:0;right:0;height:30px;z-index:100000;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px;'+
+    'background:repeating-linear-gradient(45deg,#ffd600,#ffd600 14px,#212121 14px,#212121 28px);color:#000;font:700 12px/1 system-ui,sans-serif;white-space:nowrap;overflow:hidden}'+
+    '#tmb span{background:#ffd600;padding:4px 8px;border-radius:4px;overflow:hidden;text-overflow:ellipsis}#tmb button{font:700 11px system-ui;padding:3px 8px;cursor:pointer}</style>'+
+    '<div id="tmb"><span title="Test-Worker: '+esc(host)+'">TESTMODUS · nur Testdaten</span><button id="tmr" title="Löscht alle Daten des Testmodus in diesem Browser">Zurücksetzen</button></div>'+
+    '<script>document.getElementById("tmr").onclick=()=>{if(!confirm("Alle Testmodus-Daten in diesem Browser löschen?"))return;Object.keys(localStorage).forEach(k=>localStorage.removeItem(k));Object.keys(sessionStorage).forEach(k=>sessionStorage.removeItem(k));location.href=location.pathname};{const t=document.querySelector("title"),f=()=>{if(!document.title.startsWith("TESTMODUS"))document.title="TESTMODUS · "+document.title};f();new MutationObserver(f).observe(t,{childList:true,characterData:true,subtree:true})}<\/script>';
+  html=html
+    .replace('<head>','<head>\n<meta name="robots" content="noindex, nofollow">\n'+SHIM)
+    .replace(/<title>[^<]*<\/title>/,'<title>TESTMODUS · Schnittpult</title>')
+    .replace(/\['(impressum|datenschutz|agb|widerruf|kuendigen)\.html'/g,"['../$1.html'")   // Rechtstexte liegen eine Ebene höher
+    .replace('<body>','<body>\n'+banner);
+  document.open();document.write(html);document.close();
+}
+start();
+})();
+</script>
+</body>
+</html>
