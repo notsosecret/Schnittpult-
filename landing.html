@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schnittpult – Aus einer Idee wird ein KI-Video für YouTube Shorts</title>
-<meta name="description" content="Schnittpult macht aus einer Idee kurze vertikale KI-Videos und veröffentlicht sie auf YouTube. Mit Personas, Skript, Sprecher, Untertiteln und Credits statt Überraschungsrechnung.">
+<title>KI-Video-Generator für YouTube Shorts – Schnittpult</title>
+<meta name="description" content="KI-Video-Generator für YouTube Shorts: Aus deiner Idee werden Skript, Sprecher und Untertitel. Die Kosten siehst du vorher, keine Überraschungsrechnung.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#fbf8f3">
 <meta property="og:type" content="website">
@@ -12,10 +12,12 @@
 <meta property="og:title" content="Schnittpult – Aus einer Idee wird ein KI-Video">
 <meta property="og:description" content="Kurze vertikale KI-Videos erstellen und mit einem Tipp auf YouTube veröffentlichen. Kosten vorher sehen, Credits statt Überraschungsrechnung.">
 <meta property="og:url" content="https://notsosecret.github.io/Schnittpult-/landing.html">
+<!-- Canonical: nach dem Domainkauf „https://notsosecret.github.io/Schnittpult-/“ in dieser Datei überall durch die neue Adresse ersetzen (auch og:url und JSON-LD). -->
+<link rel="canonical" href="https://notsosecret.github.io/Schnittpult-/landing.html">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23171321'/%3E%3Cpath d='M24 18l22 14-22 14z' fill='%23ff8a3d'/%3E%3C/svg%3E">
 <!--
-  Schnittpult Landingpage, Version L1.1 (eigenständig, ändert index.html nicht).
+  Schnittpult Landingpage, Version L1.2 (eigenständig, ändert index.html nicht).
   WICHTIG: Diese Seite ist noindex und darf NICHT aus der Live-App oder der öffentlichen Navigation verlinkt werden.
   Die Rechtstexte im Footer (impressum, datenschutz, agb, widerruf, kuendigen) sind unveröffentlichte Entwürfe mit Platzhaltern.
   Diese Links müssen aus der öffentlichen Navigation draußen bleiben, bis die Texte geprüft sind.
@@ -188,6 +190,7 @@ nav.main a:hover{color:var(--ink)}
 @keyframes drift{to{transform:translate3d(2%,3%,0) scale(1.06)}}
 .hero-grid{display:grid;gap:48px;align-items:center}
 .eyebrow{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+.hero h1{margin-top:0}.hero h1 .eyebrow{display:table;line-height:1.4;margin:0 0 18px}
 h1{font-size:clamp(2.5rem,9vw,4.75rem);line-height:1.02;letter-spacing:-.04em;margin:18px 0 20px;font-weight:900}
 h1 em{font-style:normal;background:linear-gradient(100deg,#6d28d9,#d6336c 55%,#e8590c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{font-size:clamp(1.1rem,3.2vw,1.35rem);color:var(--ink2);max-width:34em;margin:0 0 28px}
@@ -338,8 +341,8 @@ footer .logo{color:#fff}
 <section class="hero" style="padding-top:56px">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow reveal">KI-Videos für YouTube Shorts</span>
-      <h1 class="reveal d2">Aus einer Idee wird ein <em>fertiges Video.</em></h1>
+      <h1 class="reveal d2"><span class="eyebrow">KI-Video-Generator für YouTube Shorts</span>
+        Aus einer Idee wird ein <em>fertiges Video.</em></h1>
       <p class="lead reveal d2">Schnittpult macht aus deiner Idee kurze, vertikale KI-Videos mit Skript, Sprecher und Untertiteln und veröffentlicht sie auf YouTube. Die Kosten siehst du vorher, nicht hinterher.</p>
       <div class="cta-row reveal d3">
         <a class="btn btn-primary" href="./index.html" data-an="cta_hero">Kostenlos testen</a>

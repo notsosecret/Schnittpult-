@@ -273,7 +273,7 @@ body.paywall main,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywal
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.49 · Stand 15.12.2026 16:34</p>
+<p id="ver">Version 3.50 · Stand 15.12.2026 16:36</p>
 <p id="uptime" hidden></p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -2614,7 +2614,7 @@ const SEO_TODO=[
  ['dirs',DL('In KI-Tool-Verzeichnissen eintragen (z. B. There’s An AI For That, Futurepedia, Product Hunt)','List the app in AI tool directories (e.g. There’s An AI For That, Futurepedia, Product Hunt)')],
  ['cmp',DL('Vergleichsseite „Schnittpult vs. …“ für Such-Vergleiche anlegen','Create a “Schnittpult vs. …” comparison page')],
  ['demo',DL('Öffentliches Demo-Video auf YouTube mit Link zur Landingpage','Public demo video on YouTube linking to the landing page')]];
-async function seoHead(u){try{const r=await fetch(u,{cache:'no-store'});return r.ok?await r.text():null}catch(e){return null}}
+async function seoHead(u){try{const x=new URL(u);x.searchParams.set('_',Date.now());const r=await fetch(x.href,{cache:'no-store'});return r.ok?await r.text():null}catch(e){return null}}
 async function seoLoad(force){
   if(SEO.busy||(!force&&Date.now()-SEO.at<6e5&&SEO.doc))return;
   SEO.busy=true;SEO.err='';
@@ -2638,7 +2638,7 @@ function seoAudit(){
   const ldTypes=lds.flatMap(x=>[].concat(x['@graph']||x).map(y=>y&&y['@type'])).filter(Boolean);
   const body=d.body?d.body.cloneNode(true):null;if(body)body.querySelectorAll('script,style,noscript').forEach(x=>x.remove());
   const text=body?body.textContent.replace(/\s+/g,' ').trim():'', words=text?text.split(' ').length:0;
-  const fk=seoFocus(), low=s=>String(s).toLowerCase(), fkl=low(fk), has=s=>!!fkl&&low(s).includes(fkl);
+  const fk=seoFocus(), low=s=>String(s).toLowerCase().replace(/[-\u2010\u2011]/g,' '), fkl=low(fk), has=s=>!!fkl&&low(s).includes(fkl);
   const h1t=h1.map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' | ');
   const ghp=/\.github\.io$/i.test(location.hostname);
   const C=[];
@@ -2649,7 +2649,8 @@ function seoAudit(){
   add('h1',2,h1.length===1?1:h1.length?.5:0,DL('Genau eine H1-Überschrift','Exactly one H1 heading'),h1.length?`${h1.length}× H1: „${h1t}“`:DL('keine H1','no H1'),DL('Eine klare H1 pro Seite, möglichst mit Hauptkeyword.','One clear H1 per page, ideally with the main keyword.'));
   add('h2',1,h2>=3?1:.5,DL('Gliederung mit H2','Structure with H2'),`${h2}× H2`,DL('Abschnitte mit H2 gliedern, Nebenkeywords einbauen.','Use H2 sections and work in secondary keywords.'));
   add('fk',3,fk?([has(title),has(h1t),has(desc)].filter(Boolean).length/3):0,DL('Hauptkeyword in Titel, H1 und Beschreibung','Main keyword in title, H1 and description'),fk?`„${fk}“: ${DL('Titel','title')} ${has(title)?'✓':'✗'} · H1 ${has(h1t)?'✓':'✗'} · ${DL('Beschreibung','description')} ${has(desc)?'✓':'✗'} · ${DL('im Text','in text')} ${fkl?low(text).split(fkl).length-1:0}×`:DL('kein Keyword mit Priorität „hoch“','no keyword with priority “high”'),DL('Das Keyword mit Priorität „hoch“ (unten) in Titel, H1 und Beschreibung aufnehmen.','Put the top-priority keyword (below) into title, H1 and description.'));
-  add('canon',2,d.querySelector('link[rel="canonical"]')?1:0,DL('Canonical-Link','Canonical link'),(d.querySelector('link[rel="canonical"]')||{}).href||DL('fehlt','missing'),DL('<link rel="canonical"> auf die endgültige Adresse setzen (nach dem Domainkauf).','Set <link rel="canonical"> to the final address (after buying the domain).'));
+  const can=(d.querySelector('link[rel="canonical"]')||{}).getAttribute?.('href')||'', canGh=/\.github\.io$/i.test((()=>{try{return new URL(can,SEO.url).hostname}catch(e){return ''}})());
+  add('canon',2,can?(canGh?.5:1):0,DL('Canonical-Link','Canonical link'),can||DL('fehlt','missing'),can?DL('Zeigt noch auf die github.io-Adresse. Nach dem Domainkauf in landing.html die Adresse überall durch die neue ersetzen.','Still points to the github.io address. After buying the domain, replace the address everywhere in landing.html.'):DL('<link rel="canonical"> auf die endgültige Adresse setzen (nach dem Domainkauf).','Set <link rel="canonical"> to the final address (after buying the domain).'));
   add('og',1,meta('og:title')&&meta('og:description')&&meta('og:image')?1:meta('og:title')?.5:0,DL('Vorschau beim Teilen (Open Graph)','Share preview (Open Graph)'),`og:title ${meta('og:title')?'✓':'✗'} · og:description ${meta('og:description')?'✓':'✗'} · og:image ${meta('og:image')?'✓':'✗'}`,DL('Ein Vorschaubild (1200×630) als og:image ergänzen, dann sehen geteilte Links besser aus.','Add a 1200×630 preview image as og:image so shared links look better.'));
   add('ld',2,ldTypes.length?1:0,DL('Strukturierte Daten (Schema.org)','Structured data (Schema.org)'),ldTypes.length?ldTypes.join(', '):DL('keine','none'),DL('JSON-LD für SoftwareApplication (Preise) und FAQPage (Häufige Fragen) ergänzen. Das kann Claude einbauen.','Add JSON-LD for SoftwareApplication (prices) and FAQPage. Claude can add this.'));
   add('words',2,words>=600?1:words>=300?.5:0,DL('Genug Text für Google','Enough text for Google'),`${fmt(words)} ${DL('Wörter','words')}`,DL('Mindestens 600 Wörter. Mehr Antworten in den FAQ sind der einfachste Weg.','At least 600 words. More FAQ answers are the easiest way.'));
