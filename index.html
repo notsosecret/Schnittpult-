@@ -181,7 +181,7 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.33 · Stand 15.12.2026 12:36 (MEZ)</p>
+<p id="ver">Version 3.34 · Stand 15.12.2026 12:57 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
@@ -425,6 +425,17 @@ Schreib es in die Kommentare</textarea>
 <p class="mut" data-store-note></p>
 </div>
 </section>
+<section id="sec-vmodel">
+<h2>🎬 Video-Modell</h2>
+<label>Video-Modell<select id="set_vmodel"><option value="kling">Kling v3 Standard: beste Qualität (Standard)</option><option value="grok">Grok Imagine Lite: günstiger, geringere Qualität</option></select></label>
+<p class="mut" id="set_vmnote"></p>
+<button type="button" id="grok_setup" class="sec">⚡ Grok einrichten</button>
+<div id="grok_box" hidden>
+<ul class="mut" id="grok_steps"></ul>
+<div class="btnrow" id="grok_ask" hidden><button type="button" id="grok_go">Test starten</button><button type="button" class="sec" id="grok_no">Abbrechen</button></div>
+<video id="grok_vid" controls playsinline hidden style="max-width:180px;margin-top:8px;border-radius:8px"></video>
+</div>
+</section>
 <section>
 <h2>Sprache und Design</h2>
 <label>App-Sprache<select id="set_ui"><option value="auto">Automatisch (wie Gerät)</option><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option></select></label>
@@ -516,6 +527,7 @@ Object.assign(T_EN,{'Sprecher':'Narrator','Aus (Ton vom Video-Generator)':'Off (
 'Automatisch ging es nicht (Ton gesperrt). Tippe im Feinschliff auf „🎙️ Stimme und Untertitel hinzufügen“, alles ist vorausgefüllt.':'Automatic didn\'t work (sound blocked). In finishing, tap “🎙️ Add voice and subtitles”, everything is prefilled.',
 'Der Sprechertext ist zu lang (höchstens 2500 Zeichen).':'The narration is too long (at most 2500 characters).'});
 Object.assign(T_EN,{"Kommentare": "Comments", "Shares": "Shares", "Abonnenten gesamt": "Total subscribers", "verborgen": "hidden", "neu im Zeitraum": "new in this period", "Deine Videos": "Your videos", "Zahlen": "Numbers", "Im Zeitraum": "In this period", "Insgesamt": "All time", "Sortieren nach": "Sort by", "Neueste": "Newest", "Abos": "Subscribers", "Keine Videos gefunden.": "No videos found.", "Kommentare pro Tag": "Comments per day", "Shares pro Tag": "Shares per day", "⬆️ Vorschau hochladen": "⬆️ Upload preview", "Vorschau hochladen": "Upload preview", "Vorschau ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.": "Preview selected. Check title and settings and tap “Upload video”."});
+Object.assign(T_EN,{'🎬 Video-Modell':'🎬 Video model','Video-Modell':'Video model','Kling v3 Standard: beste Qualität (Standard)':'Kling v3 Standard: best quality (default)','Grok Imagine Lite: günstiger, geringere Qualität':'Grok Imagine Lite: cheaper, lower quality','⚡ Grok einrichten':'⚡ Set up Grok','⚡ Grok Lite':'⚡ Grok Lite','Ein Teil muss 1 bis 15 Sekunden lang sein':'A part must be 1 to 15 seconds long'});
 Object.assign(T_EN,{'💰 Kosten für dieses Video':'💰 Cost of this video','Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.':'Estimate at current fal.ai and Anthropic prices. Failed attempts not included. Turn off under ⚙️ Settings.','Abbrechen':'Cancel','Video erstellen':'Create video','Kostenübersicht vor dem Erzeugen zeigen':'Show cost overview before generating'});
 Object.assign(T_EN,{'Bruno stößt langsam eine Tasse vom Tisch\noder ein Thema: Erkläre Zeitdilatation in einem 15-Sekunden-Video':'Bruno slowly pushes a mug off the table\nor a topic: Explain time dilation in a 15 second video'});
 Object.assign(T_EN,{"Claude-Modell": "Claude model", "Sparsam: Haiku 5.5 (Standard)": "Economical: Haiku 5.5 (default)", "Kreativ: Sonnet 5.5 (ca. 20× teurer)": "Creative: Sonnet 5.5 (about 20× more expensive)", "Zähler zurücksetzen": "Reset counter", "Noch keine Anfragen an Claude.": "No requests to Claude yet.", "Gespeicherte Vorschläge geladen, ohne neue Anfrage. Tippe erneut für neue.": "Saved suggestions loaded without a new request. Tap again for new ones.", "Gespeicherter Sprechertext eingefügt, ohne neue Anfrage. Tippe erneut für einen neuen.": "Saved narration inserted without a new request. Tap again for a new one."});
@@ -568,14 +580,14 @@ const T_RULES=[
  [/^(\d+) Personas eingefügt\.$/,m=>m[1]+' personas inserted.'],
  [/^(\d+) unterbrochene Videos sind fertig und unter „Videos“ gespeichert\.$/,m=>m[1]+' interrupted videos are finished and saved under “Videos”.'],
  [/^Starte (\d+) Teil\(e\)\. Du kannst die App jetzt schließen: Das Video landet unter „Videos“\.$/,m=>`Starting ${m[1]} part(s). You can close the app now: the video will appear under “Videos”.`],
- [/^KI erzeugt dein Video: (\d+) von (\d+) Teil\(en\) fertig \((\d+) s, Fortschritt geschätzt\)\. Du kannst die App schließen\.$/,m=>`AI is generating your video: ${m[1]} of ${m[2]} part(s) ready (${m[3]} s, estimated progress). You can close the app.`],
+ [/^(KI|Grok) erzeugt dein Video: (\d+) von (\d+) Teil\(en\) fertig \((\d+) s, Fortschritt geschätzt\)\. Du kannst die App schließen\.$/,m=>`${m[1]==='KI'?'AI':'Grok'} is generating your video: ${m[2]} of ${m[3]} part(s) ready (${m[4]} s, estimated progress). You can close the app.`],
  [/^Setze Teil (\d+) von (\d+) zusammen\. Display anlassen\.$/,m=>`Assembling part ${m[1]} of ${m[2]}. Keep the screen on.`],
  [/^Sichere Video (\d+) von (\d+) in der Cloud …$/,m=>`Backing up video ${m[1]} of ${m[2]} to the cloud …`],
  [/^Für (\d+) Sekunden brauchst du mindestens (\d+) Szenen \(eine pro Zeile\)\.$/,m=>`For ${m[1]} seconds you need at least ${m[2]} scenes (one per line).`],
  [/^Höchstens (\d+) Szenen passen in (\d+) Sekunden\. Kürze die Liste oder wähle eine längere Videolänge\.$/,m=>`At most ${m[1]} scenes fit into ${m[2]} seconds. Shorten the list or choose a longer video.`],
- [/^(\d+) Sekunden in (\d+) Teil\(en\)\. Geschätzte Kosten: ca\. ([\d.,]+) \$, Fehlversuche nicht eingerechnet\.$/,m=>`${m[1]} seconds in ${m[2]} part(s). Estimated cost: about $${m[3]}, failed attempts not included.`],
+ [/^(\d+) Sekunden in (\d+) Teil\(en\)( mit Grok Imagine Lite)?\. Geschätzte Kosten: ca\. ([\d.,]+) \$, Fehlversuche nicht eingerechnet\.$/,m=>`${m[1]} seconds in ${m[2]} part(s)${m[3]?' with Grok Imagine Lite':''}. Estimated cost: about $${m[4]}, failed attempts not included.`],
  [/^(\d+) Szene\(n\) × 3 s = (\d+) s\. Geschätzte Kosten: ca\. ([\d.,]+) \$( · höchstens 5 Szenen)?$/,m=>`${m[1]} scene(s) × 3 s = ${m[2]} s. Estimated cost: about $${m[3]}`+(m[4]?' · at most 5 scenes':'')],
- [/^KI erzeugt deine (\d+)-s-Vorschau\. Läuft seit (.*?), meist dauert es 1–5 Minuten\. Du kannst die App schließen\.$/,m=>`AI is generating your ${m[1]}-second preview. Running for ${m[2]}, usually 1–5 minutes. You can close the app.`],
+ [/^(KI|Grok) erzeugt deine (\d+)-s-Vorschau\. Läuft seit (.*?), meist dauert es 1–5 Minuten\. Du kannst die App schließen\.$/,m=>`${m[1]==='KI'?'AI':'Grok'} is generating your ${m[2]}-second preview. Running for ${m[3]}, usually 1–5 minutes. You can close the app.`],
  [/^Vorschau: (.*)$/,m=>'Preview: '+m[1]],
  [/^(?:(\d+) von (\d+) Teilen fertig · )?läuft seit (.*?) · Fortschritt geschätzt$/,m=>(m[1]?`${m[1]} of ${m[2]} parts ready · `:'')+`running for ${m[3]} · estimated progress`],
  [/^Aufrufe pro Tag \((\d+) Tage\)$/,m=>`Views per day (${m[1]} days)`],
@@ -652,6 +664,9 @@ const voiceOpts=()=>VOICES.map(([v,g])=>new Option(`${v} (${VG[g][0]})`,v));
 // ElevenLabs Multilingual v2 auf fal.ai: 0,10 $ pro 1.000 Zeichen. Claude (Anthropic): $ pro 1 Mio. Tokens [Eingabe, Ausgabe].
 const PRICES={
   kling:{standard:{off:0.084,on:0.126},pro:{off:0.112,on:0.168}},
+  // Grok Imagine Video 1.5 Lite (xAI) auf fal.ai, $ pro Sekunde, Ton inklusive: fal.ai/models/xai/grok-imagine-video/v1.5/lite/text-to-video
+  // Der Worker erzeugt Videos in 720p, den Einrichtungstest in 480p (GROK_PRICE in worker.js).
+  grok:{'480p':0.02,'720p':0.03},
   tts:0.0001,
   claude:{haiku:[0.10,0.50],sonnet:[2,10],opus:[5,25]},
   // typische Tokens pro Claude-Anfrage [Eingabe, Ausgabe], aus den Prompts im Worker geschätzt
@@ -659,6 +674,11 @@ const PRICES={
   charsPerWord:6.2
 };
 const KLING_MODE='standard', KLING_AUDIO=true, KLING_SEC=()=>PRICES.kling[KLING_MODE][KLING_AUDIO?'on':'off'];
+// Video model: Kling stays the default. Grok can only be chosen after "Grok einrichten" succeeded once on this device.
+const GROK_RES='720p', GROK_TEST_RES='480p', GROK_TEST_SEC=1, GROK_NAME='Grok Imagine Lite';
+const grokOk=()=>{try{return localStorage.getItem('grokOk')==='1'}catch(e){return false}};
+function vModel(){let m='';try{m=localStorage.getItem('vmodel')}catch(e){}return m==='grok'&&grokOk()?'grok':'kling'}
+const VID_SEC=(m=vModel())=>m==='grok'?PRICES.grok[GROK_RES]:KLING_SEC();
 const usd=v=>v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:v<0.01?4:2});
 const TTS_PER_CHAR=PRICES.tts, VO_MODES=['off','prep','auto'], DUCKS=['0.25','0.6','0'];
 const VO_KEYS=['vo','voVoice','voDuck','voSubs'];
@@ -1125,7 +1145,7 @@ const GEN_LABEL='Fertiges Video erzeugen (kostet Geld)';
 function sceneList(){return $('scene').value.split('\n').map(t=>t.trim()).filter(Boolean)}
 function updateCost(){
   const t=+$('dur').value;
-  $('cost').textContent=`${t} Sekunden in ${Math.ceil(t/15)} Teil(en). Geschätzte Kosten: ca. ${usd(t*KLING_SEC())} $, Fehlversuche nicht eingerechnet.`;
+  $('cost').textContent=`${t} Sekunden in ${Math.ceil(t/15)} Teil(en)${vModel()==='grok'?' mit '+GROK_NAME:''}. Geschätzte Kosten: ca. ${usd(t*VID_SEC())} $, Fehlversuche nicht eingerechnet.`;
 }
 // Splits scenes into parts of at most 15 s; each shot gets at least 3 s.
 function plan(scenes,total){
@@ -1292,7 +1312,7 @@ function renderPv(){
   const full=pvPick.size>=PV_MAX;
   $('pvscenes').innerHTML=sc.length?sc.map((t,i)=>`<label><input type="checkbox" data-i="${i}"${pvPick.has(t)?' checked':''}${full&&!pvPick.has(t)?' disabled':''}> <span>${i+1}. ${pvEsc(t)}</span></label>`).join(''):'';
   const n=pvPick.size, s=n*PV_SEC;
-  $('pvcost').textContent=n?`${n} Szene(n) × 3 s = ${s} s. Geschätzte Kosten: ca. ${usd(s*KLING_SEC())} $`+(full?' · höchstens 5 Szenen':''):'Trage zuerst Szenen ein.';
+  $('pvcost').textContent=n?`${n} Szene(n) × 3 s = ${s} s. Geschätzte Kosten: ca. ${usd(s*VID_SEC())} $`+(vModel()==='grok'?' · '+GROK_NAME:'')+(full?' · höchstens 5 Szenen':''):'Trage zuerst Szenen ein.';
   $('pvgen').disabled=!n||genBusy;
 }
 $('pvscenes').onchange=e=>{const c=e.target.closest('input[data-i]');if(!c)return;const t=sceneList()[+c.dataset.i];if(c.checked)pvPick.add(t);else pvPick.delete(t);renderPv()};
@@ -1306,7 +1326,7 @@ async function fetchPart(r,i){
     try{b=await (await CL.req(((r.parts||1)===1?'/video/':'/part/')+r.id+((r.parts||1)===1?'':'/'+i))).blob()}catch(e){}
   }
   if(!b&&r.jobs?.[i]){
-    const res=await CL.req('?id='+encodeURIComponent(r.jobs[i]));
+    const res=await CL.req('?id='+encodeURIComponent(r.jobs[i])+(r.model==='grok'?'&m=grok':''));
     if(res.status===202)return null;
     b=await res.blob();
   }
@@ -1360,7 +1380,8 @@ setInterval(updGenUI,1000);
 function showProgress(r){
   const {sec,n,ready,v}=genEst(r);
   bar(v);
-  say(r.preview?`KI erzeugt deine ${r.dur}-s-Vorschau. Läuft seit ${sec>=60?Math.floor(sec/60)+' min '+(sec%60)+' s':sec+' s'}, meist dauert es 1–5 Minuten. Du kannst die App schließen.`:`KI erzeugt dein Video: ${ready} von ${n} Teil(en) fertig (${sec} s, Fortschritt geschätzt). Du kannst die App schließen.`);
+  const who=r.model==='grok'?'Grok':'KI';
+  say(r.preview?`${who} erzeugt deine ${r.dur}-s-Vorschau. Läuft seit ${sec>=60?Math.floor(sec/60)+' min '+(sec%60)+' s':sec+' s'}, meist dauert es 1–5 Minuten. Du kannst die App schließen.`:`${who} erzeugt dein Video: ${ready} von ${n} Teil(en) fertig (${sec} s, Fortschritt geschätzt). Du kannst die App schließen.`);
 }
 // A generation that was running before the reload has ended: show the result, or the error, like runGen would.
 async function resumedEnd(id){
@@ -1434,8 +1455,9 @@ const oneLen=t=>String(t||'').replace(/\s+/g,' ').trim().length;
 function estimateCost(preview){
   const x=cur(), en=UI==='en', L=(de,e)=>en?e:de, rows=[];
   const scenes=preview?pvChosen().slice(0,PV_MAX):sceneList(), sec=preview?scenes.length*PV_SEC:+$('dur').value, parts=preview?1:Math.ceil(sec/15);
-  const k=KLING_SEC(), mode=KLING_MODE==='pro'?'Pro':'Standard', ks=k.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:3});
-  rows.push([L(`🎬 Video: Kling ${mode}${KLING_AUDIO?' mit Ton':''}, ${sec} s × ${ks} $`+(parts>1?` (${parts} Teile)`:''),`🎬 Video: Kling ${mode}${KLING_AUDIO?' with sound':''}, ${sec} s × $${ks}`+(parts>1?` (${parts} parts)`:'')),sec*k]);
+  const vm=vModel(), k=VID_SEC(vm), mode=KLING_MODE==='pro'?'Pro':'Standard', ks=k.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:3});
+  if(vm==='grok')rows.push([L(`🎬 Video: ${GROK_NAME} ${GROK_RES} mit Ton (günstiger, geringere Qualität), ${sec} s × ${ks} $`+(parts>1?` (${parts} Teile)`:''),`🎬 Video: ${GROK_NAME} ${GROK_RES} with sound (cheaper, lower quality), ${sec} s × $${ks}`+(parts>1?` (${parts} parts)`:'')),sec*k]);
+  else rows.push([L(`🎬 Video: Kling ${mode}${KLING_AUDIO?' mit Ton':''}, ${sec} s × ${ks} $`+(parts>1?` (${parts} Teile)`:''),`🎬 Video: Kling ${mode}${KLING_AUDIO?' with sound':''}, ${sec} s × $${ks}`+(parts>1?` (${parts} parts)`:'')),sec*k]);
   // Claude: a few short requests, priced like the usage counter in the settings
   const best=claudeQ()==='best', [pi,po]=PRICES.claude[best?'sonnet':'haiku'], C=PRICES.claudeCall, call=([i,o])=>(i*pi+o*po)/1e6, vo=!preview&&voOn(x), jobs=[];
   let cc=0;
@@ -1491,7 +1513,7 @@ async function runGen(preview){
   const x0=cur(), autoVo=!preview&&voOn(x0)&&x0.vo==='auto';
   if(autoVo){try{if(voCtx)voCtx.close().catch(()=>{});voCtx=new AudioContext();voCtx.resume().catch(()=>{});voEl=document.createElement('video');voEl.playsInline=true;voEl.play().catch(()=>{})}catch(e){voCtx=voEl=null}}
   $('gen').disabled=$('pvgen').disabled=true;genBusy=true;bar(0);if(preview){$('pvup').hidden=true;pvLast=null}
-  let id=null,nParts=0;const jobs=[];
+  let id=null,nParts=0;const jobs=[], vm=vModel();
   try{
     const x=cur();
     let scenes,pl,dur;
@@ -1499,7 +1521,7 @@ async function runGen(preview){
     else{scenes=sceneList();dur=+$('dur').value;pl=plan(scenes,dur)}
     if(!CL.on)await syncCloud(true);
     const vo=voOn(x);
-    await addHist({kind:'ki',status:'generating',parts:pl.length,jobs:[],persona:x.name,emoji:x.emoji,lang:x.lang||'de',scenes,dur,fmt:x.fmt,title:preview?pvTitle(x.lang,scenes):x.title,preview:!!preview,...(vo&&!preview?{vo:x.vo}:{})});
+    await addHist({kind:'ki',status:'generating',...(vm==='grok'?{model:'grok'}:{}),parts:pl.length,jobs:[],persona:x.name,emoji:x.emoji,lang:x.lang||'de',scenes,dur,fmt:x.fmt,title:preview?pvTitle(x.lang,scenes):x.title,preview:!!preview,...(vo&&!preview?{vo:x.vo}:{})});
     id=histId;genId=id;
     // Narrator on: Claude writes the narration now, alongside the video, and it is saved with the video.
     let narrP=null;
@@ -1509,7 +1531,7 @@ async function runGen(preview){
     if(!preview)say(`Starte ${pl.length} Teil(e). Du kannst die App jetzt schließen: Das Video landet unter „Videos“.`);
     nParts=pl.length;
     for(let i=0;i<pl.length;i++){
-      const r=await CL.req('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({character:vo?klingChar(x.prompt):x.prompt,sound:vo?VO_SOUND:langHint(x.lang).trim(),format:x.fmt,shots:vo?pl[i].shots.map(t=>({...t,prompt:klingScene(t.prompt)})):pl[i].shots,hist:id,part:i,parts:pl.length})});
+      const r=await CL.req('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({character:vo?klingChar(x.prompt):x.prompt,sound:vo?VO_SOUND:langHint(x.lang).trim(),format:x.fmt,shots:vo?pl[i].shots.map(t=>({...t,prompt:klingScene(t.prompt)})):pl[i].shots,model:vm,hist:id,part:i,parts:pl.length})});
       jobs.push((await r.json()).id);cloudRec(updRec(id,{jobs:[...jobs]}));
     }
     const t0=Date.now();
@@ -1532,7 +1554,8 @@ async function runGen(preview){
       if(Date.now()-t0>20*60e3)throw Error('Das dauert ungewöhnlich lange. Das Video erscheint unter „Videos“, sobald es fertig ist.');
       const sec=Math.round((Date.now()-t0)/1000);
       bar(0.9*(ready+(pl.length-ready)*0.95*(1-Math.exp(-sec/90)))/pl.length);
-      say(preview?`KI erzeugt deine ${pl[0].seconds}-s-Vorschau. Läuft seit ${sec>=60?Math.floor(sec/60)+' min '+(sec%60)+' s':sec+' s'}, meist dauert es 1–5 Minuten. Du kannst die App schließen.`:`KI erzeugt dein Video: ${ready} von ${pl.length} Teil(en) fertig (${sec} s, Fortschritt geschätzt). Du kannst die App schließen.`);
+      const who=vm==='grok'?'Grok':'KI';
+      say(preview?`${who} erzeugt deine ${pl[0].seconds}-s-Vorschau. Läuft seit ${sec>=60?Math.floor(sec/60)+' min '+(sec%60)+' s':sec+' s'}, meist dauert es 1–5 Minuten. Du kannst die App schließen.`:`${who} erzeugt dein Video: ${ready} von ${pl.length} Teil(en) fertig (${sec} s, Fortschritt geschätzt). Du kannst die App schließen.`);
       await sleep(5000);
     }
   }catch(e){if(id&&(e.status===502||e.status===400||jobs.length<nParts||!nParts))failRec(id,e.message);note('Fehler: '+e.message)}
@@ -1992,7 +2015,7 @@ function renderHist(){
     const nums=st?`<p class="mut">${fmt(st.views)} Aufrufe · ${fmt(st.likes)} Likes · ${fmt(st.comments)} Kommentare${rt?` · Ø ${rt.pct.toLocaleString(LOC(),{maximumFractionDigits:1})} % angesehen`:''}</p>`:'';
     const st2=r.status==='generating'?`<div class="genc"><div class="pb" data-gp="${r.id}"><progress max="1" value="0" aria-label="Fortschritt"></progress><b aria-hidden="true">0 %</b><b aria-hidden="true">0 %</b></div><p class="mut" data-gt="${r.id}"></p></div><span class="pill">⏳ Wird erzeugt${r.parts>1?` (${r.ready||0}/${r.parts} Teile)`:''}</span><button type="button" data-a="check" data-id="${r.id}">Status prüfen</button>`:r.status==='parts'?`<span class="pill">🧩 Alle Teile fertig</span><button type="button" data-a="finish" data-id="${r.id}">Video fertigstellen</button>`:r.status==='failed'?`<span class="pill">⚠️ Fehlgeschlagen</span><span class="mut" style="font-size:.85rem">${esc(r.error||'')}</span>`:'';
     const btns=st2||((r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">${r.preview?'Vorschau hochladen':'Zum Hochladen verwenden'}</button>${!r.preview&&r.thumbPending&&r.videoId?`<button type="button" data-a="thumb" data-id="${r.id}">🖼️ Thumbnail setzen</button>`:''}`:'<span class="pill">Datei nicht auf diesem Gerät</span>');
-    return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.preview?'<span class="pill">👀 Vorschau</span>':''}${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}${r.cloud?'<span class="pill">☁️ Cloud</span>':''}</h3>
+    return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.preview?'<span class="pill">👀 Vorschau</span>':''}${r.model==='grok'?'<span class="pill">⚡ Grok Lite</span>':''}${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}${r.cloud?'<span class="pill">☁️ Cloud</span>':''}</h3>
       <p class="mut">${when}${r.scenes?.length?' · '+esc(r.scenes.join(' / ').slice(0,160)):''}</p><p>${status}</p>${nums}
       <div class="vbtns">${btns}<button type="button" class="ghost" data-a="del" data-id="${r.id}">Löschen</button></div></div>`;
   }).join('');
@@ -2213,15 +2236,14 @@ function renderDash(){
       +`<p class="mut">${DL('Stand','As of')} ${new Date(y.at).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'})}${y.chan?' · 📺 '+esc(y.chan.title):''}</p>`+loadBtn;
   }
   // Ausgaben: geschätzt aus dem Verlauf (alle Geräte) und dem Claude-Zähler (dieses Gerät)
-  let kN=0,kS=0,vN=0,vC=0;
+  let kN=0,kS=0,kC=0,gN=0,vN=0,vC=0;
   all.forEach(r=>{
-    if(r.kind==='ki'&&!r.basedOn&&r.status!=='failed'){kN++;kS+=+r.dur||0}
+    if(r.kind==='ki'&&!r.basedOn&&r.status!=='failed'){kN++;kS+=+r.dur||0;kC+=(+r.dur||0)*VID_SEC(r.model==='grok'?'grok':'kling');if(r.model==='grok')gN++}
     if(r.voice&&r.narration){vN++;vC+=String([].concat(r.narration).join(' ')).replace(/\s+/g,' ').trim().length*PRICES.tts}
   });
-  const kC=kS*KLING_SEC();
   let u=null;try{u=JSON.parse(localStorage.getItem('claudeUsage'))}catch(e){}
   const cC=u&&u.n?u.cost||0:0, since=u&&u.n&&u.since?new Date(u.since).toLocaleDateString(LOC()):'';
-  const rows=[[DL(`🎬 KI-Videos: ${kN} · ${fmt(kS)} s`,`🎬 AI videos: ${kN} · ${fmt(kS)} s`),kC]];
+  const rows=[[DL(`🎬 KI-Videos: ${kN} · ${fmt(kS)} s`,`🎬 AI videos: ${kN} · ${fmt(kS)} s`)+(gN?` (${gN}× Grok)`:''),kC]];
   if(vN)rows.push([DL(`🎙️ Stimmen: ${vN}`,`🎙️ Voices: ${vN}`),vC]);
   rows.push([DL(`🤖 Claude: ${u&&u.n?u.n:0} Anfragen`,`🤖 Claude: ${u&&u.n?u.n:0} requests`),cC]);
   $('d_cost').innerHTML=`<div class="tbl dcost"><table>${rows.map(([l,v])=>`<tr><td>${l}</td><td class="n">${money(v)}</td></tr>`).join('')}<tr class="tot"><td>${DL('Gesamt, ca.','Total, about')}</td><td class="n">${money(kC+vC+cC)}</td></tr></table></div>`
@@ -2322,6 +2344,85 @@ addEventListener('hashchange',nav);nav();
   $('set_costask').onchange=()=>{set('costAsk',$('set_costask').checked?null:'0');say('Einstellungen gespeichert.')};
   $('set_claude').value=claudeQ();
   $('set_claude').onchange=()=>{set('claudeQ',$('set_claude').value);say('Einstellungen gespeichert.')};
+  // ---------- Video-Modell und „Grok einrichten“: prüft Worker und fal.ai-Schlüssel, dann ein bestätigter Mini-Test ----------
+  const L=(de,e)=>UI==='en'?e:de, gEsc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+  const vmSync=()=>{
+    const ok=grokOk(), k=usd(KLING_SEC()), g=usd(PRICES.grok[GROK_RES]);
+    $('set_vmodel').querySelector('option[value="grok"]').disabled=!ok;
+    $('set_vmodel').value=vModel();
+    $('set_vmnote').textContent=ok
+      ?L(`Kling: ca. ${k} $ pro Sekunde. ${GROK_NAME}: ca. ${g} $ pro Sekunde (720p mit Ton), deutlich günstiger, aber sichtbar geringere Qualität und Szenen werden weniger genau umgesetzt. Gilt für alle neuen Videos und Vorschauen auf diesem Gerät.`,`Kling: about $${k} per second. ${GROK_NAME}: about $${g} per second (720p with sound), much cheaper, but visibly lower quality and scenes are followed less closely. Applies to all new videos and previews on this device.`)
+      :L(`${GROK_NAME} kostet ca. ${g} $ statt ${k} $ pro Sekunde, hat aber geringere Qualität. Tippe auf „Grok einrichten“, um es freizuschalten. Bis dahin nutzt die App Kling.`,`${GROK_NAME} costs about $${g} instead of $${k} per second, but has lower quality. Tap “Set up Grok” to unlock it. Until then the app uses Kling.`);
+    $('grok_setup').textContent=ok?L('⚡ Grok erneut testen','⚡ Test Grok again'):L('⚡ Grok einrichten','⚡ Set up Grok');
+    if(typeof updateCost==='function')updateCost();
+    if(typeof renderPv==='function')renderPv();
+  };
+  vmSync();
+  $('set_vmodel').onchange=()=>{set('vmodel',$('set_vmodel').value==='grok'?'grok':null);vmSync();say('Einstellungen gespeichert.')};
+  const steps=[], gDraw=()=>{$('grok_steps').innerHTML=steps.map(([o,t])=>`<li>${o===true?'✅':o===false?'❌':'⏳'} ${gEsc(t)}</li>`).join('')};
+  const step=(o,t)=>{steps.push([o,t]);gDraw()}, setLast=(o,t)=>{if(steps.length)steps[steps.length-1]=[o,t];gDraw()};
+  // Turns fal.ai and Worker errors into a clear next step.
+  const gWhy=e=>{
+    const m=String(e&&e.message||e);
+    if(/balance|locked|credit|billing|payment/i.test(m))return L('fal.ai hat abgelehnt: Dein Guthaben ist aufgebraucht oder das Konto gesperrt. Lade im fal.ai-Dashboard unter „Billing“ Guthaben auf. ','fal.ai refused: your balance is used up or the account is locked. Add credit under “Billing” in the fal.ai dashboard. ')+'('+m.slice(0,200)+')';
+    if(/unauthori[sz]ed|invalid.*key|forbidden|\b401\b|\b403\b/i.test(m))return L('fal.ai lehnt den Schlüssel im Worker ab. Prüfe in Cloudflare das Secret FAL_KEY. ','fal.ai rejects the worker key. Check the FAL_KEY secret in Cloudflare. ')+'('+m.slice(0,200)+')';
+    if(/moderat|safety|content policy/i.test(m))return L('Grok hat den Testprompt abgelehnt (Moderation). Versuche es noch einmal. ','Grok refused the test prompt (moderation). Try again. ')+'('+m.slice(0,200)+')';
+    return tr(m);
+  };
+  const NOKEY=()=>L('Im Worker fehlt der fal.ai-Schlüssel. Lege in Cloudflare beim Worker unter „Einstellungen → Variablen und Secrets“ das Secret FAL_KEY an.','The fal.ai key is missing in the worker. Add the secret FAL_KEY in Cloudflare under the worker’s “Settings → Variables and Secrets”.');
+  const OLDW=()=>L('Der Worker kennt Grok noch nicht: Die neue Worker-Version ist noch nicht auf Cloudflare live. Warte ein paar Minuten und versuche es erneut.','The worker doesn’t know Grok yet: the new worker version isn’t live on Cloudflare yet. Wait a few minutes and try again.');
+  let gBusy=false;
+  $('grok_setup').onclick=async()=>{
+    if(gBusy)return;gBusy=true;$('grok_setup').disabled=true;
+    steps.length=0;$('grok_box').hidden=false;$('grok_ask').hidden=true;$('grok_vid').hidden=true;
+    try{
+      if(!CL.ready())throw Error(L('Trage oben zuerst Worker-Adresse und App-Passwort ein und tippe auf „Speichern und Cloud prüfen“.','Enter worker address and app password above first and tap “Save and check cloud”.'));
+      step(null,L('Prüfe den Worker …','Checking the worker …'));
+      let m;
+      try{m=await (await CL.req('/models')).json()}
+      catch(e){
+        if(e.status===401)throw Error(L('Der Worker lehnt das App-Passwort ab. Prüfe das Passwort oben.','The worker rejects the app password. Check the password above.'));
+        if(/FAL_KEY/.test(e.message))throw Error(NOKEY());
+        if(e.status===400||e.status===404)throw Error(OLDW());
+        if(!e.status)throw Error(L('Worker nicht erreichbar. Prüfe die Worker-Adresse oben und deine Internetverbindung.','Worker not reachable. Check the worker address above and your internet connection.'));
+        throw e;
+      }
+      setLast(true,L('Worker erreichbar, Passwort stimmt.','Worker reachable, password correct.'));
+      if(!m.fal)throw Error(NOKEY());
+      if(!m.models||!m.models.grok)throw Error(OLDW());
+      step(true,L('fal.ai-Schlüssel ist hinterlegt, der Worker kennt Grok. Ein neuer Schlüssel ist nicht nötig.','The fal.ai key is set and the worker knows Grok. No new key is needed.'));
+      const cost=GROK_TEST_SEC*PRICES.grok[GROK_TEST_RES];
+      step(null,L(`Letzter Schritt: ein Testclip von ${GROK_TEST_SEC} Sekunde in ${GROK_TEST_RES}, Kosten ca. ${usd(cost)} $ auf deinem fal.ai-Konto. Starten?`,`Last step: a ${GROK_TEST_SEC}-second test clip in ${GROK_TEST_RES}, costing about $${usd(cost)} on your fal.ai account. Start?`));
+      $('grok_go').textContent=L(`Test starten (ca. ${usd(cost)} $)`,`Start test (about $${usd(cost)})`);
+      $('grok_ask').hidden=false;$('grok_go').focus();
+      const go=await new Promise(ok=>{$('grok_go').onclick=()=>ok(true);$('grok_no').onclick=()=>ok(false)});
+      $('grok_ask').hidden=true;
+      if(!go){setLast(false,L('Test abgebrochen. Es wurde nichts berechnet.','Test cancelled. Nothing was charged.'));return}
+      setLast(true,L(`Test bestätigt (ca. ${usd(cost)} $).`,`Test confirmed (about $${usd(cost)}).`));
+      step(null,L('Grok erzeugt den Testclip …','Grok is generating the test clip …'));
+      const r=await CL.req('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'grok',test:true,format:'9:16',character:'',sound:'',shots:[{prompt:'A red ball slowly rolls across a wooden table in soft daylight, quiet room sound.',duration:GROK_TEST_SEC}]})});
+      const id=(await r.json()).id;
+      if(!id)throw Error(L('fal.ai hat keine Auftragsnummer geliefert.','fal.ai returned no request ID.'));
+      const t0=Date.now(), secs=()=>Math.round((Date.now()-t0)/1000);let b=null;
+      while(!b){
+        if(Date.now()-t0>6*60e3)throw Error(L('Der Testclip braucht länger als 6 Minuten. fal.ai ist vermutlich ausgelastet. Versuche es später erneut.','The test clip is taking longer than 6 minutes. fal.ai is probably busy. Try again later.'));
+        await new Promise(ok=>setTimeout(ok,4000));
+        const res=await CL.req('?id='+encodeURIComponent(id)+'&m=grok');
+        if(res.status===202){setLast(null,L(`Grok erzeugt den Testclip … (${secs()} s)`,`Grok is generating the test clip … (${secs()} s)`));continue}
+        b=await res.blob();
+      }
+      if(!b.size)throw Error(L('Der Testclip ist leer.','The test clip is empty.'));
+      $('grok_vid').src=URL.createObjectURL(b);$('grok_vid').hidden=false;
+      setLast(true,L(`Testclip ist fertig (${secs()} s).`,`Test clip is ready (${secs()} s).`));
+      set('grokOk','1');
+      step(true,L(`Grok ist eingerichtet. Wähle oben „${GROK_NAME}“ als Video-Modell, wenn ein Video günstiger sein soll. Kling bleibt der Standard.`,`Grok is set up. Choose “${GROK_NAME}” above as the video model when a video should be cheaper. Kling stays the default.`));
+      vmSync();say(L('Grok ist eingerichtet.','Grok is set up.'));
+    }catch(e){
+      const t=gWhy(e);
+      if(steps.length&&steps[steps.length-1][0]===null)setLast(false,t);else step(false,t);
+      say(L('Grok einrichten: ','Set up Grok: ')+t);
+    }finally{gBusy=false;$('grok_setup').disabled=false;$('grok_ask').hidden=true}
+  };
   const showUsage=()=>{let u=null;try{u=JSON.parse(get('claudeUsage'))}catch(e){}
     $('set_usage').textContent=u&&u.n?`Claude-Verbrauch auf diesem Gerät seit ${new Date(u.since).toLocaleDateString(LOC())}: ${u.n} Anfragen · ${(u.in+u.out).toLocaleString(LOC())} Tokens · ca. ${u.cost.toLocaleString(LOC(),{minimumFractionDigits:u.cost<0.01?4:2,maximumFractionDigits:u.cost<0.01?4:2})} $`:'Noch keine Anfragen an Claude.'};
   showUsage();addEventListener('claudeused',showUsage);
