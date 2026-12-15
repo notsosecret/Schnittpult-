@@ -72,14 +72,16 @@ video,canvas{border-radius:18px}
 .hist{border-bottom:1px solid var(--glass-line);padding:10px 0}.hist:last-child{border:0}.hist h3{margin:0;font-size:1rem}.hist a{color:var(--acc)}
 .pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;border:1px solid var(--glass-line);margin-left:6px;color:var(--mut)}
 button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;background:var(--glass-in);color:var(--ink);border:1px solid var(--glass-line);box-shadow:none}
+.vbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vbtns button{width:auto;margin:0;padding:8px 12px;font-size:.85rem}
+#v_player{max-height:70vh;background:#000}
 .linkbtn{display:block;margin:12px 0 4px;padding:12px;text-align:center;font-weight:600;color:var(--ink);text-decoration:none;border-radius:16px;background:var(--glass-in);border:1px solid var(--glass-line)}
 </style>
 </head>
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 2.1 · Stand 15.12.2026 01:29 (MEZ)</p>
-<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#personas">⚙︎ Personas</a><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">Generator</a><a href="#text">Textfolien</a><a href="#hoch">Hochladen</a><a href="#statistik">📊 Statistik & Verlauf</a></nav></header>
+<p id="ver">Version 2.2 · Stand 15.12.2026 01:34 (MEZ)</p>
+<header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#personas">⚙︎ Personas</a><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">Generator</a><a href="#text">Textfolien</a><a href="#hoch">Hochladen</a><a href="#videos">🎞️ Meine Videos</a><a href="#statistik">📊 Statistik</a></nav></header>
 
 <main>
 <section id="kanal">
@@ -158,14 +160,15 @@ Schreib es in die Kommentare</textarea>
 </section>
 
 <section id="zahlen">
-<h2>Statistik & Verlauf</h2>
-<p>Kanalzahlen, deine erstellten Videos und der Vergleich deiner Personas.</p>
-<a class="linkbtn" href="#statistik">Statistik öffnen</a>
+<h2>Videos & Statistik</h2>
+<p>Deine gespeicherten Videos, Kanalzahlen und der Vergleich deiner Personas.</p>
+<a class="linkbtn" href="#videos">🎞️ Meine Videos</a>
+<a class="linkbtn" href="#statistik">📊 Statistik öffnen</a>
 </section>
 </main>
 
 <div id="sv" hidden>
-<h2 style="margin:6px 4px 12px">Statistik & Verlauf</h2>
+<h2 style="margin:6px 4px 12px">Statistik</h2>
 <a class="linkbtn" href="#ki">← Zurück zur App</a>
 <section>
 <div class="row"><label>Zeitraum<select id="s_range"><option value="7">7 Tage</option><option value="28" selected>28 Tage</option><option value="90">90 Tage</option><option value="365">365 Tage</option></select></label>
@@ -188,10 +191,23 @@ Schreib es in die Kommentare</textarea>
 <p class="mut">Nur Videos, die du mit dieser App hochgeladen hast.</p>
 <div class="tbl" id="s_pers"><p class="mut">Noch nicht geladen.</p></div>
 </section>
+</div>
+<div id="vv" hidden>
+<h2 style="margin:6px 4px 12px">Meine Videos</h2>
+<a class="linkbtn" href="#ki">← Zurück zur App</a>
 <section>
-<h2>Verlauf deiner Videos</h2>
-<div id="s_hist"></div>
-<button type="button" id="s_clear">Verlauf leeren</button>
+<p id="v_info" class="mut"></p>
+<div class="row"><label>Persona<select id="v_filter"><option value="">Alle</option></select></label>
+<label>Anzeigen<select id="v_show"><option value="">Alle Videos</option><option value="saved">Mit gespeicherter Datei</option><option value="up">Hochgeladen</option><option value="notup">Nicht hochgeladen</option></select></label></div>
+<button type="button" id="v_stats">Aufrufe und Likes aktualisieren</button>
+</section>
+<section id="v_playwrap" hidden>
+<h2 id="v_playtitle">Wiedergabe</h2>
+<video id="v_player" controls playsinline></video>
+</section>
+<section>
+<div id="v_list"></div>
+<button type="button" class="ghost" id="v_clear" style="margin-top:14px">Alle Videos und den Verlauf löschen</button>
 </section>
 </div>
 <div id="pm" hidden>
@@ -248,7 +264,17 @@ const $=id=>document.getElementById(id), say=t=>$('status').textContent=t, bar=v
 let token, blob, histId=null;
 function getHist(){try{return JSON.parse(localStorage.getItem('history'))||[]}catch(e){return []}}
 function setHist(h){try{localStorage.setItem('history',JSON.stringify(h.slice(0,300)))}catch(e){}}
-function addHist(r){const h=getHist();r.id=Date.now();r.created=new Date().toISOString();h.unshift(r);setHist(h);histId=r.id}
+const vdb=new Promise((ok,no)=>{try{const q=indexedDB.open('schnittpult',1);q.onupgradeneeded=()=>q.result.createObjectStore('videos');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+function idb(mode,fn){return vdb.then(db=>new Promise((ok,no)=>{const t=db.transaction('videos',mode),r=fn(t.objectStore('videos'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}))}
+const putVideo=(id,b)=>idb('readwrite',s=>{s.put(b,id)}), getVideo=id=>idb('readonly',s=>s.get(id)), delVideo=id=>idb('readwrite',s=>{s.delete(id)});
+async function addHist(r,file){
+  const h=getHist();r.id=Date.now();r.created=new Date().toISOString();r.saved=false;
+  if(file){r.size=file.size;r.type=file.type}
+  h.unshift(r);setHist(h);histId=r.id;
+  if(!file)return;
+  try{await putVideo(r.id,file);const h2=getHist(),x=h2.find(e=>e.id===r.id);if(x){x.saved=true;setHist(h2)}navigator.storage?.persist?.().catch(()=>{})}
+  catch(e){say('Video konnte nicht gespeichert werden (Speicher voll?). Lade es über „Video speichern“ herunter.')}
+}
 function markUploaded(videoId){
   const h=getHist();let r=h.find(x=>x.id===histId);
   if(!r){const x=typeof cur==='function'?cur():{};r={id:Date.now(),created:new Date().toISOString(),kind:'datei',persona:x.name||'',emoji:x.emoji||'🎬',scenes:[],dur:0,fmt:''};h.unshift(r);histId=r.id}
@@ -311,7 +337,7 @@ $('make').onclick=async()=>{
     const url=URL.createObjectURL(blob);
     $('result').src=$('save').href=url;$('result').hidden=$('save').hidden=false;
     $('save').download='video.'+(rec.mimeType.includes('mp4')?'mp4':'webm');
-    {const x=cur();addHist({kind:'textfolien',persona:x.name,emoji:x.emoji,scenes:[list[0].split('\n')[0]],dur:Math.round(total),fmt:'16:9'})}
+    {const x=cur();addHist({kind:'textfolien',persona:x.name,emoji:x.emoji,scenes:[list[0].split('\n')[0]],dur:Math.round(total),fmt:'16:9',title:x.title},blob)}
     bar(1);say('Video erstellt. Prüfe es und lade es dann hoch.');
   }catch(e){say('Erstellen fehlgeschlagen: '+e.message)}
   setTimeout(()=>bar(null),1500);
@@ -403,13 +429,13 @@ $('dur').onchange=updateCost;
 $('ideasbtn').onclick=()=>{const t=String(cur().ideas||'').trim();if(!t)return say('Diese Persona hat noch keine Szenenideen.');$('scene').value=t;say('Szenenideen eingefügt. Du kannst sie anpassen.')};
 let parts=null;
 function showResult(b){
-  {const j=job()||{},x=cur();addHist({kind:'ki',persona:j.persona||x.name,emoji:j.emoji||x.emoji,scenes:j.scenes||sceneList(),dur:j.dur||+$('dur').value,fmt:j.fmt||x.fmt})}
+  {const j=job()||{},x=cur();addHist({kind:'ki',persona:j.persona||x.name,emoji:j.emoji||x.emoji,scenes:j.scenes||sceneList(),dur:j.dur||+$('dur').value,fmt:j.fmt||x.fmt,title:x.title},b)}
   blob=b;const url=URL.createObjectURL(b);
   $('gres').src=$('gsave').href=url;$('gres').hidden=$('gsave').hidden=false;$('finish').hidden=true;
   $('gsave').download='video.'+(b.type.includes('webm')?'webm':'mp4');
   const x=cur();$('title').value=$('title').value||x.title;$('desc').value=$('desc').value||x.desc;
   if(x.privacy)$('privacy').value=x.privacy;$('kids').checked=!!x.kids;$('ai').checked=true;
-  bar(1);say('Fertiges Video bereit. Prüfe es und lade es unter „Hochladen“ hoch.');
+  bar(1);say('Fertiges Video bereit und unter „Meine Videos“ gespeichert. Prüfe es und lade es hoch.');
 }
 async function finish(){
   try{showResult(parts.length===1?parts[0]:await joinFiles(parts,job()?.fmt||cur().fmt));keep('jobs',null);parts=null;setGenLabel()}
@@ -528,7 +554,7 @@ M('imp').onclick=()=>{
 let wasOpen=false;
 function route(){
   const open=location.hash==='#personas';
-  $('pm').hidden=!open;document.querySelector('main').hidden=open||location.hash==='#statistik';
+  $('pm').hidden=!open;document.querySelector('main').hidden=open||['#statistik','#videos'].includes(location.hash);
   if(open){list=loadPersonas();sel=activeIndex(list.length);render();fill();window.scrollTo(0,0);say('Tippe eine Persona an, um sie zu bearbeiten.')}
   else if(wasOpen){personas=loadPersonas();show(activeIndex(personas.length))}
   wasOpen=open;
@@ -592,20 +618,57 @@ async function videoInfo(ids){
   }
   return out;
 }
+const KB=n=>n>1e6?(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':Math.round(n/1e3)+' KB';
+async function storageInfo(){
+  const h=getHist(), saved=h.filter(r=>r.saved), used=saved.reduce((a,r)=>a+(r.size||0),0);
+  let txt=`${h.length} ${h.length===1?'Video':'Videos'} im Verlauf, davon ${saved.length} mit gespeicherter Datei (${KB(used)}).`;
+  try{const e=await navigator.storage.estimate();if(e.quota)txt+=` Frei im Browser: ca. ${KB(e.quota-e.usage)}.`}catch(e){}
+  try{if(!(await navigator.storage.persisted()))txt+=' Tipp: Lege die App über „Teilen → Zum Home-Bildschirm“ ab. Safari löscht sonst gespeicherte Videos, wenn du die Seite 7 Tage nicht öffnest.'}catch(e){}
+  $('v_info').textContent=txt;
+}
+async function fileOf(r){const b=await getVideo(r.id);if(!b)throw Error('Datei nicht mehr vorhanden');return new File([b],`${(r.title||r.persona||'video').replace(/[^\w äöüÄÖÜß-]/g,'').trim()||'video'} ${r.created.slice(0,10)}.${String(b.type).includes('webm')?'webm':'mp4'}`,{type:b.type||'video/mp4'})}
 function renderHist(){
-  const h=getHist();
-  if(!h.length){S('hist').innerHTML='<p class="mut">Noch keine Videos. Erzeuge eines im Generator, es erscheint dann hier.</p>';return}
-  S('hist').innerHTML=h.map(r=>{
+  storageInfo();
+  const all=getHist(), f=$('v_filter').value, sh=$('v_show').value;
+  const names=[...new Set(all.map(r=>r.persona||'Ohne Persona'))];
+  $('v_filter').replaceChildren(new Option('Alle',''),...names.map(n=>new Option(n,n)));$('v_filter').value=names.includes(f)?f:'';
+  const h=all.filter(r=>(!$('v_filter').value||(r.persona||'Ohne Persona')===$('v_filter').value)&&(!sh||(sh==='saved'&&r.saved)||(sh==='up'&&r.videoId)||(sh==='notup'&&!r.videoId)));
+  if(!h.length){$('v_list').innerHTML='<p class="mut">'+(all.length?'Keine Videos für diese Auswahl.':'Noch keine Videos. Erzeuge eines im Generator, es wird dann hier gespeichert.')+'</p>';return}
+  const share=!!navigator.canShare&&navigator.canShare({files:[new File([''],'t.mp4',{type:'video/mp4'})]});
+  $('v_list').innerHTML=h.map(r=>{
     const st=r.videoId&&vidStats[r.videoId], rt=r.videoId&&retention[r.videoId];
     const when=new Date(r.created).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
-    const status=r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||'Auf YouTube ansehen')}</a><span class="pill">${{private:'privat',unlisted:'nicht gelistet',public:'öffentlich'}[r.privacy]||''}</span>`:'<span class="pill">nicht hochgeladen</span>';
+    const status=r.videoId?`<a href="https://youtu.be/${esc(r.videoId)}" target="_blank" rel="noopener">${esc(r.title||'Auf YouTube ansehen')}</a><span class="pill">${{private:'privat',unlisted:'nicht gelistet',public:'öffentlich'}[r.privacy]||'hochgeladen'}</span>`:'<span class="pill">nicht hochgeladen</span>';
     const nums=st?`<p class="mut">${fmt(st.views)} Aufrufe · ${fmt(st.likes)} Likes · ${fmt(st.comments)} Kommentare${rt?` · Ø ${rt.pct.toLocaleString('de-DE',{maximumFractionDigits:1})} % angesehen`:''}</p>`:'';
-    return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}</h3>
+    const btns=r.saved?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">Zum Hochladen verwenden</button>`:'<span class="pill">Datei nicht gespeichert</span>';
+    return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}</h3>
       <p class="mut">${when}${r.scenes?.length?' · '+esc(r.scenes.join(' / ')).slice(0,160):''}</p><p>${status}</p>${nums}
-      <button type="button" class="ghost" data-del="${r.id}">Eintrag löschen</button></div>`;
+      <div class="vbtns">${btns}<button type="button" class="ghost" data-a="del" data-id="${r.id}">Löschen</button></div></div>`;
   }).join('');
-  S('hist').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{setHist(getHist().filter(r=>r.id!==+b.dataset.del));renderHist()});
 }
+$('v_filter').onchange=$('v_show').onchange=renderHist;
+$('v_list').onclick=async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const r=getHist().find(x=>x.id===+b.dataset.id);if(!r)return;
+  try{
+    if(b.dataset.a==='play'){const f=await fileOf(r);$('v_player').src=URL.createObjectURL(f);$('v_playtitle').textContent=(r.emoji||'')+' '+(r.title||r.persona||'Video');$('v_playwrap').hidden=false;$('v_playwrap').scrollIntoView({behavior:'smooth'});$('v_player').play().catch(()=>{})}
+    if(b.dataset.a==='dl'){const f=await fileOf(r),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();say('Download gestartet. Du findest das Video in der Dateien-App unter „Downloads“.')}
+    if(b.dataset.a==='share'){const f=await fileOf(r);await navigator.share({files:[f],title:f.name})}
+    if(b.dataset.a==='use'){const f=await fileOf(r);blob=f;histId=r.id;$('title').value=r.title||$('title').value;$('ai').checked=r.kind==='ki';location.hash='#hoch';say('Video ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.')}
+    if(b.dataset.a==='del'){
+      if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Wirklich löschen?';setTimeout(()=>{b.dataset.sure='';b.textContent='Löschen'},4000);return}
+      await delVideo(r.id).catch(()=>{});setHist(getHist().filter(x=>x.id!==r.id));$('v_playwrap').hidden=true;renderHist();renderPersonas();say('Video gelöscht.');
+    }
+  }catch(err){if(err.name!=='AbortError')say('Fehler: '+err.message)}
+};
+$('v_stats').onclick=async()=>{
+  if(!token)return say('Verbinde zuerst deinen Kanal unter „Kanal“.');
+  const ids=getHist().filter(r=>r.videoId).map(r=>r.videoId);
+  if(!ids.length)return say('Noch keine hochgeladenen Videos im Verlauf.');
+  $('v_stats').disabled=true;
+  try{Object.assign(vidStats,await videoInfo(ids));renderHist();say('Aufrufe und Likes aktualisiert.')}catch(e){say('Nicht geladen: '+e.message)}
+  $('v_stats').disabled=false;
+};
 function renderPersonas(){
   const g={};
   getHist().filter(r=>r.videoId).forEach(r=>{
@@ -640,15 +703,17 @@ S('load').onclick=async()=>{
     }
     vidStats=await videoInfo([...new Set([...tr.map(r=>r[0]),...histIds])]);
     S('top').innerHTML=tr.length?table([['Video'],['Aufrufe','n'],['Ø angesehen','n'],['Minuten','n'],['Likes','n']],tr.map(r=>`<tr><td><a href="https://youtu.be/${esc(r[0])}" target="_blank" rel="noopener">${esc(vidStats[r[0]]?.title||r[0])}</a></td><td class="n">${fmt(r[1])}</td><td class="n">${r[3].toLocaleString('de-DE',{maximumFractionDigits:1})} %</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[4])}</td></tr>`)):'<p class="mut">Keine Videos mit Aufrufen im Zeitraum.</p>';
-    renderHist();renderPersonas();say('Zahlen geladen.');
+    renderPersonas();say('Zahlen geladen.');
   }catch(e){say('Zahlen nicht geladen: '+e.message)}
   S('load').disabled=false;
 };
-S('clear').onclick=()=>{if(confirmClear()){setHist([]);renderHist();renderPersonas()}};
-let armed=0;function confirmClear(){if(Date.now()-armed<4000)return true;armed=Date.now();say('Tippe innerhalb von 4 Sekunden erneut auf „Verlauf leeren“, um alles zu löschen.');return false}
+$('v_clear').onclick=async()=>{if(confirmClear()){await idb('readwrite',s=>{s.clear()}).catch(()=>{});setHist([]);$('v_playwrap').hidden=true;renderHist();renderPersonas();say('Alle Videos gelöscht.')}};
+let armed=0;function confirmClear(){if(Date.now()-armed<4000)return true;armed=Date.now();say('Tippe innerhalb von 4 Sekunden erneut, um wirklich alle Videos zu löschen.');return false}
 function route(){
+  const vids=location.hash==='#videos';
+  $('vv').hidden=!vids;if(vids){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderHist();say('Deine gespeicherten Videos.')}
   const open=location.hash==='#statistik';
-  $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderHist();renderPersonas();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});say(token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal, dann „Zahlen laden“.')}
+  $('sv').hidden=!open;if(open){document.querySelector('main').hidden=true;window.scrollTo(0,0);renderPersonas();drawChart();if(!S('tiles').innerHTML)tiles({views:0,min:0,pct:0,avd:0,subs:0,likes:0});say(token?'Tippe auf „Zahlen laden“.':'Verbinde zuerst deinen Kanal, dann „Zahlen laden“.')}
 }
 addEventListener('hashchange',route);route();
 })();
