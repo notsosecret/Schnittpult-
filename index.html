@@ -155,7 +155,7 @@ header{top:env(safe-area-inset-top,0px)}
 <button id="theme" type="button" hidden></button>
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.10 · Stand 15.12.2026 10:40 (MEZ)</p>
+<p id="ver">Version 3.11 · Stand 15.12.2026 10:45 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress></header>
 
@@ -603,16 +603,21 @@ const CL={on:false,err:'',busy:false,
     return r;
   }
 };
-// ---------- Uptime seit dem letzten Deploy des Workers ----------
+// ---------- Uptime seit dem letzten Git-Commit (Fallback: Deploy des Workers) ----------
 (async()=>{
-  const el=$('uptime'),base=CL.base();if(!base)return;
+  const el=$('uptime');let t0=0,label=UI==='de'?'Uptime seit Commit: ':'Uptime since commit: ';
   try{
-    const r=await fetch(base+'/uptime');if(!r.ok)return;
-    const t0=Date.parse((await r.json()).deployedAt);if(!t0)return;
-    const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-t0)/1000));
-      el.textContent=(UI==='de'?'Uptime seit Deploy: ':'Uptime since deploy: ')+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};
-    el.hidden=false;tick();setInterval(tick,1000);
+    const r=await fetch('https://api.github.com/repos/notsosecret/schnittpult-/commits/main',{headers:{Accept:'application/vnd.github+json'}});
+    if(r.ok){const j=await r.json();t0=Date.parse(j.commit&&(j.commit.committer||j.commit.author).date)}
   }catch(e){}
+  if(!t0){
+    const base=CL.base();if(!base)return;
+    try{const r=await fetch(base+'/uptime');if(!r.ok)return;t0=Date.parse((await r.json()).deployedAt);label=UI==='de'?'Uptime seit Deploy: ':'Uptime since deploy: '}catch(e){return}
+  }
+  if(!t0)return;
+  const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-t0)/1000));
+    el.textContent=label+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};
+  el.hidden=false;tick();setInterval(tick,1000);
 })();
 // ---------- Claude: model choice and usage counter ----------
 function claudeQ(){try{return localStorage.getItem('claudeQ')||'eco'}catch(e){return 'eco'}}
