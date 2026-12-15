@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Clipwerk app: turn an idea into a finished YouTube Short with script, AI video, voiceover and subtitles, then schedule the upload to your channel.">
-<meta name="theme-color" content="#05040d">
+<meta name="theme-color" content="#fbf8f3">
 <title>Clipwerk</title>
 <!-- Verbindung zum Worker früh aufbauen (Anmeldung, /auth/config). GitHub nur als DNS-Hinweis: die Uptime-Abfrage läuft erst nach dem Laden. -->
 <link rel="preconnect" href="https://bruno-worker.andi-eisenberger1.workers.dev" crossorigin>
 <link rel="dns-prefetch" href="https://api.github.com">
 <script>
-/* Design: always Neon (3.75). Old saved theme choices are removed. */
+/* Design: Clipwerk look like the landing page (0.79, replaces Neon). Old saved theme choices are removed. */
 (()=>{
   const root=document.documentElement;
-  root.dataset.theme='neon';
+  root.dataset.theme='clip';
   try{localStorage.removeItem('theme')}catch(e){}
   /* Hide the views until the router picked one (no layout shift on load) */
   root.classList.add('boot');addEventListener('load',()=>root.classList.remove('boot'));
@@ -232,6 +232,60 @@ footer.legal{margin:18px 0 70px}
 body.paywall #ed,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywall #pm,body.paywall #seo,body.paywall #st,body.paywall #tabs,body.paywall #setbtn,body.paywall #ytbtn{display:none!important}
 #ab_wall[hidden]{display:none}
 #cost_note2.cr{color:var(--ink);font-weight:600}
+
+/* ===== CLIPWERK 0.79: same look as the landing page (cream, ink, purple, orange). Overrides the base theme; all colors via variables. ===== */
+:root[data-theme=clip]{color-scheme:light;
+  --bg:#fbf8f3;--bgbase:#fbf8f3;--card:#fff;--field:#fff;--ink:#171321;--mut:#4a4458;--line:#e7e0d5;
+  --acc:#6d28d9;--acc-ink:#6d28d9;--on-acc:#fff;--on-acc-sh:none;--btn1:#6d28d9;--btn2:#6d28d9;--acc-glow:rgba(109,40,217,.45);
+  --st1:#171321;--st2:#171321;--hot:#ff8a3d;--ok-ink:#15803d;--danger:#b91c1c;--yt-on:#e11d48;--sw-bg:#fbf8f3;--sw-acc:#6d28d9;
+  --glass:#fff;--glass-line:#e7e0d5;--glass-in:#f6f1ea;--shadow:0 10px 30px -14px rgba(23,19,33,.22);
+  --blob1:rgba(255,138,61,.30);--blob2:rgba(109,40,217,.22);--blob3:rgba(236,72,153,.12)}
+:root[data-theme=clip] body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=clip] html,:root[data-theme=clip]{background-attachment:scroll}
+:root[data-theme=clip] section,:root[data-theme=clip] header,:root[data-theme=clip] .hint,:root[data-theme=clip] .seg,:root[data-theme=clip] .lgbox{-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=clip] section{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+:root[data-theme=clip] header{background:rgba(251,248,243,.92);border:1px solid var(--line);border-radius:22px;box-shadow:none}
+:root[data-theme=clip] h1{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.45rem;letter-spacing:-.02em;color:var(--ink)}
+:root[data-theme=clip] h1::before{content:"▶";display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#171321;color:var(--hot);font-size:.9rem}
+:root[data-theme=clip] h2{font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+:root[data-theme=clip] .vtitle{font-weight:900;font-size:clamp(1.6rem,6vw,2.1rem);letter-spacing:-.035em;line-height:1.1}
+:root[data-theme=clip] p,:root[data-theme=clip] li{color:var(--mut)}
+/* Buttons: purple pills; secondary = outlined like "How it works" */
+:root[data-theme=clip] button,:root[data-theme=clip] a[download]{background:var(--acc);color:#fff;border-radius:999px;font-weight:700;box-shadow:0 8px 24px -10px var(--acc-glow)}
+:root[data-theme=clip] button:hover{box-shadow:0 12px 28px -10px var(--acc-glow)}
+:root[data-theme=clip] button.sec,:root[data-theme=clip] button.ghost,:root[data-theme=clip] button.ghost2,:root[data-theme=clip] .vbtns button,:root[data-theme=clip] .chips button,:root[data-theme=clip] .linkbtn{background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:999px;box-shadow:none;font-weight:700}
+:root[data-theme=clip] .chips button{border-radius:16px;border:1.5px solid var(--line);background:#fff}
+:root[data-theme=clip] .chips button.on{border-color:var(--acc);outline:2px solid var(--acc)}
+:root[data-theme=clip] .vbtns button[data-a=use],:root[data-theme=clip] .vbtns button[data-a=finish]{background:var(--acc);color:#fff;border-color:var(--acc)}
+:root[data-theme=clip] #stx{background:rgba(255,255,255,.2);color:#fff;border:0;box-shadow:none}
+:root[data-theme=clip] #v_close,:root[data-theme=clip] #d_close,:root[data-theme=clip] .arng button{border-width:1.5px}
+:root[data-theme=clip] .thumbs button{border-radius:14px;box-shadow:none}
+/* Fields */
+:root[data-theme=clip] input,:root[data-theme=clip] textarea,:root[data-theme=clip] select{background:#fff;border:1.5px solid var(--line);border-radius:14px;color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=clip] input:focus,:root[data-theme=clip] textarea:focus,:root[data-theme=clip] select:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px rgba(109,40,217,.18)}
+:root[data-theme=clip] input[type=checkbox],:root[data-theme=clip] input[type=radio],:root[data-theme=clip] input[type=range]{accent-color:var(--acc);border:0;box-shadow:none;background:none}
+:root[data-theme=clip] :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+/* Status line: dark pill like the landing page badge */
+:root[data-theme=clip] #status{background:#171321;color:#fff;border:0;border-radius:18px;box-shadow:none}
+/* Top buttons and bottom tab bar */
+:root[data-theme=clip] #setbtn,:root[data-theme=clip] #ytbtn,:root[data-theme=clip] #subbtn{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:16px;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=clip] #tabs{background:rgba(255,255,255,.96);border:1px solid var(--line);box-shadow:0 12px 30px -12px rgba(23,19,33,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+:root[data-theme=clip] #tabs a{color:var(--mut)}
+:root[data-theme=clip] #tabs a[aria-current=page]{color:var(--acc);background:#f1eafd}
+:root[data-theme=clip] .seg{background:#fff;border:1px solid var(--line)}
+:root[data-theme=clip] .seg a[aria-selected=true]{background:var(--acc);color:#fff;box-shadow:0 8px 20px -10px var(--acc-glow)}
+/* Cards, tiles, small boxes */
+:root[data-theme=clip] .tile b{font-weight:900;letter-spacing:-.03em}
+:root[data-theme=clip] .card.on,:root[data-theme=clip] .plan.on{outline:3px solid var(--acc)}
+:root[data-theme=clip] .pill{border-color:var(--line)}
+:root[data-theme=clip] .hint{background:#f1eafd;border:1px solid #e2d6fb;color:var(--ink)}
+:root[data-theme=clip] .lgbox{background:#fff;border:1px solid var(--line)}
+:root[data-theme=clip] #loginscr{background:radial-gradient(40% 40% at 15% 20%,rgba(255,138,61,.3),transparent 70%),radial-gradient(45% 45% at 85% 15%,rgba(109,40,217,.25),transparent 70%),var(--bg)}
+:root[data-theme=clip] .meter i,:root[data-theme=clip] .pb>progress::-webkit-progress-value{background:linear-gradient(90deg,#6d28d9,#d6336c 60%,#e8590c)}
+:root[data-theme=clip] .pb>progress::-moz-progress-bar{background:linear-gradient(90deg,#6d28d9,#d6336c 60%,#e8590c)}
+:root[data-theme=clip] .serp .t{color:#1a0dab}
+:root[data-theme=clip] #seo .todo input[type=checkbox]{border-color:var(--mut)}
+:root[data-theme=clip] .abars i{background:var(--acc)}
 </style>
 </head>
 <body>
@@ -239,7 +293,7 @@ body.paywall #ed,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywall
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Clipwerk</h1>
-<p id="ver">Version 0.78 · Stand 15.12.2026 19:35</p>
+<p id="ver">Version 0.79 · Stand 15.12.2026 19:37</p>
 <p id="uptime" aria-live="off">&nbsp;</p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
