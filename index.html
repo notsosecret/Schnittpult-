@@ -628,11 +628,12 @@ async function syncCloud(quiet){
     CL.on=!!d.enabled;CL.err=d.enabled?'':(d.error||'');CL.usage=d.usage||null;
     if(!CL.on)return;
     const local=getHist(), byId=new Map(local.map(r=>[r.id,r])), dead=new Set(d.deleted||[]);
-    const merged=(d.history||[]).map(r=>({...r,saved:!!byId.get(r.id)?.saved}));
+    const merged=(d.history||[]).map(r=>({...byId.get(r.id),...r,saved:!!byId.get(r.id)?.saved}));
+    const ahead=merged.filter(m=>m.videoId&&!(d.history||[]).find(c=>c.id===m.id)?.videoId);
     const missing=local.filter(r=>!dead.has(r.id)&&!merged.some(m=>m.id===r.id));
     for(const r of local)if(dead.has(r.id)&&r.saved)delVideo(r.id).catch(()=>{});
     setHist([...merged,...missing].sort((a,b)=>b.id-a.id));
-    for(const r of missing)await CL.req('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)}).catch(()=>{});
+    for(const r of [...missing,...ahead])await CL.req('/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)}).catch(()=>{});
     if(d.personas?.length){
       let ps=d.personas,pend=[];try{pend=JSON.parse(localStorage.getItem('seedPending'))||[]}catch(e){}
       const miss=BASE.filter(b=>pend.includes(b.name)&&!ps.some(p=>p.name===b.name));
@@ -718,8 +719,9 @@ const scenes=()=>$('script').value.trim().split(/\n\s*\n/);
 slide(scenes()[0],0,scenes().length);
 
 $('make').onclick=async()=>{
-  const list=scenes(), ctx=new AudioContext();
+  const list=scenes();
   if(!$('script').value.trim()) return say('Gib zuerst einen Text ein.');
+  const ctx=new AudioContext();
   $('make').disabled=true;say('Erstelle Video. Display anlassen.');
   try{
     await ctx.resume();
@@ -956,7 +958,7 @@ $('claudebtn').onclick=async()=>{
     say(`Claude hat ${sc.length} neue Szenen geschrieben. Tippe erneut für andere.`);
   }catch(e){
     const sc=randomScenes(x,+$('dur').value);flashScenes(sc);
-    say((e.status===501?'Claude ist im Worker noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt).':'Claude nicht erreichbar: '+e.message+'.')+' Stattdessen eine zufällige Idee eingefügt.');
+    say((e.status===501?'Claude ist im Worker noch nicht eingerichtet (ANTHROPIC_API_KEY fehlt)':'Claude nicht erreichbar: '+e.message.replace(/\.+$/,''))+'. Stattdessen eine zufällige Idee eingefügt.');
   }finally{b.disabled=false;b.textContent='🤖 Neue Szenen von Claude'}
 };
 $('randbtn').onclick=()=>{
@@ -1152,8 +1154,8 @@ async function makeThumbs(){
   const b=blob;if(!b)return;
   $('f_thumbs').innerHTML='<p class="mut">Erzeuge Vorschaubilder …</p>';
   const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(b);
-  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Video nicht lesbar'))});
-  const dur=await mediaDuration(v);if(!dur)throw Error('Dauer unbekannt');
+  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(Error('Video nicht lesbar'))})}catch(e){URL.revokeObjectURL(v.src);throw e}
+  const dur=await mediaDuration(v);if(!dur){URL.revokeObjectURL(v.src);throw Error('Dauer unbekannt')}
   const W=v.videoWidth,H=v.videoHeight,k=Math.min(1,1280/Math.max(W,H));
   const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
   const s=document.createElement('canvas');s.width=Math.max(32,Math.round(c.width/8));s.height=Math.max(32,Math.round(c.height/8));
@@ -1169,9 +1171,11 @@ async function makeThumbs(){
   $('f_thumbs').style.setProperty('--ar',W+'/'+H);
   renderThumbs();
 }
+let thumbUrls=[];
 function renderThumbs(){
+  thumbUrls.forEach(u=>URL.revokeObjectURL(u));thumbUrls=[];
   const best=thumbs.reduce((bi,t,i)=>t.score>thumbs[bi].score?i:bi,0);
-  $('f_thumbs').innerHTML=thumbs.map((t,i)=>`<button type="button" data-t="${i}" class="${i===thumbSel?'on':''}" aria-pressed="${i===thumbSel}"><img alt="Vorschaubild ${i+1}" src="${URL.createObjectURL(t.jpg)}">${i===best?'<b>★ Bestes</b>':''}</button>`).join('');
+  $('f_thumbs').innerHTML=thumbs.map((t,i)=>`<button type="button" data-t="${i}" class="${i===thumbSel?'on':''}" aria-pressed="${i===thumbSel}"><img alt="Vorschaubild ${i+1}" src="${(thumbUrls[i]=URL.createObjectURL(t.jpg))}">${i===best?'<b>★ Bestes</b>':''}</button>`).join('');
 }
 $('f_thumbs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;thumbSel=+b.dataset.t;renderThumbs()};
 
@@ -1242,6 +1246,7 @@ $('f_make').onclick=async()=>{
   const lines=$('f_text').value.split('\n').map(t=>t.trim()).filter(Boolean);
   if(!lines.length)return say('Schreib zuerst einen Sprechertext oder lass ihn von Claude schreiben.');
   if(!CL.ready())return say('Trage zuerst Worker-Adresse und Passwort ein.');
+  if(lines.join(' ').length>2500)return say('Der Sprechertext ist zu lang (höchstens 2500 Zeichen).');
   const src=blob,rec0=fRec(),btn=$('f_make');
   const actx=new AudioContext();actx.resume();
   const el=document.createElement('video');el.playsInline=true;el.preload='auto';el.src=URL.createObjectURL(src);el.play().then(()=>el.pause()).catch(()=>{});
@@ -1512,7 +1517,7 @@ function renderHist(){
     const st2=r.status==='generating'?`<span class="pill">⏳ Wird erzeugt${r.parts>1?` (${r.ready||0}/${r.parts} Teile)`:''}</span><button type="button" data-a="check" data-id="${r.id}">Status prüfen</button>`:r.status==='parts'?`<span class="pill">🧩 Alle Teile fertig</span><button type="button" data-a="finish" data-id="${r.id}">Video fertigstellen</button>`:r.status==='failed'?`<span class="pill">⚠️ Fehlgeschlagen</span><span class="mut" style="font-size:.85rem">${esc(r.error||'')}</span>`:'';
     const btns=st2||((r.saved||r.cloud)?`<button type="button" data-a="play" data-id="${r.id}">▶ Abspielen</button><button type="button" data-a="dl" data-id="${r.id}">⬇ Herunterladen</button>${share?`<button type="button" data-a="share" data-id="${r.id}">In Fotos/Dateien sichern</button>`:''}<button type="button" data-a="use" data-id="${r.id}">${r.preview?'Vorschau hochladen':'Zum Hochladen verwenden'}</button>${!r.preview&&r.thumbPending&&r.videoId?`<button type="button" data-a="thumb" data-id="${r.id}">🖼️ Thumbnail setzen</button>`:''}`:'<span class="pill">Datei nicht auf diesem Gerät</span>');
     return `<div class="hist"><h3>${esc(r.emoji||'🎬')} ${esc(r.persona||'')}<span class="pill">${r.kind==='textfolien'?'Textfolien':r.kind==='ki'?'KI-Video':'Datei'}</span>${r.preview?'<span class="pill">👀 Vorschau</span>':''}${r.dur?`<span class="pill">${r.dur} s · ${esc(r.fmt)}</span>`:''}${r.size?`<span class="pill">${KB(r.size)}</span>`:''}${r.cloud?'<span class="pill">☁️ Cloud</span>':''}</h3>
-      <p class="mut">${when}${r.scenes?.length?' · '+esc(r.scenes.join(' / ')).slice(0,160):''}</p><p>${status}</p>${nums}
+      <p class="mut">${when}${r.scenes?.length?' · '+esc(r.scenes.join(' / ').slice(0,160)):''}</p><p>${status}</p>${nums}
       <div class="vbtns">${btns}<button type="button" class="ghost" data-a="del" data-id="${r.id}">Löschen</button></div></div>`;
   }).join('');
 }
