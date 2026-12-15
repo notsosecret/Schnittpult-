@@ -35,14 +35,22 @@ progress{height:10px;accent-color:var(--acc)}
 #bar{margin-top:8px}
 #bar[hidden]{display:none}
 #ver{margin:0 0 8px;font-size:.8rem;color:var(--mut)}
+@media(min-width:720px){
+body{max-width:1200px}
+main{column-width:340px;column-gap:14px}
+main section{break-inside:avoid;margin:0 0 14px}
+html{scroll-padding-top:110px}
+}
+#jc{display:none}
 </style>
 </head>
 <body>
 <button id="theme" type="button"></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 1.0 · Stand 15.12.2026 01:00 (MEZ)</p>
+<p id="ver">Version 1.1 · Stand 15.12.2026 01:05 (MEZ)</p>
 <header><div id="status" role="status">Verbinde zuerst deinen Kanal.</div><progress id="bar" max="1" hidden aria-label="Fortschritt"></progress><nav><a href="#kanal">Kanal</a><a href="#persona">Personas</a><a href="#ki">KI-Video</a><a href="#text">Textfolien</a><a href="#verbinden">Clips</a><a href="#schnitt">Schneiden</a><a href="#hoch">Hochladen</a><a href="#zahlen">Statistiken</a></nav></header>
 
+<main>
 <section id="kanal">
 <h2>Kanal verbinden</h2>
 <input id="cid" placeholder="Google OAuth Client-ID">
@@ -159,6 +167,7 @@ Schreib es in die Kommentare</textarea>
 <p id="sum"></p>
 <canvas id="chart" width="680" height="200" aria-label="Aufrufe pro Tag"></canvas>
 </section>
+</main>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
