@@ -278,10 +278,17 @@ body.paywall #ed,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywall
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Clipwork</h1>
-<p id="ver">Version 3.68 · Stand 15.12.2026 18:36</p>
+<p id="ver">Version 3.69 · Stand 15.12.2026 18:38</p>
 <p id="uptime" aria-live="off">&nbsp;</p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
+<script>
+/* Fill the status line before the big script runs, so the largest text paints early (LCP). The app replaces it with the same text. */
+(()=>{const s=document.getElementById('status');let en=true,ok=false,was=false;
+try{en=localStorage.getItem('uiLang')!=='de';const o=JSON.parse(localStorage.getItem('ytTok'));ok=!!(o&&o.t&&o.exp>Date.now()+60000);was=localStorage.getItem('ytWas')==='1'}catch(e){}
+s.textContent=ok?(en?'Channel connected.':'Kanal verbunden.'):was?(en?'Sign-in expired. Tap the YouTube icon at the top to sign in again.':'Anmeldung abgelaufen. Tippe oben auf das YouTube-Symbol, um dich neu anzumelden.'):(en?'Connect your channel first via the YouTube icon at the top.':'Verbinde zuerst deinen Kanal über das YouTube-Symbol oben.');
+s.dataset.pre='1'})();
+</script>
 
 <main id="app">
 <div id="ed">
@@ -925,7 +932,7 @@ function activeIndex(n){let i=0;try{i=+localStorage.getItem('activePersona')||0}
 function setActive(i){try{localStorage.setItem('activePersona',i)}catch(e){}}
 </script>
 <script>
-const $=id=>document.getElementById(id), say=t=>{const s=$('status');s.textContent=t;delete s.dataset.conn;s.classList.remove('note');$('stx').hidden=true}, pset=(el,v)=>{v=Math.max(0,Math.min(1,+v||0));el.value=v;const w=el.parentElement,t=Math.floor(v*100+1e-9)+' %';w.style.setProperty('--p',v*100+'%');w.querySelectorAll('b').forEach(b=>b.textContent=t)}, bar=v=>{$('barw').hidden=v==null;if(v!=null)pset($('bar'),v)};
+const $=id=>document.getElementById(id), say=t=>{const s=$('status');s.textContent=t;delete s.dataset.conn;delete s.dataset.pre;s.classList.remove('note');$('stx').hidden=true}, pset=(el,v)=>{v=Math.max(0,Math.min(1,+v||0));el.value=v;const w=el.parentElement,t=Math.floor(v*100+1e-9)+' %';w.style.setProperty('--p',v*100+'%');w.querySelectorAll('b').forEach(b=>b.textContent=t)}, bar=v=>{$('barw').hidden=v==null;if(v!=null)pset($('bar'),v)};
 let token, blob, histId=null;
 function getHist(){try{return JSON.parse(localStorage.getItem('history'))||[]}catch(e){return []}}
 function setHist(h){try{localStorage.setItem('history',JSON.stringify(h.slice(0,300)))}catch(e){}}
@@ -1148,7 +1155,7 @@ $('stx').onclick=()=>{dropNote();say('')};
 function restoreNote(){try{const n=JSON.parse(localStorage.getItem('lastNote'));if(n&&n.t&&Date.now()-n.at<NOTE_TTL){say(n.t);$('status').classList.add('note');$('stx').hidden=false}else dropNote()}catch(e){dropNote()}}
 restoreNote();addEventListener('DOMContentLoaded',()=>setTimeout(restoreNote));
 connUI();
-if(!$('status').textContent)sayConn(!!token,token?'Kanal verbunden.':connHint());
+if(!$('status').textContent||$('status').dataset.pre)sayConn(!!token,token?'Kanal verbunden.':connHint());
 
 
 function slide(text,n,total){
