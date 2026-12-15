@@ -77,6 +77,7 @@ video,canvas{border-radius:18px}
 .hbar{height:8px;border-radius:4px;background:#d40000;margin-top:4px}:root[data-theme=dark] .hbar{background:#ff4d4d}
 .hist{border-bottom:1px solid var(--glass-line);padding:10px 0}.hist:last-child{border:0}.hist h3{margin:0;font-size:1rem}.hist a{color:var(--acc)}
 .pv{margin:16px 0 4px;padding:12px 14px;border-radius:16px;border:1px dashed var(--glass-line)}.pv h3{margin:0 0 4px;font-size:1rem}.pv label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:8px}.pv input[type=checkbox]{flex:none;margin-top:1px}.pv button.ghost{width:100%;padding:11px;font-size:.95rem}.pv video{width:100%;margin-top:10px;border-radius:12px}
+#costdlg{width:min(440px,calc(100% - 28px));padding:18px 18px 12px;border:1px solid var(--glass-line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}#costdlg::backdrop{background:rgba(15,23,42,.5)}#costdlg h3{margin:0 0 8px;font-size:1.1rem}#costdlg table{width:100%;border-collapse:collapse;font-size:.9rem}#costdlg td{padding:6px 0;border-bottom:1px solid var(--glass-line);vertical-align:top;color:var(--mut)}#costdlg td.n{text-align:right;white-space:nowrap;padding-left:10px;color:var(--ink);font-variant-numeric:tabular-nums}#costdlg tr.tot td{border:0;font-weight:700;font-size:1.05rem;color:var(--ink);padding-top:10px}#costdlg .note{font-size:.8rem;margin:6px 0 0}#costdlg .row button{margin:12px 0 4px}
 .pill{display:inline-block;font-size:.75rem;padding:2px 8px;border-radius:99px;border:1px solid var(--glass-line);margin-left:6px;color:var(--mut)}
 button.ghost{width:auto;margin:6px 0 0;padding:6px 12px;font-size:.85rem;background:var(--glass-in);color:var(--ink);border:1px solid var(--glass-line);box-shadow:none}
 #v_playwrap{position:relative}#v_playwrap h2{padding-right:44px}#v_close{position:absolute;top:12px;right:12px;width:36px;height:36px;margin:0;padding:0;border-radius:50%;font-size:1.05rem;line-height:1;background:var(--glass-in);color:var(--ink);border:1px solid var(--glass-line);box-shadow:none}
@@ -167,7 +168,7 @@ header{top:env(safe-area-inset-top,0px)}
 <a id="setbtn" href="#einstellungen" aria-label="Einstellungen">⚙️</a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Schnittpult</h1>
-<p id="ver">Version 3.28 · Stand 15.12.2026 12:11 (MEZ)</p>
+<p id="ver">Version 3.29 · Stand 15.12.2026 12:18 (MEZ)</p>
 <p id="uptime" hidden></p>
 <header><div id="status" role="status"></div><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
 
@@ -384,6 +385,7 @@ Schreib es in die Kommentare</textarea>
 <label>Design<select id="set_theme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></label>
 <label>Standardsprache für neue Personas<select id="set_plang"><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option><option value="zh">🇨🇳 中文</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="it">🇮🇹 Italiano</option><option value="tr">🇹🇷 Türkçe</option></select></label>
 <label>Claude-Modell<select id="set_claude"><option value="eco">Sparsam: Haiku 5.5 (Standard)</option><option value="best">Kreativ: Sonnet 5.5 (ca. 20× teurer)</option></select></label>
+<label><input type="checkbox" id="set_costask"> Kostenübersicht vor dem Erzeugen zeigen</label>
 <p class="mut" id="set_usage"></p>
 <button type="button" id="set_usage_reset" class="sec">Zähler zurücksetzen</button>
 <button type="button" id="set_all" class="sec">Alle Personas auf diese Sprache setzen</button>
@@ -440,6 +442,14 @@ Schreib es in die Kommentare</textarea>
 </section>
 </div>
 
+<dialog id="costdlg" aria-labelledby="cost_h">
+<h3 id="cost_h">💰 Kosten für dieses Video</h3>
+<table id="cost_tbl"></table>
+<p class="note" id="cost_note"></p>
+<p class="note">Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.</p>
+<div class="row"><button type="button" class="sec" id="cost_no">Abbrechen</button><button type="button" id="cost_ok">Video erstellen</button></div>
+</dialog>
+
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
 
@@ -459,6 +469,7 @@ Object.assign(T_EN,{'Sprecher':'Narrator','Aus (Ton vom Video-Generator)':'Off (
 'Automatisch ging es nicht (Ton gesperrt). Tippe im Feinschliff auf „🎙️ Stimme und Untertitel hinzufügen“, alles ist vorausgefüllt.':'Automatic didn\'t work (sound blocked). In finishing, tap “🎙️ Add voice and subtitles”, everything is prefilled.',
 'Der Sprechertext ist zu lang (höchstens 2500 Zeichen).':'The narration is too long (at most 2500 characters).'});
 Object.assign(T_EN,{"Kommentare": "Comments", "Shares": "Shares", "Abonnenten gesamt": "Total subscribers", "verborgen": "hidden", "neu im Zeitraum": "new in this period", "Deine Videos": "Your videos", "Zahlen": "Numbers", "Im Zeitraum": "In this period", "Insgesamt": "All time", "Sortieren nach": "Sort by", "Neueste": "Newest", "Abos": "Subscribers", "Keine Videos gefunden.": "No videos found.", "Kommentare pro Tag": "Comments per day", "Shares pro Tag": "Shares per day", "⬆️ Vorschau hochladen": "⬆️ Upload preview", "Vorschau hochladen": "Upload preview", "Vorschau ausgewählt. Prüfe Titel und Einstellungen und tippe auf „Video hochladen“.": "Preview selected. Check title and settings and tap “Upload video”."});
+Object.assign(T_EN,{'💰 Kosten für dieses Video':'💰 Cost of this video','Schätzung zu aktuellen Preisen von fal.ai und Anthropic. Fehlversuche nicht eingerechnet. Abschalten unter ⚙️ Einstellungen.':'Estimate at current fal.ai and Anthropic prices. Failed attempts not included. Turn off under ⚙️ Settings.','Abbrechen':'Cancel','Video erstellen':'Create video','Kostenübersicht vor dem Erzeugen zeigen':'Show cost overview before generating'});
 Object.assign(T_EN,{"Claude-Modell": "Claude model", "Sparsam: Haiku 5.5 (Standard)": "Economical: Haiku 5.5 (default)", "Kreativ: Sonnet 5.5 (ca. 20× teurer)": "Creative: Sonnet 5.5 (about 20× more expensive)", "Zähler zurücksetzen": "Reset counter", "Noch keine Anfragen an Claude.": "No requests to Claude yet.", "Gespeicherte Vorschläge geladen, ohne neue Anfrage. Tippe erneut für neue.": "Saved suggestions loaded without a new request. Tap again for new ones.", "Gespeicherter Sprechertext eingefügt, ohne neue Anfrage. Tippe erneut für einen neuen.": "Saved narration inserted without a new request. Tap again for a new one."});
 const T_KIND={'KI-Video':'AI video','Textfolien':'Text slides'};
 const T_RULES=[
@@ -510,8 +521,8 @@ const T_RULES=[
  [/^Sichere Video (\d+) von (\d+) in der Cloud …$/,m=>`Backing up video ${m[1]} of ${m[2]} to the cloud …`],
  [/^Für (\d+) Sekunden brauchst du mindestens (\d+) Szenen \(eine pro Zeile\)\.$/,m=>`For ${m[1]} seconds you need at least ${m[2]} scenes (one per line).`],
  [/^Höchstens (\d+) Szenen passen in (\d+) Sekunden\. Kürze die Liste oder wähle eine längere Videolänge\.$/,m=>`At most ${m[1]} scenes fit into ${m[2]} seconds. Shorten the list or choose a longer video.`],
- [/^(\d+) Sekunden in (\d+) Teil\(en\)\. Geschätzte Kosten: ca\. ([\d.,]+)–([\d.,]+) \$, Fehlversuche nicht eingerechnet\.$/,m=>`${m[1]} seconds in ${m[2]} part(s). Estimated cost: about $${m[3]}–${m[4]}, failed attempts not included.`],
- [/^(\d+) Szene\(n\) × 3 s = (\d+) s\. Geschätzte Kosten: ca\. ([\d.,]+)–([\d.,]+) \$( · höchstens 5 Szenen)?$/,m=>`${m[1]} scene(s) × 3 s = ${m[2]} s. Estimated cost: about $${m[3]}–${m[4]}`+(m[5]?' · at most 5 scenes':'')],
+ [/^(\d+) Sekunden in (\d+) Teil\(en\)\. Geschätzte Kosten: ca\. ([\d.,]+) \$, Fehlversuche nicht eingerechnet\.$/,m=>`${m[1]} seconds in ${m[2]} part(s). Estimated cost: about $${m[3]}, failed attempts not included.`],
+ [/^(\d+) Szene\(n\) × 3 s = (\d+) s\. Geschätzte Kosten: ca\. ([\d.,]+) \$( · höchstens 5 Szenen)?$/,m=>`${m[1]} scene(s) × 3 s = ${m[2]} s. Estimated cost: about $${m[3]}`+(m[4]?' · at most 5 scenes':'')],
  [/^KI erzeugt deine (\d+)-s-Vorschau\. Läuft seit (.*?), meist dauert es 1–5 Minuten\. Du kannst die App schließen\.$/,m=>`AI is generating your ${m[1]}-second preview. Running for ${m[2]}, usually 1–5 minutes. You can close the app.`],
  [/^Vorschau: (.*)$/,m=>'Preview: '+m[1]],
  [/^Aufrufe pro Tag \((\d+) Tage\)$/,m=>`Views per day (${m[1]} days)`],
@@ -582,7 +593,21 @@ const VOICES=[['Laura','w'],['Charlotte','w'],['Sarah','w'],['Aria','w'],['Alice
 const VG={w:['weiblich','female'],m:['männlich','male'],n:['neutral','neutral']};
 VOICES.forEach(([v,g])=>T_EN[`${v} (${VG[g][0]})`]=`${v} (${VG[g][1]})`);
 const voiceOpts=()=>VOICES.map(([v,g])=>new Option(`${v} (${VG[g][0]})`,v));
-const TTS_PER_CHAR=0.0001, VO_MODES=['off','prep','auto'], DUCKS=['0.25','0.6','0'];
+// ---------- Preise (USD) für alle Kostenanzeigen: hier aktualisieren. Stand 15.12.2026 ----------
+// Kling v3 auf fal.ai, $ pro Sekunde ohne/mit Ton: fal.ai/models/fal-ai/kling-video/v3/{standard,pro}/text-to-video
+// Der Worker nutzt Standard mit Ton (MODEL und generate_audio in worker.js); ändert sich das dort, KLING_MODE/KLING_AUDIO anpassen.
+// ElevenLabs Multilingual v2 auf fal.ai: 0,10 $ pro 1.000 Zeichen. Claude (Anthropic): $ pro 1 Mio. Tokens [Eingabe, Ausgabe].
+const PRICES={
+  kling:{standard:{off:0.084,on:0.126},pro:{off:0.112,on:0.168}},
+  tts:0.0001,
+  claude:{haiku:[0.10,0.50],sonnet:[2,10],opus:[5,25]},
+  // typische Tokens pro Claude-Anfrage [Eingabe, Ausgabe], aus den Prompts im Worker geschätzt
+  claudeCall:{short:[350,120],narration:[450,220],meta:[500,300]},
+  charsPerWord:6.2
+};
+const KLING_MODE='standard', KLING_AUDIO=true, KLING_SEC=()=>PRICES.kling[KLING_MODE][KLING_AUDIO?'on':'off'];
+const usd=v=>v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:v<0.01?4:2});
+const TTS_PER_CHAR=PRICES.tts, VO_MODES=['off','prep','auto'], DUCKS=['0.25','0.6','0'];
 const VO_KEYS=['vo','voVoice','voDuck','voSubs'];
 // A persona uses the separate narrator (text to speech) instead of the video generator's own speech.
 const voOn=x=>!!x&&x.kind!=='textfolien'&&(x.vo==='prep'||x.vo==='auto');
@@ -679,7 +704,7 @@ const CL={on:false,err:'',busy:false,
 })();
 // ---------- Claude: model choice and usage counter ----------
 function claudeQ(){try{return localStorage.getItem('claudeQ')||'eco'}catch(e){return 'eco'}}
-const CLAUDE_PRICE={haiku:[0.10,0.50],sonnet:[2,10],opus:[5,25]};
+const CLAUDE_PRICE=PRICES.claude;
 function trackClaude(u){
   if(!u)return;let s={n:0,in:0,out:0,cost:0,since:new Date().toISOString()};try{s={...s,...JSON.parse(localStorage.getItem('claudeUsage'))}}catch(e){}
   const k=Object.keys(CLAUDE_PRICE).find(m=>String(u.model).includes(m))||'sonnet',[pi,po]=CLAUDE_PRICE[k];
@@ -1039,7 +1064,7 @@ const GEN_LABEL='Fertiges Video erzeugen (kostet Geld)';
 function sceneList(){return $('scene').value.split('\n').map(t=>t.trim()).filter(Boolean)}
 function updateCost(){
   const t=+$('dur').value;
-  $('cost').textContent=`${t} Sekunden in ${Math.ceil(t/15)} Teil(en). Geschätzte Kosten: ca. ${(t*0.084).toFixed(2)}–${(t*0.17).toFixed(2)} $, Fehlversuche nicht eingerechnet.`;
+  $('cost').textContent=`${t} Sekunden in ${Math.ceil(t/15)} Teil(en). Geschätzte Kosten: ca. ${usd(t*KLING_SEC())} $, Fehlversuche nicht eingerechnet.`;
 }
 // Splits scenes into parts of at most 15 s; each shot gets at least 3 s.
 function plan(scenes,total){
@@ -1147,7 +1172,7 @@ function renderPv(){
   const full=pvPick.size>=PV_MAX;
   $('pvscenes').innerHTML=sc.length?sc.map((t,i)=>`<label><input type="checkbox" data-i="${i}"${pvPick.has(t)?' checked':''}${full&&!pvPick.has(t)?' disabled':''}> <span>${i+1}. ${pvEsc(t)}</span></label>`).join(''):'';
   const n=pvPick.size, s=n*PV_SEC;
-  $('pvcost').textContent=n?`${n} Szene(n) × 3 s = ${s} s. Geschätzte Kosten: ca. ${(s*0.084).toFixed(2)}–${(s*0.17).toFixed(2)} $`+(full?' · höchstens 5 Szenen':''):'Trage zuerst Szenen ein.';
+  $('pvcost').textContent=n?`${n} Szene(n) × 3 s = ${s} s. Geschätzte Kosten: ca. ${usd(s*KLING_SEC())} $`+(full?' · höchstens 5 Szenen':''):'Trage zuerst Szenen ein.';
   $('pvgen').disabled=!n||genBusy;
 }
 $('pvscenes').onchange=e=>{const c=e.target.closest('input[data-i]');if(!c)return;const t=sceneList()[+c.dataset.i];if(c.checked)pvPick.add(t);else pvPick.delete(t);renderPv()};
@@ -1221,8 +1246,57 @@ function showResult(b,preview){
   bar(1);say('Fertiges Video bereit und unter „Videos“ gespeichert. Prüfe es und lade es hoch.');
   autoMeta();
 }
-$('gen').onclick=()=>runGen(false);
-$('pvgen').onclick=()=>runGen(true);
+// ---------- Kostenübersicht vor dem Erzeugen: nichts wird gesendet, bevor bestätigt ist ----------
+function costAsk(){try{return localStorage.getItem('costAsk')!=='0'}catch(e){return true}}
+const oneLen=t=>String(t||'').replace(/\s+/g,' ').trim().length;
+function estimateCost(preview){
+  const x=cur(), en=UI==='en', L=(de,e)=>en?e:de, rows=[];
+  const scenes=preview?pvChosen().slice(0,PV_MAX):sceneList(), sec=preview?scenes.length*PV_SEC:+$('dur').value, parts=preview?1:Math.ceil(sec/15);
+  const k=KLING_SEC(), mode=KLING_MODE==='pro'?'Pro':'Standard', ks=k.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:3});
+  rows.push([L(`🎬 Video: Kling ${mode}${KLING_AUDIO?' mit Ton':''}, ${sec} s × ${ks} $`+(parts>1?` (${parts} Teile)`:''),`🎬 Video: Kling ${mode}${KLING_AUDIO?' with sound':''}, ${sec} s × $${ks}`+(parts>1?` (${parts} parts)`:'')),sec*k]);
+  // Claude: a few short requests, priced like the usage counter in the settings
+  const best=claudeQ()==='best', [pi,po]=PRICES.claude[best?'sonnet':'haiku'], C=PRICES.claudeCall, call=([i,o])=>(i*pi+o*po)/1e6, vo=!preview&&voOn(x), jobs=[];
+  let cc=0;
+  if(scenes.length>1&&oneLen(x.prompt)>300){cc+=call(C.short);jobs.push(L('Persona kürzen, meist schon gespeichert','shorten persona, usually cached'))}
+  if(vo){cc+=call(C.narration);jobs.push(L('Sprechertext','narration'))}
+  if(!preview){cc+=call(C.meta);jobs.push(L('Titel und Beschreibung','title and description'))}
+  if(jobs.length)rows.push([L(`🤖 Claude ${best?'Sonnet':'Haiku'} 5.5: ${jobs.length} Anfrage${jobs.length>1?'n':''} (${jobs.join(' · ')})`,`🤖 Claude ${best?'Sonnet':'Haiku'} 5.5: ${jobs.length} request${jobs.length>1?'s':''} (${jobs.join(' · ')})`),cc]);
+  let note='';
+  if(vo){
+    const chars=Math.round(Math.round(sec*(x.lang==='en'?2.4:2.1))*PRICES.charsPerWord), t=chars*PRICES.tts;
+    if(x.vo==='auto'){
+      rows.push([L(`🎙️ Stimme ${x.voVoice||''}: ca. ${chars.toLocaleString(LOC())} Zeichen × 0,10 $ pro 1.000`,`🎙️ Voice ${x.voVoice||''}: about ${chars.toLocaleString(LOC())} characters × $0.10 per 1,000`),t]);
+      if(x.voSubs)rows.push([L('💬 Untertitel: entstehen in der App','💬 Subtitles: made in the app'),0]);
+      note=L('Ist der Sprechertext zu lang, wird die Stimme einmal schneller neu erzeugt und kostet dann doppelt.','If the narration is too long, the voice is made once more, faster, and then costs twice as much.');
+    }else note=L(`Stimme und Untertitel fügst du später im Feinschliff hinzu: ca. ${usd(t)} $, hier nicht eingerechnet.`,`You add voice and subtitles later in finishing: about $${usd(t)}, not included here.`);
+  }
+  return {rows,note,total:rows.reduce((a,r)=>a+r[1],0)};
+}
+// Checks what runGen would refuse, so the cost screen only shows for a video that can start.
+function genReady(preview){
+  if(!$('wurl').value.trim()||!$('wpw').value){location.hash='#einstellungen';say('Trage zuerst Worker-Adresse und Passwort ein.');return false}
+  if(preview&&!pvChosen().length){say('Wähle mindestens eine Szene für die Vorschau.');return false}
+  if(!preview){try{plan(sceneList(),+$('dur').value)}catch(e){say('Fehler: '+e.message);return false}}
+  return true;
+}
+let costGo=null;
+function startGen(preview){
+  if(genBusy)return;
+  if(!costAsk()||typeof HTMLDialogElement==='undefined'||!$('costdlg').showModal)return runGen(preview);
+  if(!genReady(preview))return;
+  const en=UI==='en', {rows,note,total}=estimateCost(preview), cell=v=>v?(v<0.01?(en?'about ':'ca. '):'')+(en?'$'+usd(v):usd(v)+' $'):(en?'free':'kostenlos');
+  $('cost_h').textContent=preview?(en?'💰 Cost of this preview':'💰 Kosten für diese Vorschau'):(en?'💰 Cost of this video':'💰 Kosten für dieses Video');
+  $('cost_tbl').innerHTML=rows.map(([l,v])=>`<tr><td>${pvEsc(l)}</td><td class="n">${cell(v)}</td></tr>`).join('')+`<tr class="tot"><td>${en?'Total':'Gesamt'}</td><td class="n">${en?'about $'+usd(total):'ca. '+usd(total)+' $'}</td></tr>`;
+  $('cost_note').textContent=note;$('cost_note').hidden=!note;
+  $('cost_ok').textContent=preview?(en?'Create preview':'Vorschau erstellen'):(en?'Create video':'Video erstellen');
+  costGo=preview;$('costdlg').showModal();$('cost_ok').focus();
+}
+// Starts inside the tap on "Video erstellen", so the sound for the narrator can still be unlocked on iPhone.
+$('cost_ok').onclick=()=>{const p=costGo;$('costdlg').close();if(p!==null&&!genBusy)runGen(p)};
+$('cost_no').onclick=()=>$('costdlg').close();
+$('costdlg').addEventListener('close',()=>{costGo=null});
+$('gen').onclick=()=>startGen(false);
+$('pvgen').onclick=()=>startGen(true);
 async function runGen(preview){
   const url=$('wurl').value.trim();
   if(!url||!$('wpw').value){location.hash='#einstellungen';return say('Trage zuerst Worker-Adresse und Passwort ein.')}
@@ -1444,7 +1518,6 @@ let sampleCtx=null, sampleSrc=null, sampleKnown=null;
 function sampleCached(){try{return new Set(JSON.parse(localStorage.getItem('voSamples'))||[])}catch(e){return new Set()}}
 function markSample(k){const c=sampleCached();c.add(k);try{localStorage.setItem('voSamples',JSON.stringify([...c]))}catch(e){}}
 const SAMPLE_CHARS={de:62,en:64,zh:20,es:50,fr:52,it:50,tr:58};
-const usd=v=>v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:v<0.01?4:2});
 function sampleCost(el,voice,lang){
   if(!el)return;const k=(lang||'de')+'/'+voice;
   el.textContent=sampleCached().has(k)?'kostenlos (gespeichert)':`ca. ${usd(Math.max(0.01,((SAMPLE_CHARS[lang]||60)+voice.length)*TTS_PER_CHAR))} $ beim ersten Abspielen, danach kostenlos`;
@@ -1930,6 +2003,8 @@ addEventListener('hashchange',nav);nav();
   $('set_ver').textContent=$('ver').textContent;
   $('set_ui').onchange=()=>{set('uiLang',$('set_ui').value);location.reload()};
   $('set_theme').onchange=()=>{const v=$('set_theme').value;set('theme',v==='auto'?null:v);document.documentElement.dataset.theme=v==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):v;dispatchEvent(new Event('resize'));say('Einstellungen gespeichert.')};
+  $('set_costask').checked=costAsk();
+  $('set_costask').onchange=()=>{set('costAsk',$('set_costask').checked?null:'0');say('Einstellungen gespeichert.')};
   $('set_claude').value=claudeQ();
   $('set_claude').onchange=()=>{set('claudeQ',$('set_claude').value);say('Einstellungen gespeichert.')};
   const showUsage=()=>{let u=null;try{u=JSON.parse(get('claudeUsage'))}catch(e){}
