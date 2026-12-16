@@ -293,7 +293,7 @@ body.paywall #ed,body.paywall #dv,body.paywall #vv,body.paywall #sv,body.paywall
 <a id="subbtn" href="#abo" hidden aria-label="Abo und Guthaben"></a>
 <button id="ytbtn" type="button" aria-label="Mit YouTube verbinden" title="Mit YouTube verbinden"><svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="6" fill="currentColor"/><path d="M12 6.5v9l7.5-4.5z" fill="#fff"/></svg></button>
 <h1>Clipwerk</h1>
-<p id="ver">Version 0.80 · Stand 15.12.2026 19:46</p>
+<p id="ver">Version 0.81 · Stand 16.12.2026 10:18</p>
 <p id="uptime" aria-live="off">&nbsp;</p>
 <p class="hint" id="subhint" hidden></p>
 <header><div id="status" role="status"></div><button id="stx" type="button" hidden aria-label="Hinweis schließen" title="Hinweis schließen">✕</button><div class="pb" id="barw" hidden><progress id="bar" max="1" aria-label="Fortschritt"></progress><b aria-hidden="true"></b><b aria-hidden="true"></b></div></header>
@@ -1008,8 +1008,16 @@ const CL={on:false,err:'',busy:false,
 // Nicht im kritischen Pfad: läuft erst nach dem Laden der Seite (im Leerlauf). Ergebnis 10 Minuten im Speicher, damit nicht jeder Aufruf GitHub fragt.
 (()=>{
   const el=$('uptime'), K='uptimeC', TTL=6e5;let t0=0,label='',iv=0;
+  // Einheiten laufen über: ab 60 min Stunden, ab 24 h Tage, ab 365 Tagen Jahre
+  const upFmt=s=>{const p=n=>String(n).padStart(2,'0'),de=UI==='de';
+    const sec=s%60,m=Math.floor(s/60)%60,h=Math.floor(s/3600)%24,dAll=Math.floor(s/86400),d=dAll%365,y=Math.floor(dAll/365);
+    const dTxt=n=>n+(de?(n===1?' Tag ':' Tage '):(n===1?' day ':' days ')),yTxt=n=>n+(de?(n===1?' Jahr ':' Jahre '):(n===1?' year ':' years '));
+    if(s<3600)return m+' min '+p(sec)+' s';
+    if(s<86400)return h+' h '+p(m)+' min '+p(sec)+' s';
+    if(dAll<365)return dTxt(d)+p(h)+' h '+p(m)+' min '+p(sec)+' s';
+    return yTxt(y)+dTxt(d)+p(h)+' h '+p(m)+' min'};
   const show=()=>{if(!t0)return;const tick=()=>{const s=Math.max(0,Math.floor((Date.now()-t0)/1000));
-    el.textContent=label+Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s'};el.hidden=false;tick();if(!iv)iv=setInterval(tick,1000)};
+    el.textContent=label+upFmt(s)};el.hidden=false;tick();if(!iv)iv=setInterval(tick,1000)};
   let c=null;try{c=JSON.parse(localStorage.getItem(K))}catch(e){}
   if(c&&c.t0){t0=c.t0;label=c.dep?(UI==='de'?'Uptime seit Deploy: ':'Uptime since deploy: '):(UI==='de'?'Uptime seit Commit: ':'Uptime since commit: ');show()}
   if(c&&Date.now()-c.at<TTL)return;
